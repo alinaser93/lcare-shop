@@ -26,7 +26,7 @@
     b.setAttribute('role','status');
     var t=document.createElement('div');
     t.textContent=n===null?'جارٍ التحقق من المخزون':n===0?'نفدت الدفعة الحالية':'متبقي '+arabic(n)+' '+(n===1?'قطعة':'قطع')+' من الدفعة الحالية';
-    if(n>0){var small=document.createElement('small');small.textContent=id==='libre3'?'متوفر مجدداً — بنفس السعر ٨٥٬٠٠٠ د.ع':'اختَر الكمية المناسبة لك';t.appendChild(small);}
+    if(n>0){var small=document.createElement('small');small.textContent=id==='libre3'?'متوفر مجددًا':'اختَر الكمية المناسبة لك';t.appendChild(small);}
     b.appendChild(t);return b;
   }
   function setBadge(container,id,before) {
