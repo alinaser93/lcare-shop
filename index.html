@@ -105,14 +105,78 @@ if (lcReelRef) document.addEventListener('DOMContentLoaded', function () {
       "@type": "FAQPage",
       "@id": "https://store.lcareiq.com/#faq",
       "mainEntity": [
-        { "@type": "Question", "name": "كم حسّاس في العلبة الواحدة؟", "acceptedAnswer": { "@type": "Answer", "text": "العلبة تحتوي على حسّاس واحد فقط. الحسّاس الذكي (CGM) يختلف عن أشرطة فحص السكر العادية؛ يُركّب مرة واحدة ويعمل تلقائياً طوال فترته دون وخز يومي." } },
-        { "@type": "Question", "name": "كم يدوم الحسّاس على الذراع؟", "acceptedAnswer": { "@type": "Answer", "text": "حسب النوع: FreeStyle Libre 3 Plus حتى ١٥ يوماً، وFreeStyle Libre 2 وSibionics GS1 حتى ١٤ يوماً متواصلة، ثم يُستبدل بحسّاس جديد." } },
-        { "@type": "Question", "name": "هل أحتاج جهازاً خاصاً لقراءة السكر؟", "acceptedAnswer": { "@type": "Answer", "text": "يحتاج Libre 3 Plus إلى مسح أولي بتقنية NFC من هاتف متوافق. لربط Sibionics GS1 امسح رمز الربط على العلبة أو أدخل رمز الربط المكوّن من ٨ أرقام. بعد التفعيل تصل القراءات تلقائياً بالبلوتوث. راجع نشرة نسختك إذا كنت تستخدم Libre 2." } },
-        { "@type": "Question", "name": "كيف أعرف إن موبايلي متوافق؟", "acceptedAnswer": { "@type": "Answer", "text": "قبل الطلب تحقّق من طراز الهاتف وإصدار النظام وتوفّر التطبيق الخاص بنسخة الحسّاس في بلدك. تأكّد من دعم NFC عند استخدام الهاتف لتفعيل Libre 3 Plus أو لمسح Libre 2." } },
-        { "@type": "Question", "name": "هل تركيب الحسّاس مؤلم؟ وهل أحتاج عيادة؟", "acceptedAnswer": { "@type": "Answer", "text": "قد تشعر بوخزة قصيرة عند التركيب، ويختلف الإحساس من شخص لآخر. اتبع تعليمات العلبة، ويمكنك طلب مساعدة فريقنا إذا احتجت إلى شرح." } },
-        { "@type": "Question", "name": "هل أستحمّ وأسبح والحسّاس على ذراعي؟", "acceptedAnswer": { "@type": "Answer", "text": "يمكن الاستحمام والسباحة وفق نشرة الحسّاس. أقصى عمق متر واحد للنوعين. لا تتجاوز ٣٠ دقيقة متواصلة في الماء مع Libre 3 Plus، أو ٦٠ دقيقة مع Sibionics GS1." } },
-        { "@type": "Question", "name": "هل قراءة الحسّاس دقيقة وتغنيني عن وخز الإصبع؟", "acceptedAnswer": { "@type": "Answer", "text": "الحسّاسات الحديثة دقيقة جداً ومعايرة من المصنع وتعطيك منحنى السكر واتجاهه، فتغنيك عن الوخز الروتيني. ويُنصح طبياً بفحص الإصبع للتأكيد عند عدم تطابق القراءة مع شعورك، أو أثناء التغيّر السريع، أو عند أعراض هبوط/ارتفاع حاد." } },
-        { "@type": "Question", "name": "كيف تصلني الحسّاسات؟ وهل تتأثر بالحرارة؟", "acceptedAnswer": { "@type": "Answer", "text": "تصلك في علبتها الأصلية المختومة وتُحفظ ضمن مدى معتدل (نحو ٤–٣٠°). تتحمّل حرارة النقل الاعتيادية، مع تجنّب تركها في الشمس المباشرة أو سيارة حارة لفترة طويلة قبل الاستخدام." } }
+        {
+          "@type": "Question",
+          "name": "كيف أعرف إذا الحساس يشتغل على موبايلي؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "طابق طراز الموبايل وإصدار نظامه مع دليل الشركة لنفس نسخة الحسّاس، وتأكد أن التطبيق الرسمي متاح في متجر هاتفك. وجود NFC أو البلوتوث وحده ما يكفي. افتح دليل توافق الموبايل."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "شنو الفرق بين ليبرا 3 بلس وسيبيونكس GS1 الأوروبي؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ليبرا 3 بلس يدوم حتى ١٥ يومًا ويُفعّل بالهاتف عبر NFC؛ وسيبيونكس GS1 الأوروبي يدوم حتى ١٤ يومًا ويبدأ الربط برمز الحسّاس داخل التطبيق. شوف المقارنة الكاملة."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "كم حسّاس موجود بالعلبة الواحدة؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "علبة الحسّاس الواحد تحتوي على حسّاس واحد. إذا كانت الصفحة تعرض باقة، راجع العدد المذكور في عرض الباقة قبل تأكيد الطلب."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "هل أحتاج قارئ منفصل حتى أستخدم ليبرا 3 بلس؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "إذا كان موبايلك وتطبيقه متوافقين مع نسخة الحساس، يمكن استخدام الهاتف. إذا تفضّل قارئًا منفصلًا، اطلب التأكد من تطابق طراز القارئ وسوقه مع نشرة الحساس قبل الشراء."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "شلون يوصلني السكر على الموبايل؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "بعد بدء الجلسة والتهيئة، يعتمد نقل القراءات تلقائيًا على اتصال البلوتوث بين الحسّاس والتطبيق المتوافق. اتبع تعليمات التطبيق إذا انقطع الاتصال."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "ليش قراءة الحسّاس ممكن تختلف عن فحص الإصبع؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "الحسّاس يقيس الغلوكوز في السائل بين الخلايا وليس من عيّنة دم. إذا ما تطابقت القراءة مع الأعراض، استخدم فحص الإصبع للتأكيد حسب تعليمات الجهاز وخطتك الطبية."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "أكدر أستحم أو أسبح وأنا لابس الحسّاس؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "راجع حدود العمق والمدة في نشرة عبوة الحسّاس قبل السباحة؛ تختلف حسب الموديل. واتبع تعليمات التخزين المكتوبة على العلبة."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "وين أشوف سعر الحساس والتوصيل داخل العراق؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "السعر والتوفّر يظهران في عرض المنتج، وتظهر كلفة الشحن والإجمالي عند مراجعة السلة. شوف منتجات المتجر."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "شلون أتواصل ويه متجر LCARE؟",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "للطلب أو مساعدة التوافق، راسل واتساب المتجر أو اتصل على 0774 860 0445. يكفي ترسل طراز الهاتف وإصدار النظام واسم الحساس؛ ما نحتاج بيانات طبية لفحص التوافق."
+          }
+        }
       ]
     }
   ]
@@ -1177,6 +1241,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 #coModal #coSummary{margin-top:0;margin-bottom:13px}
 @media(max-width:550px){.compare-quick{gap:8px}.compare-card{padding:11px 9px;border-radius:14px}.compare-card h3{font-size:15px}.compare-card dd{font-size:12px}.compare-card dd[data-compare-price]{font-size:13.5px}.compare-card .cmp-badge{font-size:10px}.compare-actions .cmp-btn{font-size:11.5px;padding-inline:6px}.co-head{padding-top:18px}}
 </style>
+<link rel="stylesheet" href="/cgm/store-faq.css">
 </head>
 <body>
 
@@ -1267,6 +1332,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <span>سيبيونكس الأوروبي<bdi>SIBIONICS GS1</bdi></span>
   </a>
   <a class="compare-link" href="/cgm/compare/">قارن المدة وتوافق الهاتف <span aria-hidden="true">←</span></a>
+  <a class="compare-link" href="/cgm/phone-compatibility/">دليل توافق الموبايل <span aria-hidden="true">←</span></a>
 </nav>
 
 <!-- BEST SELLERS / PRODUCTS -->
@@ -1370,28 +1436,29 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 </section>
 
 <!-- FAQ -->
-<section class="sec faq-sec" id="faq">
-  <div class="wrap">
-    <div class="shead rv"><span class="eye">قبل أن تسأل</span><h2>الأسئلة الشائعة</h2><p>كل ما تحتاج معرفته عن الحسّاس الذكي — بمعلومات دقيقة ومحدّثة</p></div>
-    <div class="faq-wrap rv">
-      <div class="faq-cat">📦 العلبة ومدة الاستخدام</div>
-      <details class="faq-item" open><summary>كم حسّاس في العلبة الواحدة؟</summary><div class="faq-a">العلبة تحتوي على <b>حسّاس واحد</b>. الحسّاس الذكي (CGM) يختلف كلياً عن أشرطة فحص السكر العادية (عبوة ٥٠ شريط)؛ فهو يُركّب مرة واحدة على ذراعك ويعمل تلقائياً طوال فترته، دون وخز يومي.</div></details>
-      <details class="faq-item"><summary>كم يدوم الحسّاس على الذراع؟</summary><div class="faq-a">حسب النوع: <b>FreeStyle Libre 3 Plus حتى ١٥ يوماً</b>، و<b>FreeStyle Libre 2 وSibionics GS1 حتى ١٤ يوماً</b> متواصلة. خلالها يسجّل قراءاتك ويوضّح استجابة جسمك للأكل والعلاج، ثم يُستبدل بحسّاس جديد.</div></details>
-
-      <div class="faq-cat">📱 القراءة والموبايل</div>
-      <details class="faq-item"><summary>هل أحتاج جهازاً خاصاً لقراءة السكر؟</summary><div class="faq-a">يحتاج Libre 3 Plus إلى مسح أولي بتقنية NFC من هاتف متوافق. لربط Sibionics GS1 امسح رمز الربط على العلبة أو أدخل رمز الربط المكوّن من ٨ أرقام. بعد التفعيل تصل القراءات تلقائياً بالبلوتوث. راجع نشرة نسختك إذا كنت تستخدم Libre 2.</div></details>
-      <details class="faq-item"><summary>كيف أعرف إن موبايلي متوافق؟</summary><div class="faq-a">قبل الطلب تحقّق من طراز الهاتف وإصدار النظام وتوفّر التطبيق الخاص بنسخة الحسّاس في بلدك. تأكّد من دعم NFC عند استخدام الهاتف لتفعيل Libre 3 Plus أو لمسح Libre 2.</div></details>
-
-      <div class="faq-cat">🌤️ الاستخدام اليومي والراحة</div>
-      <details class="faq-item"><summary>هل تركيب الحسّاس مؤلم؟ وهل أحتاج عيادة؟</summary><div class="faq-a">قد تشعر بوخزة قصيرة عند التركيب، ويختلف الإحساس من شخص لآخر. اتبع تعليمات العلبة، ويمكنك طلب مساعدة فريقنا إذا احتجت إلى شرح.</div></details>
-      <details class="faq-item"><summary>هل أستحمّ وأسبح والحسّاس على ذراعي؟</summary><div class="faq-a">يمكن الاستحمام والسباحة وفق نشرة الحسّاس. أقصى عمق متر واحد للنوعين. لا تتجاوز ٣٠ دقيقة متواصلة في الماء مع Libre 3 Plus، أو ٦٠ دقيقة مع Sibionics GS1.</div></details>
-
-      <div class="faq-cat">🩺 الدقة والوخز والشحن</div>
-      <details class="faq-item"><summary>هل قراءة الحسّاس دقيقة وتغنيني عن وخز الإصبع؟</summary><div class="faq-a">الحسّاسات الحديثة <b>دقيقة جداً ومعايرة من المصنع</b> (بلا معايرة بالوخز)، وتعطيك الأهم: <b>منحنى السكر واتجاهه</b> على مدار اليوم، فتغنيك عن الوخز الروتيني المتكرّر. ومع ذلك يُنصح طبياً بفحص الإصبع للتأكيد <b>إذا لم تتطابق القراءة مع شعورك، أو أثناء تغيّر السكر السريع، أو عند أعراض هبوط/ارتفاع حاد</b>.</div></details>
-      <details class="faq-item"><summary>كيف تصلني الحسّاسات؟ وهل تتأثر بالحرارة؟</summary><div class="faq-a">تصلك في <b>علبتها الأصلية المختومة</b>، وتُحفظ ضمن مدى معتدل (نحو ٤–٣٠°). الحسّاسات تتحمّل حرارة النقل الاعتيادية، ومع ذلك ننصح بعدم تركها في الشمس المباشرة أو سيارة حارة لفترة طويلة قبل الاستخدام.</div></details>
-    </div>
-    <p class="faq-note">💡 هذه المعلومات للتوعية ولا تُغني عن استشارة طبيبك أو الصيدلي المشرف. لأي سؤال آخر، فريق LCARE IQ جاهز لمساعدتك.</p>
-  </div>
+<section class="sec faq-sec lc-faq" id="faq" aria-labelledby="lcFaqTitle">
+<div class="wrap"><div class="faq-wrap">
+<div class="lc-faq-intro"><span class="eye">قبل الشراء</span><h2 id="lcFaqTitle">أسئلة شائعة عن حسّاسات السكر</h2>
+<p>من توافق الموبايل إلى التفعيل والتوصيل داخل العراق.</p>
+<a class="lc-faq-guide" href="/cgm/phone-compatibility/">هل يشتغل الحسّاس على موبايلي؟ <span aria-hidden="true">←</span></a></div>
+<div class="lc-faq-list">
+<section class="lc-faq-group" aria-labelledby="lcFaqGroup0"><h3 id="lcFaqGroup0">قبل الشراء</h3>
+<details class="faq-item" open><summary>كيف أعرف إذا الحساس يشتغل على موبايلي؟</summary><div class="faq-a">طابق طراز الموبايل وإصدار نظامه مع دليل الشركة لنفس نسخة الحسّاس، وتأكد أن التطبيق الرسمي متاح في متجر هاتفك. وجود NFC أو البلوتوث وحده ما يكفي. <a href="/cgm/phone-compatibility/">افتح دليل توافق الموبايل</a>.</div></details>
+<details class="faq-item"><summary>شنو الفرق بين ليبرا 3 بلس وسيبيونكس GS1 الأوروبي؟</summary><div class="faq-a">ليبرا 3 بلس يدوم حتى ١٥ يومًا ويُفعّل بالهاتف عبر NFC؛ وسيبيونكس GS1 الأوروبي يدوم حتى ١٤ يومًا ويبدأ الربط برمز الحسّاس داخل التطبيق. <a href="/cgm/compare/">شوف المقارنة الكاملة</a>.</div></details>
+<details class="faq-item"><summary>كم حسّاس موجود بالعلبة الواحدة؟</summary><div class="faq-a">علبة الحسّاس الواحد تحتوي على حسّاس واحد. إذا كانت الصفحة تعرض باقة، راجع العدد المذكور في عرض الباقة قبل تأكيد الطلب.</div></details>
+</section>
+<section class="lc-faq-group" aria-labelledby="lcFaqGroup1"><h3 id="lcFaqGroup1">التفعيل والقراءات</h3>
+<details class="faq-item"><summary>هل أحتاج قارئ منفصل حتى أستخدم ليبرا 3 بلس؟</summary><div class="faq-a">إذا كان موبايلك وتطبيقه متوافقين مع نسخة الحساس، يمكن استخدام الهاتف. إذا تفضّل قارئًا منفصلًا، اطلب التأكد من تطابق طراز القارئ وسوقه مع نشرة الحساس قبل الشراء.</div></details>
+<details class="faq-item"><summary>شلون يوصلني السكر على الموبايل؟</summary><div class="faq-a">بعد بدء الجلسة والتهيئة، يعتمد نقل القراءات تلقائيًا على اتصال البلوتوث بين الحسّاس والتطبيق المتوافق. اتبع تعليمات التطبيق إذا انقطع الاتصال.</div></details>
+<details class="faq-item"><summary>ليش قراءة الحسّاس ممكن تختلف عن فحص الإصبع؟</summary><div class="faq-a">الحسّاس يقيس الغلوكوز في السائل بين الخلايا وليس من عيّنة دم. إذا ما تطابقت القراءة مع الأعراض، استخدم فحص الإصبع للتأكيد حسب تعليمات الجهاز وخطتك الطبية.</div></details>
+<details class="faq-item"><summary>أكدر أستحم أو أسبح وأنا لابس الحسّاس؟</summary><div class="faq-a">راجع حدود العمق والمدة في نشرة عبوة الحسّاس قبل السباحة؛ تختلف حسب الموديل. واتبع تعليمات التخزين المكتوبة على العلبة.</div></details>
+</section>
+<section class="lc-faq-group" aria-labelledby="lcFaqGroup2"><h3 id="lcFaqGroup2">السعر والتوصيل</h3>
+<details class="faq-item"><summary>وين أشوف سعر الحساس والتوصيل داخل العراق؟</summary><div class="faq-a">السعر والتوفّر يظهران في عرض المنتج، وتظهر كلفة الشحن والإجمالي عند مراجعة السلة. <a href="/#featured">شوف منتجات المتجر</a>.</div></details>
+<details class="faq-item"><summary>شلون أتواصل ويه متجر LCARE؟</summary><div class="faq-a">للطلب أو مساعدة التوافق، راسل <a href="https://wa.me/9647748600445">واتساب المتجر</a> أو اتصل على <a href="tel:+9647748600445"><bdi dir="ltr">0774 860 0445</bdi></a>. يكفي ترسل طراز الهاتف وإصدار النظام واسم الحساس؛ ما نحتاج بيانات طبية لفحص التوافق.</div></details>
+</section>
+</div><p class="faq-note">المعلومات للتوعية. اختيار الجهاز أو تغيير العلاج قرار يُناقش مع فريقك الطبي.</p>
+</div></div>
 </section>
 
 <!-- FOOTER -->
@@ -1408,7 +1475,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
         </div>
       </div>
       <div class="foot-col"><h5>التسوق</h5><a onclick="go('featured')">المنتجات</a><a onclick="go('bundles')">الباقات</a><a onclick="go('condition')">اختر حسب حالتك</a></div>
-      <div class="foot-col"><h5>الدعم</h5><a href="https://wa.me/9647748600445" target="_blank">واتساب الطلبات <bdi dir="ltr">0774 860 0445</bdi></a><a onclick="go('learn')">نصائح وتعليم</a><a onclick="openPolicy('return')">سياسة الاستبدال</a><a href="/privacy-policy.html">سياسة الخصوصية</a><a href="/terms-of-service.html">شروط الاستخدام</a><a href="/data-deletion.html">حذف البيانات</a></div>
+      <div class="foot-col"><h5>الدعم</h5><a href="/cgm/phone-compatibility/">توافق الموبايل</a><a href="#faq">الأسئلة الشائعة</a><a href="https://wa.me/9647748600445" target="_blank">واتساب الطلبات <bdi dir="ltr">0774 860 0445</bdi></a><a onclick="go('learn')">نصائح وتعليم</a><a onclick="openPolicy('return')">سياسة الاستبدال</a><a href="/privacy-policy.html">سياسة الخصوصية</a><a href="/terms-of-service.html">شروط الاستخدام</a><a href="/data-deletion.html">حذف البيانات</a></div>
       <div class="foot-col"><h5>عن LCARE</h5><a href="https://lcareiq.com">منصة LCARE IQ</a><a onclick="go('why')">لماذا نحن</a><a href="https://wa.me/9647748600445" target="_blank">تواصل معنا</a></div>
     </div>
     <div class="foot-disc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span><b style="color:var(--teal-l)">تنبيه طبي:</b> المنتجات لا تغني عن مراجعة الطبيب أو الالتزام بالخطة العلاجية. متجر LCARE IQ يوفّر أدوات مساعدة لمرضى السكري ولا يقدّم تشخيصًا أو علاجًا طبيًا.</span></div>
@@ -1442,6 +1509,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <a onclick="go('bundles')">الباقات</a>
     <a onclick="go('why')">لماذا نحن</a>
     <a onclick="go('learn')">تعلّم</a>
+    <a href="/cgm/phone-compatibility/">دليل توافق الموبايل</a>
     <a href="https://lcareiq.com" class="gold">منصة LCARE IQ</a>
   </nav>
   <div class="mmenu-foot">

@@ -1,0 +1,13 @@
+
+.lc-faq .faq-wrap{max-width:1080px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.45fr);gap:14px 6%;align-items:start}
+.lc-faq-intro{padding:22px;border-radius:22px;background:var(--paper);border:1px solid var(--line)}
+.lc-faq-intro h2{font:800 clamp(25px,3.6vw,40px)/1.25 var(--ft);margin:8px 0 6px;color:var(--ink)}
+.lc-faq-intro p{line-height:1.75;margin:0 0 14px;color:var(--ink)}
+.lc-faq-guide{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:9px 12px;border-radius:12px;background:#115f58;color:#fff;font-weight:700;text-decoration:none}
+.lc-faq-guide:hover{background:#0c514b}.lc-faq-group+.lc-faq-group{margin-top:16px}.lc-faq-group h3{font:800 19px/1.5 var(--ft);margin:0 0 6px;color:var(--ink)}
+.lc-faq .faq-item{margin:0;border-radius:0;box-shadow:none;border:none;border-bottom:1px solid var(--line);background:transparent}
+.lc-faq .faq-item[open]{border-color:var(--line);box-shadow:none}.lc-faq .faq-item summary{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:48px;padding:8px 5px;font-size:16px;line-height:1.5}.lc-faq .faq-item summary::after{position:static;float:none;flex:none;margin-inline-end:4px}
+.lc-faq .faq-a{padding:0 5px 10px;line-height:1.8;font-size:15px;max-width:64ch}.lc-faq .faq-a a{text-decoration:underline;text-underline-offset:.21em;font-weight:700;color:var(--teal)}
+.lc-faq a:focus-visible,.lc-faq summary:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.lc-faq .faq-note{grid-column:1/-1;margin:4px 0 0;text-align:start}
+@media(max-width:760px){.lc-faq .faq-wrap{grid-template-columns:1fr;gap:16px}.lc-faq-intro{padding:17px}.lc-faq .faq-item summary{font-size:15px}}

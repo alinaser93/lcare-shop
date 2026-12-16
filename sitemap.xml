@@ -34,4 +34,7 @@
       <image:loc>https://store.lcareiq.com/images/products/sibionics-gs1.webp</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://store.lcareiq.com/cgm/phone-compatibility/</loc>
+  </url>
 </urlset>
