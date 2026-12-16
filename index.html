@@ -1404,7 +1404,7 @@ thead th.cmp-best{background:var(--teal-soft)}
     <div class="co-summary" id="coSummary"></div>
     <button class="co-submit" id="coSubmitBtn" onclick="submitOrder()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg><span id="coSubmitTxt">إرسال الطلب عبر واتساب</span></button>
     <div id="coResult" role="status" aria-live="polite"></div>
-    <div class="co-reassure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> بياناتك تُستخدم لتوصيل طلبك فقط · لا دفع مسبق · تؤكّد طلبك معنا عبر واتساب</div>
+    <div class="co-reassure" id="coReassure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> بياناتك تُستخدم لتوصيل طلبك فقط · لا دفع مسبق · تؤكّد طلبك معنا عبر واتساب</div>
   </div>
 </div></div>
 
@@ -1986,7 +1986,7 @@ function sensorBasket(){
 function sensorQuote(){
   return JSON.stringify([cart.map(i=>[i.id,i.qty,itemUnit(i)]),cartTotal()]);
 }
-// stock-client.js wraps both checkout functions after this script. Fail closed if it did not load.
+// Only baskets containing live-tracked sensors require the stock wrapper.
 const submitBeforeStockGuard=submitOrder;
 let sensorReview='', sensorSending=false, sensorAttempt;
 function setupReview(){
@@ -2002,6 +2002,9 @@ function setupReview(){
     modal.querySelector('.co-body').prepend(summary);
   }else $('coSubmitBtn').before(summary);
   $('coSubmitTxt').textContent=online?'إرسال الطلب للمراجعة':'إرسال الطلب عبر واتساب';
+  $('coReassure').textContent=online?
+    'تظهر رسالة الاستلام ورقم الطلب هنا بعد حفظه. يراجع المتجر التوفر قبل تأكيد الشحن.':
+    'تُستخدم بياناتك لمعالجة طلبك. ستفتح واتساب لإرسال الطلب للمتجر.';
   $('coResult').textContent='';
 }
 function sensorNotice(message){
@@ -2043,7 +2046,7 @@ function webReceived(row,pm){
 }
 async function sendSensorOrder(fields){
   if(sensorSending) return;
-  if(submitOrder===submitBeforeStockGuard){
+  if(cart.some(i=>isShopSensor(i.id))&&submitOrder===submitBeforeStockGuard){
     sensorNotice('تعذّر التحقق من المخزون. حدّث الصفحة وحاول من جديد.'); return;
   }
   if(cart.some(i=>isSaudiLibreReader(i.id)&&(!Number.isSafeInteger(i.qty)||i.qty<1||i.qty>6))){sensorNotice('اختر حتى ٦ قطع من القارئ وراجع طلبك');return;}
@@ -2051,7 +2054,7 @@ async function sendSensorOrder(fields){
     sensorNotice('تغيّر المجموع أو محتوى السلة. افتح السلة وراجعها قبل الإرسال.');
     return;
   }
-  const raw=fields.phone_raw.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)).replace(/[\s()-]/g,'');
+  const raw=fields.phone_raw.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)) .replace(/[\s()\-\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'');
   if(!/^(?:(?:\+|00)?964|0)?7\d{9}$/.test(raw)){
     sensorNotice('تحقّق من رقم الموبايل العراقي، مثل 07XX XXX XXXX.');
     $('coPhone').focus(); return;
@@ -2116,7 +2119,7 @@ function closeCheckout(){lcDismiss();}
 function submitOrder(){if(sensorSending || !$("coModal").classList.contains("on"))return;if(cart.some(i=>{const p=PRODUCTS.find(x=>x.id===i.id);return !p||p.soon;})){updateCart();toast('أزيلت المنتجات غير المتوفرة؛ راجع السلة');return;}if(!cart.length)return;const name=$('coName').value.trim(),phone=$('coPhone').value.trim(),email=($('coEmail')?$('coEmail').value.trim():''),gov=$('coGov').value,addr=$('coAddr').value.trim(),notes=$('coNotes').value.trim();
   var reqd=[['coName',name],['coPhone',phone],['coGov',gov],['coAddr',addr]];var bad=null;
   reqd.forEach(function(f){var el=$(f[0]);if(!el)return;if(!f[1]){el.classList.add('invalid');if(!bad)bad=el;}else{el.classList.remove('invalid');}});
-  if(bad){toast('يرجى ملء الحقول المطلوبة *');try{bad.focus();bad.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
+  if(bad){if(sensorBasket())sensorNotice('كمّل الحقول المطلوبة قبل إرسال الطلب.');else toast('يرجى ملء الحقول المطلوبة *');try{bad.focus();bad.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
   if(sensorReview || sensorBasket()) return sendSensorOrder({name,phone_raw:phone,email:email||null,gov,addr,notes:notes||null});
   // مطابقة متقدمة: حفظ بيانات العميل (تُشفّر تلقائياً قبل الإرسال لـ Meta)
   var parts=name.split(/\s+/);
@@ -2219,6 +2222,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   ['coName','coPhone','coGov','coAddr'].forEach(function(id){var el=$(id);if(!el)return;var clr=function(){el.classList.remove('invalid');};el.addEventListener('input',clr);el.addEventListener('change',clr);});
 });
 </script>
-<script src="/stock-client.js?v=20261212-1"></script>
+<script src="/stock-client.js?v=20261216-2"></script>
 </body>
 </html>

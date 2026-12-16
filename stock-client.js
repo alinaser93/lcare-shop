@@ -78,8 +78,17 @@
   addPlan=function(id){if(!allow(id,Math.max(itemQty(id),planMonths*2)))return;return original.addPlan(id);};
   buyDirect=function(id){if(!allow(id,1))return;return original.buyDirect(id);};
   function validCart(){return cart.every(function(i){return allow(i.id,i.qty);});}
-  openCheckout=async function(){if(!(await refresh(true))){toast('تعذر تحديث المخزون، حاول بعد لحظات');return;}if(!validCart())return;return original.openCheckout();};
-  submitOrder=async function(){if(!(await refresh(true))){toast('تعذر تحديث المخزون، لم يتم إرسال الطلب');return;}if(!validCart())return;return original.submitOrder();};
+  function mustCheckCartStock(){return cart.some(function(i){return isTracked(i.id);});}
+  openCheckout=async function(){if(mustCheckCartStock()&&!(await refresh(true))){toast('تعذّر تحديث مخزون الحساس، حاول بعد لحظات');return;}if(!validCart())return;return original.openCheckout();};
+  submitOrder=async function(){
+    try {
+      if(mustCheckCartStock()&&!(await refresh(true))){sensorNotice('تعذّر تحديث مخزون الحساس. لم يُرسل الطلب؛ جرّب بعد لحظات.');return;}
+      if(!validCart()){sensorNotice('تغيّر التوفر. راجع كمية الحساس في السلة ثم حاول مجددًا.');return;}
+      return await original.submitOrder();
+    } catch (_) {
+      sensorNotice('تعذّر التحقق من إرسال الطلب. إذا لم يظهر رقم الطلب، تواصل مع المتجر قبل إعادة الإرسال.');
+    }
+  };
   document.addEventListener('DOMContentLoaded',function(){decorate();refresh(true);setInterval(function(){if(!document.hidden)refresh(true);},20000);});
   document.addEventListener('visibilitychange',function(){if(!document.hidden)refresh(true);});
 }());
