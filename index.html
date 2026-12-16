@@ -2029,13 +2029,37 @@ async function webAttempt(row){
   try{sessionStorage.setItem(key,JSON.stringify(sensorAttempt));}catch(_){}
   return sensorAttempt;
 }
+function webOrderWhatsAppSummary(row,pm){
+  const payment=pm.name+(pm.transfer?' (بانتظار التحقق من التحويل)':'');
+  const items=row.items.map((item,index)=>
+    (index+1)+'. '+item.name+' × '+item.qty+' = '+fmt(item.unit*item.qty)+' د.ع');
+  return ['متابعة طلب مسجّل من متجر LCARE IQ',
+    'رقم الطلب: '+row.id.slice(4),
+    'هذا ملخّص لطلب محفوظ في الموقع وقيد المراجعة، وليس طلباً جديداً.',
+    '', 'المنتجات:', ...items, '',
+    'الشحن: '+(row.shipping===0?'مجاني':fmt(row.shipping)+' د.ع'),
+    'المجموع: '+fmt(row.total)+' د.ع',
+    'الدفع: '+payment].join('\n');
+}
 function webReceived(row,pm){
   $('okIc').textContent='✓';
   $('okTitle').textContent='استلمنا طلبك للمراجعة';
   $('okSub').textContent=pm.transfer?'الطلب بانتظار التحقق من التحويل. لا تكرر الدفع.':'الدفع عند الاستلام. سنراجع التوفر ونتصل بك لتأكيد الطلب قبل الإرسال.';
   $('okMeta').textContent='رقم الطلب '+row.id.slice(4)+' · '+fmt(row.total)+' د.ع';
-  $('okPending').textContent='هذا إشعار بالاستلام. لم يتم تأكيد الشحن بعد.';
-  $('okBtns').innerHTML='<button class="ok-btn primary" onclick="closeOk()">تم</button>';
+  $('okPending').textContent='هذا إشعار بالاستلام. لم يتم تأكيد الشحن بعد. مشاركة الملخّص اختيارية ولا تعيد إرسال الطلب.';
+  const buttons=$('okBtns');
+  const share=document.createElement('a');
+  share.className='ok-btn primary';
+  share.href=lcShopWhatsApp(webOrderWhatsAppSummary(row,pm));
+  share.target='_blank';
+  share.rel='noopener noreferrer';
+  share.textContent='أرسل ملخّص طلبي على واتساب';
+  const done=document.createElement('button');
+  done.type='button';
+  done.className='ok-btn ghost';
+  done.textContent='تم';
+  done.addEventListener('click',closeOk);
+  buttons.replaceChildren(share,done);
   $('rcptWrap').textContent='';
   $('coModal').classList.remove('on');
   $('okModal').classList.add('on');
