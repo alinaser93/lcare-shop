@@ -3,12 +3,35 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://store.lcareiq.com/</loc>
-    <lastmod>2026-06-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
     <image:image>
       <image:loc>https://store.lcareiq.com/images/hero.jpg</image:loc>
-      <image:title>LCARE IQ Store — أدوات مرضى السكري</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/libre3.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/sibionics-gs1.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://store.lcareiq.com/cgm/freestyle-libre-3-plus/</loc>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/libre3.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://store.lcareiq.com/cgm/sibionics-gs1/</loc>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/sibionics-gs1.webp</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://store.lcareiq.com/cgm/compare/</loc>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/libre3.webp</image:loc>
+    </image:image>
+    <image:image>
+      <image:loc>https://store.lcareiq.com/images/products/sibionics-gs1.webp</image:loc>
     </image:image>
   </url>
 </urlset>

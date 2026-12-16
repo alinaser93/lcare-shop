@@ -1,0 +1,100 @@
+:root {
+  color-scheme: light;
+  --ink: #1c241f;
+  --teal: #106f68;
+  --dark: #0b544e;
+  --gold: #ac790e;
+  --paper: #fbf9f4;
+  --line: #dedfd6;
+  --muted: #555c55;
+  --title: "Tajawal", Tahoma, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.85 "IBM Plex Sans Arabic", Tahoma, sans-serif }
+.wrap { width: min(1080px, 90%); margin-inline: auto }
+a { color: var(--dark); text-underline-offset: .25em; text-decoration-color: #7baba0 }
+a:hover { text-decoration-color: currentColor }
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 5px }
+header { background: white; border-bottom: 1px solid var(--line) }
+nav, .actions, .help, .contact { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px }
+nav { min-height: 78px; justify-content: space-between; padding-block: 12px; font-size: 16px; font-weight: 600 }
+.logo { text-decoration: none; font: 800 23px/1 var(--title); color: var(--ink); padding-top: .2em }
+.logo span { color: var(--teal) }
+h1, h2, p, figure, dl, dd { margin: 0 }
+h1, h2, dd { font: 800 1.7rem/1.35 var(--title) }
+h1 { font-size: clamp(2rem,4vw,3.4rem); line-height: 1.16; margin-block: 12px 18px; text-wrap: balance }
+h1 bdi { color: var(--teal); display: block; text-align: right }
+h2 { margin-bottom: 12px }
+p { max-width: 70ch }
+p + p { margin-top: 12px }
+.eyebrow { display: flex; gap: 10px; align-items: center; font-size: .94rem; font-weight: 600; color: var(--teal) }
+.eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--gold) }
+.hero { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: 6%; padding-block: clamp(36px,5vw,72px) }
+.hero img { display: block; width: 100%; height: auto; border-radius: 28px }
+.lead { font-size: 1.16rem; color: #39433e }
+dl { display: flex; border-block: 1px solid var(--line); margin-block: 26px; padding-block: 16px; gap: 8px }
+dl div { flex: 1 }
+dt, .note, footer { font-size: .95rem; color: var(--muted) }
+dd { color: var(--dark); font-size: clamp(1.1rem,2.3vw,1.55rem); margin-top: 4px }
+.actions { margin-top: 20px; font-weight: 600 }
+.button { display: inline-block; padding: 11px 24px; border-radius: 40px; background: var(--teal); color: white; text-decoration: none; text-align: center; font-weight: 600 }
+.button:hover { background: var(--dark) }
+.details { border-top: 1px solid var(--line); padding-block: 38px; display: grid; grid-template-columns: 1fr 1fr; gap: 6% }
+ol, ul { margin: 0; padding-inline-start: 1.3em }
+li + li { margin-top: 8px }
+li::marker { color: var(--teal); font-weight: bold }
+.education { background: #e9f2ee; color: #203e37; border-radius: 20px; padding: clamp(22px,4vw,40px) }
+.education h2 { color: var(--dark) }
+.education p { max-width: 84ch }
+.help { justify-content: space-between; padding-block: 40px }
+.help p { max-width: 55ch }
+.contact { flex-direction: column; gap: 6px; align-items: stretch; text-align: center; font-weight: bold }
+.contact bdi { font-size: 1.25rem; letter-spacing: .025em }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px }
+footer strong { color: var(--ink) }
+.intro { padding-block: 42px 26px }
+.intro h1 { font-size: clamp(1.9rem,3.7vw,2.9rem) }
+table { border-spacing: 0; width: 100%; table-layout: fixed; background: white; border: 1px solid var(--line); border-radius: 20px; margin-bottom: 36px }
+th, td { text-align: center; padding: 12px; line-height: 1.6 }
+tr > :first-child { width: 23%; text-align: right; padding-inline-start: 22px; color: var(--dark) }
+thead th { vertical-align: bottom; font-size: 1.15rem }
+thead th[scope="col"]:not(:first-child) { vertical-align: top }
+thead img { display: block; width: min(100%,180px); height: auto; border-radius: 14px; margin: 6px auto 12px }
+tbody tr:nth-child(odd) { background: #f1f6f3 }
+tbody tr > *, tfoot td { border-top: 1px solid var(--line) }
+tfoot td { padding-block: 20px }
+@media (max-width: 760px) {
+  body { font-size: 16px }
+  nav { min-height: 62px; gap: 8px; font-size: 14px }
+  .logo { font-size: 19px }
+  .hero, .details { grid-template-columns: 1fr; gap: 24px; padding-block: 26px }
+  .hero > div { display: contents }
+  .hero { grid-template-areas: "title" "photo" "facts"; gap: 18px }
+  .hero .headline { grid-area: title }
+  .hero figure { grid-area: photo; width: min(100%, 370px); margin: auto }
+  .hero img { object-fit: cover; object-position: center 60%; aspect-ratio: 1.25; border-radius: 18px }
+  .hero .facts { grid-area: facts }
+  dl { margin-block: 0 16px }
+  .actions { gap: 12px 18px }
+  .actions .button { flex-grow: 1 }
+  .lead { font-size: 1.03rem }
+  h1 { margin-block: 10px }
+  h2 { font-size: 1.45rem }
+  .help { padding-block: 26px; gap: 16px }
+  .contact { width: 100% }
+  .intro { padding-block: 28px 20px }
+  table { font-size: .91rem }
+  th, td, tr > :first-child { padding: 10px 5px }
+  tr > :first-child { width: 25%; padding-inline-start: 8px }
+  thead th { font-size: .95rem }
+  tfoot .button { padding: 10px; font-size: .88rem }
+}
+@media (max-width: 400px) {
+  .wrap { width: 92% }
+  .actions { justify-content: center }
+  .actions .button { width: 100% }
+  dd { font-size: 1.05rem }
+  dt, table { font-size: .84rem }
+  tfoot .button { padding: 8px 6px }
+}
