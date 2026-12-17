@@ -393,9 +393,9 @@ button{font-family:inherit;cursor:pointer}
 .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(32px,5vw,68px);align-items:center}
 .hero-tag{display:inline-flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--teal);background:var(--teal-pale);padding:8px 15px;border-radius:100px;margin-bottom:24px}
 .hero-tag svg{width:15px;height:15px}
-.hero h1{font-family:var(--ft);font-weight:800;font-size:clamp(31px,5vw,56px);line-height:1.18;letter-spacing:-.01em;color:var(--ink);margin-bottom:22px}
-.hero h1 .hl{position:relative;color:var(--ink);white-space:nowrap}
-.hero h1 .hl::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:10px;background:var(--gold-soft);z-index:-1;border-radius:4px}
+.hero h2{font-family:var(--ft);font-weight:800;font-size:clamp(31px,5vw,56px);line-height:1.18;letter-spacing:-.01em;color:var(--ink);margin-bottom:22px}
+.hero h2 .hl{position:relative;color:var(--ink);white-space:nowrap}
+.hero h2 .hl::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:10px;background:var(--gold-soft);z-index:-1;border-radius:4px}
 .hero p{font-size:clamp(16px,1.8vw,18px);line-height:1.85;color:var(--ink-m);max-width:500px;margin-bottom:34px}
 .hero-cta{display:flex;gap:13px;flex-wrap:wrap}
 .hero-stats{display:flex;gap:26px;margin-top:38px;padding-top:28px;border-top:1px solid var(--line)}
@@ -1242,6 +1242,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 @media(max-width:550px){.compare-quick{gap:8px}.compare-card{padding:11px 9px;border-radius:14px}.compare-card h3{font-size:15px}.compare-card dd{font-size:12px}.compare-card dd[data-compare-price]{font-size:13.5px}.compare-card .cmp-badge{font-size:10px}.compare-actions .cmp-btn{font-size:11.5px;padding-inline:6px}.co-head{padding-top:18px}}
 </style>
 <link rel="stylesheet" href="/cgm/store-faq.css">
+<link rel="stylesheet" href="/discovery.css">
 </head>
 <body>
 
@@ -1284,42 +1285,37 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   </div>
 </header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="rv">
-      <span class="hero-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0016.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>بإشراف د. علي الصيدلاني — منصة LCARE IQ</span>
-      <h1>حياة السكري تصبح <span class="hl">أسهل</span> عندما تستخدم الأدوات الصحيحة</h1>
-      <p>منتجات مختارة بعناية تمنحك راحة أكبر واطمئنانًا حقيقيًا — ليست عشوائية، بل ما نوصي به فعلاً لمرضانا كل يوم. أنت لست وحدك في هذه الرحلة.</p>
-      <div class="hero-cta">
-        <a class="btn btn-pri" onclick="go('featured')">تسوّق الآن<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
-        <a class="btn btn-sec" onclick="go('condition')">اختر حسب حالتك</a>
-      </div>
-      <div class="hero-assure">
-        <span>دفع عند الاستلام</span>
-        <span>توصيل لكل محافظات العراق</span>
-        <span>إرجاع خلال ٣ أيام</span>
-      </div>
-      <div class="hero-stats">
-        <div class="hs"><b>+2,400</b><span>عائلة تثق بنا</span></div>
-        <div class="hs"><b>4.9★</b><span>تقييم العملاء</span></div>
-        <div class="hs"><b>100٪</b><span>منتجات أصلية</span></div>
-      </div>
+<!-- Shopping and discovery -->
+<section class="sec" id="featured" aria-labelledby="shopTitle">
+  <div class="wrap">
+    <div class="shop-top">
+      <h1 id="shopTitle">مستلزمات السكري في العراق</h1>
+      <form class="catalog-find" role="search" id="shopSearch">
+        <label class="cart-live-status" for="prodSearch">ابحث في المنتجات</label>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+        <input type="search" id="prodSearch" maxlength="120" autocomplete="off" enterkeyhint="search" aria-controls="prodGrid" placeholder="ابحث عن حسّاس، لاصق أو حافظة…">
+      </form>
+      <button type="button" class="saved-filter" data-saved aria-pressed="false">المفضلة <span data-saved-count>٠</span></button>
     </div>
-    <div class="hero-vis rv d2">
-      <div class="hero-photo">
-        <!-- ضع صورتك الحقيقية هنا: images/hero.jpg (شخص يستخدم الحساس / أم وطفل / رياضي) -->
-        <img src="images/hero.jpg" alt="حقيبة مفتوحة لحفظ أقلام الإنسولين وتنظيمها" fetchpriority="high" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22900%22%3E%3Crect width=%221200%22 height=%22900%22 fill=%22%23DCEAE7%22/%3E%3C/svg%3E'">
-        <div class="hero-illu" style="display:none" id="heroIllu"></div>
-      </div>
-      <div class="hero-badge b1"><div class="hb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>سكري مستقر</b><span>مراقبة مستمرة</span></div></div>
-      <div class="hero-badge b2"><div class="hb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div><div><b>راحة بال</b><span>أنت مطمئن</span></div></div>
+    <div id="repeatOrder" hidden><button disabled class="btn btn-sec" type="button" onclick="repeatLastOrder()">راجع المنتجات المحفوظة</button></div>
+    <div class="shop-cats" id="shopCats" role="group" aria-label="تصفّح حسب الفئة"></div>
+    <div class="shop-help" id="shopHelp">
+      <strong>محتار بين ليبرا وسيبيونكس؟</strong>
+      <a href="/cgm/compare/">قارن الحسّاسين <span aria-hidden="true">←</span></a>
+      <a href="/cgm/phone-compatibility/">تأكّد من توافق موبايلك <span aria-hidden="true">←</span></a>
+    </div>
+    <div class="results-heading">
+      <h2 id="resultTitle">كل المنتجات</h2>
+      <span id="resultCount" role="status" aria-live="polite"></span>
+      <button id="showAll" type="button" hidden>عرض الكل</button>
+    </div>
+    <div class="prods" id="prodGrid" aria-labelledby="resultTitle"></div>
+    <div class="catalog-empty" id="prodSearchEmpty" hidden>
+      <p id="emptyMessage"></p>
+      <button type="button" class="btn btn-sec" id="resetSearch">تصفّح كل المنتجات</button>
     </div>
   </div>
 </section>
-
-<!-- TRUST -->
-<div class="trust"><div class="wrap trust-in" id="trustBar"></div></div>
 
 <nav class="wrap cgm-guide" aria-labelledby="guide-title">
   <h2 id="guide-title">دليل حساسات قياس السكر المستمر</h2>
@@ -1334,14 +1330,6 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <a class="compare-link" href="/cgm/compare/">قارن المدة وتوافق الهاتف <span aria-hidden="true">←</span></a>
   <a class="compare-link" href="/cgm/phone-compatibility/">دليل توافق الموبايل <span aria-hidden="true">←</span></a>
 </nav>
-
-<!-- BEST SELLERS / PRODUCTS -->
-<section class="sec" id="featured">
-  <div class="wrap">
-    <div class="shead rv"><span class="eye">مختارة بعناية</span><h2>منتجاتنا الأكثر طلبًا</h2><p>كل منتج هنا اختبرناه واستخدمناه فعلاً مع مرضانا — لا حشو ولا اختيار عشوائي</p></div>
-    <div class="catalog-find"><label for="prodSearch">ابحث في المنتجات</label><input type="search" id="prodSearch" maxlength="120" autocomplete="off" placeholder="مثلاً: ليبرا، سيبايونكس، لاصق"></div><div class="prods" id="prodGrid"></div><p class="catalog-empty" id="prodSearchEmpty" role="status" hidden>ما لقينا منتج بهذا الاسم. جرّب كلمة ثانية.</p>
-  </div>
-</section>
 
 <!-- CGM COMPARE -->
 <section class="sec cmp-sec" id="compare">
@@ -1362,6 +1350,43 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <p class="compare-note">المواصفات من <a href="https://www.freestyle.abbott/en-us/support/faq/sensor/whats-new-in-the-freestyle-libre-3-plus-sensor.html" target="_blank" rel="noopener noreferrer">أبوت</a> و<a href="https://www.sibionicscgm.com/pages/mobile-device-compatibility" target="_blank" rel="noopener noreferrer">سيبايونكس</a>. <a href="/cgm/compare/">اقرأ المقارنة الكاملة</a> أو <a href="#featured">شوف كل المنتجات</a>.</p>
   </div>
 </section>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="rv">
+      <span class="hero-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0016.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 002 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>بإشراف د. علي الصيدلاني — منصة LCARE IQ</span>
+      <h2>حياة السكري تصبح <span class="hl">أسهل</span> عندما تستخدم الأدوات الصحيحة</h2>
+      <p>منتجات مختارة بعناية تمنحك راحة أكبر واطمئنانًا حقيقيًا — ليست عشوائية، بل ما نوصي به فعلاً لمرضانا كل يوم. أنت لست وحدك في هذه الرحلة.</p>
+      <div class="hero-cta">
+        <a class="btn btn-pri" onclick="go('featured')">تسوّق الآن<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg></a>
+        <a class="btn btn-sec" onclick="go('condition')">اختر حسب حالتك</a>
+      </div>
+      <div class="hero-assure">
+        <span>دفع عند الاستلام</span>
+        <span>توصيل لكل محافظات العراق</span>
+        <span>إرجاع خلال ٣ أيام</span>
+      </div>
+      <div class="hero-stats">
+        <div class="hs"><b>+2,400</b><span>عائلة تثق بنا</span></div>
+        <div class="hs"><b>4.9★</b><span>تقييم العملاء</span></div>
+        <div class="hs"><b>100٪</b><span>منتجات أصلية</span></div>
+      </div>
+    </div>
+    <div class="hero-vis rv d2">
+      <div class="hero-photo">
+        <!-- ضع صورتك الحقيقية هنا: images/hero.jpg (شخص يستخدم الحساس / أم وطفل / رياضي) -->
+        <img src="images/hero.jpg" alt="حقيبة مفتوحة لحفظ أقلام الإنسولين وتنظيمها" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%221200%22 height=%22900%22%3E%3Crect width=%221200%22 height=%22900%22 fill=%22%23DCEAE7%22/%3E%3C/svg%3E'">
+        <div class="hero-illu" style="display:none" id="heroIllu"></div>
+      </div>
+      <div class="hero-badge b1"><div class="hb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><div><b>سكري مستقر</b><span>مراقبة مستمرة</span></div></div>
+      <div class="hero-badge b2"><div class="hb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div><div><b>راحة بال</b><span>أنت مطمئن</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust"><div class="wrap trust-in" id="trustBar"></div></div>
 
 <!-- WHY LCARE -->
 <section class="sec why-sec" id="why">
@@ -1485,10 +1510,12 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 
 <a href="https://wa.me/9647748600445?text=السلام عليكم، أحتاج استشارة من متجر LCARE IQ" target="_blank" class="fwa" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg></a>
 
-<div class="mcta">
-  <a class="btn btn-pri" onclick="go('featured')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>تسوّق الآن</a>
-  <a class="btn btn-wa" href="https://wa.me/9647748600445" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>واتساب</a>
-</div>
+<nav class="mcta" aria-label="اختصارات المتجر">
+  <button type="button" id="shopHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>المنتجات</button>
+  <button type="button" data-saved aria-pressed="false">المفضلة</button>
+  <a href="/cgm/compare/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>المقارنة</a>
+  <a class="dock-wa" rel="noopener noreferrer" href="https://wa.me/9647748600445" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>واتساب</a>
+</nav>
 
 <button type="button" class="floating-cart" id="floatingCart" hidden aria-controls="cart" aria-label="اعرض السلة" onclick="openCart()">
   <span class="cart-thumbs" id="floatingCartThumbs" aria-hidden="true"></span>
@@ -1523,6 +1550,11 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <div class="cart-scroll">
   <div class="cprog" id="cartProgress" style="display:none"></div>
   <div class="cart-body" id="cartBody"></div>
+  <div class="remember-pref" id="rememberPref" hidden>
+    <label><input type="checkbox" id="rememberOpt" onchange="toggleRemember(this.checked)" aria-describedby="rememberHelp">احفظ السلة وآخر طلب مسجّل على هذا الجهاز</label>
+    <small id="rememberHelp">المنتجات والكميات فقط لمدة ٣٠ يومًا. أزل العلامة لمسح المحفوظ.</small>
+    <small id="rememberNote" role="status"></small>
+  </div>
   <div class="cart-addon" id="cartAddon" style="display:none"></div>
   <div class="cart-foot" id="cartFoot" style="display:none">
     <div class="crow"><span>المجموع الفرعي</span><span id="cSub">0 د.ع</span></div>
@@ -1957,27 +1989,29 @@ function readerCanAdd(id,qty){if(!isSaudiLibreReader(id)||itemQty(id)+qty<=6)ret
 document.addEventListener('click',function(event){
   const guide=event.target.closest('a[href^="/cgm/"]');
   if(guide) guide.target=cart.length ? '_blank' : '_self';
-});
+},true);
 // Reviewed display copy only. Preserve live catalog fields for pricing, stock and orders.
 function sensorCopy(p){
   return isShopSensor(p.id) ? PRODUCTS_SEED.find(item=>item.id===p.id) : p;
 }
-function prodCard(p,i){return `<div class="pcard rv d${(i%4)+1}${p.soon?' soon':''}" onclick="openModal('${p.id}')">
+function prodCard(p,i,shop=false){
+  const price=p.soon?`<div class="pcard-price soon-price">${p.outOfStock?'غير متوفر حالياً':'يتوفّر قريباً'}</div>`:`<div class="pcard-price"><b>${fmt(p.price)}</b> <small>د.ع</small>${p.old?`<span class="old">${fmt(p.old)}</span>`:''}</div>`;
+  return `<div class="pcard${shop ? '' : ' rv d'+((i%4)+1)}${p.soon?' soon':''}" onclick="openModal('${p.id}')">
   <div class="pcard-media">${p.soon?'<span class="soon-badge">'+(p.outOfStock?'غير متوفر':'قريباً')+'</span>':tagHTML(p)}${imgOrIllu(p,'pcard-illu')}
-    <button class="pquick" onclick="event.stopPropagation();openModal('${p.id}')" aria-label="عرض سريع">${ic('eye')}</button>
+    ${shop&&typeof storefront!=='undefined'?storefront.saveButton(p):''}
+    <button type="button" class="pquick" onclick="event.stopPropagation();openModal('${p.id}')" aria-label="عرض سريع">${ic('eye')}</button>
   </div>
   <div class="pcard-body">
     <div class="pcard-cat">${p.catName}</div>
-    <div class="pcard-name">${p.name}</div>
-    <div class="pcard-desc">${sensorCopy(p).desc}</div>
+    <div class="pcard-name"><bdi>${p.name}</bdi></div>
+    ${shop?price:''}
+    ${shop&&isShopSensor(p.id)&&typeof storefront!=='undefined'?storefront.sensorDetails(p):`<div class="pcard-desc">${sensorCopy(p).desc}</div>`}
     ${p.fomo&&!p.soon?`<div class="pcard-fomo"><span class="dot"></span>${p.fomo}</div>`:''}
     <div class="pcard-foot">
-      ${p.soon?`<div class="pcard-price soon-price">${p.outOfStock?'غير متوفر حالياً':'يتوفّر قريباً'}</div>`:`<div class="pcard-price"><b>${fmt(p.price)}</b> <small>د.ع</small>${p.old?`<span class="old">${fmt(p.old)}</span>`:''}</div>`}
-      <button class="pcard-add${p.soon?' soon-bell':''}" onclick="event.stopPropagation();${p.soon?`notifyMe('${p.id}')`:`addCart('${p.id}')`}" aria-label="${p.soon?'أبلغني عند التوفّر':'أضف'}">${p.soon?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`:ic('cart')}</button>
+      ${shop?'':price}
+      <button class="pcard-add${p.soon?' soon-bell':''}" onclick="event.stopPropagation();${p.soon?`notifyMe('${p.id}')`:`addCart('${p.id}')`}" aria-label="${p.soon?'أبلغني عند التوفّر':'أضف'}">${p.soon?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`:ic('cart')}${shop?`<span>${p.soon?'نبّهني':'أضف للسلة'}</span>`:''}</button>
     </div>
   </div></div>`;}
-function normalizeProductSearch(text){return String(text||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/[ى]/g,'ي').replace(/[ئ]/g,'ي').replace(/[ً-ٟـ]/g,'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)).trim();}
-const productAliases={'libre3':'ليبرا ٣ بلس libre حساس','libre3-plus-reader-sa':'قارئ قاري ليبرا ٣ سعودي libre reader','dexcom7':'سيبايونكس سيبيونيكس سيبونيكس sibionics gs1 حساس'};
 function refreshQuickCompare(){
   document.querySelectorAll('[data-compare-product]').forEach(card=>{
     const id=card.dataset.compareProduct,p=PRODUCTS.find(x=>x.id===id);
@@ -1990,15 +2024,14 @@ function refreshQuickCompare(){
 }
 function renderProds(){
   refreshQuickCompare();
-  const terms=normalizeProductSearch($('prodSearch').value).split(/\s+/).filter(Boolean);
-  const found=PRODUCTS.filter(p=>!p.hideGrid&&terms.every(term=>normalizeProductSearch([p.name,p.catName,p.id,productAliases[p.id]].join(' ')).includes(term)))
-    .sort((a,b)=>(a.soon?1:0)-(b.soon?1:0));
-  $('prodGrid').innerHTML=found.map((p,i)=>prodCard(p,i)).join('');
-  $('prodSearchEmpty').hidden=!!found.length||!terms.length;
+  if(typeof storefront!=='undefined') return storefront.render();
+  // Keep the catalogue usable if the browser failed to download discovery.js.
+  const query=$('prodSearch').value.trim().toLowerCase();
+  const visible=PRODUCTS.filter(p=>!p.hideGrid&&!p.gift&&[p.name,p.catName].join(' ').toLowerCase().includes(query));
+  $('prodGrid').innerHTML=visible.map((p,i)=>prodCard(p,i,true)).join('');
+  $('prodSearchEmpty').hidden=!!visible.length;
+  $('emptyMessage').textContent='جرّب البحث باسم المنتج أو حدّث الصفحة.';
 }
-const initialSearch=new URLSearchParams(location.search).get('q');
-if(initialSearch)$('prodSearch').value=initialSearch.slice(0,120);
-$('prodSearch').addEventListener('input',()=>{renderProds();reveals();});
 function renderWhy(){$('whyList').innerHTML=WHY.map(x=>`<li class="why-item"><div class="wi-ic">${ic(x.ic)}</div><div><b>${x.t}</b><p>${x.d}</p></div></li>`).join('');}
 function renderConds(){$('condGrid').innerHTML=CONDITIONS.map(c=>`<div class="cond" data-id="${c.id}" onclick="pickCond('${c.id}')"><div class="cond-ic">${ic(c.ic)}</div><b>${c.name}</b></div>`).join('');}
 function pickCond(id){activeCond=id;document.querySelectorAll('.cond').forEach(e=>e.classList.toggle('active',e.dataset.id===id));
@@ -2134,7 +2167,7 @@ function flyToCart(rect,product,retries=0){
   const safety=setTimeout(()=>f.remove(),850);
   move.finished.then(()=>{clearTimeout(safety);f.remove();if(destination.isConnected)destination.animate([{transform:'scale(.88)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:195,easing:'ease-out'});},()=>{clearTimeout(safety);f.remove();});
 }
-function addCart(id,qty,srcEl,noFly,pOv){if(!readerCanAdd(id,qty||1))return false;if(!clearPatchCanAdd(id,qty||1))return false;if(id==='transparent-patch-addon'&&!cartHasSensor()){toast('عرض اللاصق الشفاف متاح مع الحساس');return false;}if(isShopSensor(id))privateSensorVisit();qty=qty||1;var p=PRODUCTS.find(function(x){return x.id===id;});if(!p&&pOv&&pOv.id===id){p=pOv;PRODUCTS.push(pOv);}if(!p){toast('تعذّرت الإضافة — حدّث الصفحة وحاول مجددًا');return false;}if(p.soon){if(p.outOfStock)toast('ليبرا 3 بلس غير متوفر حالياً');else notifyMe(id);return false;}const src=srcEl||flySrc(), rect=src?.getBoundingClientRect();const e=cart.find(i=>i.id===id);if(e)e.qty+=qty;else cart.push({id:p.id,name:p.name,catName:p.catName,price:p.price,qty:qty});floatRecentItems=[p.id,...floatRecentItems.filter(x=>x!==p.id)];updateCart();$('cartLiveStatus').textContent='أُضيف '+p.name+' إلى السلة. العدد '+arq(cart.reduce((n,item)=>n+item.qty,0))+'.';if(!noFly)flyToCart(rect,p);else if(!$('pModal').classList.contains('on'))toast(`أُضيف "${p.name}" للسلة`);lcTrack('AddToCart',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p,qty)*qty,currency:'IQD'});return true;}
+function addCart(id,qty,srcEl,noFly,pOv){if(!readerCanAdd(id,qty||1))return false;if(!clearPatchCanAdd(id,qty||1))return false;if(id==='transparent-patch-addon'&&!cartHasSensor()){toast('عرض اللاصق الشفاف متاح مع الحساس');return false;}if(isShopSensor(id))privateSensorVisit();qty=qty||1;var p=PRODUCTS.find(function(x){return x.id===id;});if(!p&&pOv&&pOv.id===id){p=pOv;PRODUCTS.push(pOv);}if(!p){toast('تعذّرت الإضافة — حدّث الصفحة وحاول مجددًا');return false;}if(p.soon){if(p.outOfStock)toast('ليبرا 3 بلس غير متوفر حالياً');else notifyMe(id);return false;}const src=srcEl||flySrc(), rect=src?.getBoundingClientRect();const e=cart.find(i=>i.id===id);if(e)e.qty+=qty;else cart.push({id:p.id,name:p.name,catName:p.catName,price:p.price,qty:qty});floatRecentItems=[p.id,...floatRecentItems.filter(x=>x!==p.id)];updateCart();$('cartLiveStatus').textContent='أُضيف '+p.name+' إلى السلة. العدد '+arq(cart.reduce((n,item)=>n+item.qty,0))+'.';if(!noFly)flyToCart(rect,p);else if(!$('pModal').classList.contains('on'))toast(`أُضيف "${p.name}" للسلة`);if(!window.rememberApplying)lcTrack('AddToCart',{content_ids:[p.id],content_name:p.name,content_type:'product',value:unitPrice(p,qty)*qty,currency:'IQD'});return true;}
 const ICTRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 21 6"/><path d="M19 6l-1 13a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v5M14 11v5"/></svg>';
 function rmCart(id){var idx=cart.findIndex(function(i){return i.id===id;});if(idx<0)return;var it=cart[idx];cart.splice(idx,1);updateCart();toastUndo('تمت إزالة المنتج',function(){cart.splice(Math.min(idx,cart.length),0,it);updateCart();});}
 function qtyCart(id,d){if(d>0&&!readerCanAdd(id,d))return;if(d>0&&!clearPatchCanAdd(id,d))return;var i=cart.find(function(x){return x.id===id;});if(!i)return;var nq=i.qty+d;if(nq<1){rmCart(id);return;}i.qty=nq;updateCart();}
@@ -2196,6 +2229,7 @@ function cartAddonHTML(){
 function addAddon(id){var p=PRODUCTS.find(function(x){return x.id===id;});if(!p)return;var q=p.addQty||1;if(p.gift){var n=giftQty(p);if(n>0)q=n;}else q=addonQty(p);if(q>0)addCart(id,q,null,true);}
 function updateCart(){cart=cart.filter(function(i){var p=PRODUCTS.find(function(x){return x.id===i.id;});if(p&&p.soon)return false;if(i.id==='transparent-patch-addon'&&!cartHasSensor())return false;if(!p||!p.gift)return true;return giftQty(p)>0;});cart.forEach(function(i){var _p=PRODUCTS.find(function(x){return x.id===i.id;});if(_p&&_p.gift){var _n=giftQty(_p);if(_n>0&&i.qty!==_n)i.qty=_n;}});const count=cart.reduce((s,i)=>s+i.qty,0),sub=cartSub();
   updateFloatingCart(count);
+  window.rememberCart?.();
   ['navCartCount','modalCartCount','drawerCartCount'].forEach(id=>{$(id).textContent=count;});
   $('navCart').setAttribute('aria-label','السلة، عدد القطع '+count);
   ['cBadge','cBadgeM'].forEach(id=>{const b=$(id);if(!b)return;b.textContent=count;b.classList.toggle('on',count>0);b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),400);});
@@ -2319,6 +2353,7 @@ function webReceived(row,pm){
   $('ov').classList.add('on');
   lcMarkOpen();
   ['coName','coPhone','coEmail','coGov','coAddr','coNotes'].forEach(id=>$(id).value='');
+  window.rememberOrdered?.();
   cart=[]; sensorReview=''; updateCart();
 }
 async function sendSensorOrder(fields){
@@ -2512,12 +2547,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   $('heroIllu').innerHTML=heroSVG();$('whyIllu').innerHTML=whySVG();
   renderAnnounce();renderTrust();renderWhy();renderConds();renderPlans();renderEdu();renderReviews();
   try{var _c=JSON.parse(localStorage.getItem('lc_products_cache_v20261123_live_stock')||'null');if(_c&&_c.length)PRODUCTS=_c;}catch(e){}
+  if(typeof storefront==='undefined'){
+    document.querySelectorAll('[data-saved]').forEach(el=>el.hidden=true);
+    $('prodSearch').addEventListener('input',renderProds);
+    const reset=()=>{$('prodSearch').value='';renderProds();go('featured');};
+    $('resetSearch').onclick=reset;$('shopHome').onclick=reset;
+    $('shopSearch').onsubmit=event=>event.preventDefault();
+  }
+  if(window.rememberInit){rememberInit();$('rememberPref').hidden=false;}
   renderProds();updateCart();
   const initialProductHash=location.hash;
   const initialProductOpened=lcOpenFromHash();
   reveals();
   loadProducts().then(function(list){if(list&&list.length){
     PRODUCTS=list;renderProds();renderPlans();updateCart();
+    $('repeatOrder').querySelector('button').disabled=false;
     // Don't reopen the product over the cart when the catalogue refresh finishes.
     if(!initialProductOpened&&!lcPushed&&!cart.length&&location.hash===initialProductHash)lcOpenFromHash();
     reveals();
@@ -2525,6 +2569,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   ['coName','coPhone','coGov','coAddr'].forEach(function(id){var el=$(id);if(!el)return;var clr=function(){el.classList.remove('invalid');};el.addEventListener('input',clr);el.addEventListener('change',clr);});
 });
 </script>
+<script src="/discovery.js"></script>
+<script src="/remember.js"></script>
 <script src="/stock-client.js?v=20261216-2"></script>
 </body>
 </html>
