@@ -9,17 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
-<!-- Meta Pixel + CAPI (نفس pixel المتجر — لإطلاق حدث Purchase عند التأكيد) -->
-<script>
-!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;
-n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
-s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','3613882612094743');
-window.LC_CAPI='/.netlify/functions/capi';
-</script>
-
 <style>
 :root{
   --gold:#B8860B;--gold-d:#8B6508;--teal:#0F766E;--teal-d:#0A5A53;
@@ -133,7 +122,7 @@ tr:hover td{background:rgba(245,237,220,.3)}
     <div class="hd-actions">
       <button class="btn btn-teal" onclick="exportCSV('bought')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        تصدير المشترين (CSV)
+        تصدير الطلبات المؤكّدة (CSV)
       </button>
       <button class="btn" onclick="exportCSV('nobuy')">📥 غير المشترين</button>
       <button class="btn" onclick="exportCSV('all')">📥 الكل</button>
@@ -195,13 +184,9 @@ tr:hover td{background:rgba(245,237,220,.3)}
   </div>
 
   <div class="note">
-    <b>كيف يعمل رفع المشترين لفيسبوك؟</b><br>
-    ٠. نزّل ملف الطلبات من Netlify (Forms ← orders ← Download as CSV)، ثم اضغط <b>📥 استيراد طلبات Netlify</b> هنا — تتحوّل لطلبات تلقائياً دون تكرار، وتُحفظ حالاتك (اشترى/لا) عند إعادة الاستيراد.<br>
-    ١. اضغط <b>✓ (اشترى)</b> بجانب كل عميل أكّد شراءه فعلاً (يُطلق حدث Purchase تلقائياً لفيسبوك).<br>
-    ٢. اضغط <b>تصدير المشترين (CSV)</b> — يُنزّل ملفاً بصيغة Meta جاهزة.<br>
-    ٣. في فيسبوك: <b>Audiences → Create Audience → Customer List</b> → ارفع الملف → أنشئ منه <b>Lookalike</b> (جمهور مشابه يشتري).<br>
-    ٤. ملف <b>غير المشترين</b> استخدمه لإعادة استهدافهم بعرض أو خصم.<br><br>
-    <b>⚠️ ملاحظة:</b> الطلبات تُحفظ في هذا المتصفح. افتح اللوحة من نفس الجهاز/المتصفح الذي تتابع منه. كل طلب يصلك أيضاً على إيميلك فوراً.
+    <b>ملفات الطلبات المحلية</b><br>
+    استورد طلبات Netlify بصيغة CSV. استخدم «نسخ احتياطي» لحفظ بيانات الطلبات لاستعادتها في هذا المتصفح. ملف CSV للتقارير فقط ويستبعد بيانات التواصل.<br>
+    هذه نسخة محلية على هذا الجهاز. استخدم <a href="/admin.html">لوحة إدارة المتجر</a> لمراجعة التسليم والتذكيرات.
   </div>
 </div>
 
@@ -210,7 +195,6 @@ tr:hover td{background:rgba(245,237,220,.3)}
 <script>
 /* ════════ إعدادات ════════ */
 var ADMIN_PASS = 'lcare2026';   // ⚠️ غيّر كلمة المرور هذه
-var PIXEL_ID = '3613882612094743';
 
 /* ════════ حالة ════════ */
 var orders=[], filter='all';
@@ -284,24 +268,24 @@ function render(){
   tb.innerHTML=data.map(function(o){
     var st=o.status||'pending';
     var stLbl=st==='bought'?'مشترٍ ✓':st==='nobuy'?'لم يشترِ':'معلّق';
-    return '<tr>'+
-      '<td><input type="checkbox" class="checkbox row-chk" value="'+o.id+'" onchange="updateBulk()"></td>'+
+    return '<tr data-id="'+esc(o.id)+'">'+
+      '<td><input type="checkbox" class="checkbox row-chk" value="'+esc(o.id)+'" onchange="updateBulk()"></td>'+
       '<td class="time-cell">'+timeAgo(o.ts)+'</td>'+
       '<td><div class="cust-name">'+esc(o.name)+'</div><div class="cust-meta">📞 '+esc(o.phoneRaw||o.phone)+(o.email?' · ✉ '+esc(o.email):'')+'<br>📍 '+esc(o.gov)+' — '+esc(o.addr)+'</div></td>'+
       '<td class="prod-cell">'+esc(o.products)+(o.notes?'<br><i style="color:var(--ink-m)">📝 '+esc(o.notes)+'</i>':'')+'</td>'+
       '<td class="total-cell">'+fmt(o.total)+' د.ع</td>'+
-      '<td><span class="badge '+st+'">'+stLbl+'</span></td>'+
+      '<td><span class="badge '+esc(st)+'">'+stLbl+'</span></td>'+
       '<td><div class="row-actions">'+
-        '<button class="ico-btn buy" title="اشترى — أرسل لفيسبوك" onclick="mark(\''+o.id+'\',\'bought\')">✓</button>'+
-        '<button class="ico-btn no" title="لم يشترِ" onclick="mark(\''+o.id+'\',\'nobuy\')">✕</button>'+
-        '<button class="ico-btn wa" title="واتساب" onclick="waOrder(\''+o.id+'\')">💬</button>'+
-        '<button class="ico-btn del" title="حذف" onclick="delOrder(\''+o.id+'\')">🗑</button>'+
+        '<button class="ico-btn buy" title="تأكيد الشراء" onclick="mark(this.closest(\'tr\').dataset.id,\'bought\')">✓</button>'+
+        '<button class="ico-btn no" title="لم يشترِ" onclick="mark(this.closest(\'tr\').dataset.id,\'nobuy\')">✕</button>'+
+        '<button class="ico-btn wa" title="واتساب" onclick="waOrder(this.closest(\'tr\').dataset.id)">💬</button>'+
+        '<button class="ico-btn del" title="حذف" onclick="delOrder(this.closest(\'tr\').dataset.id)">🗑</button>'+
       '</div></td>'+
     '</tr>';
   }).join('');
   updateBulk();
 }
-function esc(s){return (''+(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return (''+(s||'')).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 /* ════════ إجراءات ════════ */
 function mark(id,status){
@@ -309,8 +293,7 @@ function mark(id,status){
   if(!o)return;
   o.status=status;
   save();
-  if(status==='bought'){ firePurchase(o); toast('✓ تم تعليم العميل كمشترٍ وإرسال الحدث لفيسبوك'); }
-  else toast('تم التحديث');
+  toast('تم تحديث الحالة على هذا الجهاز');
   render();
 }
 function delOrder(id){
@@ -327,23 +310,6 @@ function waOrder(id){
   window.open('https://wa.me/'+ph+'?text='+encodeURIComponent(m),'_blank');
 }
 
-/* ════════ حدث Purchase لفيسبوك (Pixel + CAPI) ════════ */
-function firePurchase(o){
-  var eid='purch_'+o.id;
-  // Pixel
-  if(window.fbq) fbq('track','Purchase',{value:o.total,currency:'IQD',content_type:'product'},{eventID:eid});
-  // CAPI (يشفّر بيانات العميل في الخادم)
-  try{
-    var parts=(o.name||'').split(/\s+/);
-    fetch(window.LC_CAPI,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({
-        event_name:'Purchase', event_id:eid, event_source_url:location.href,
-        custom_data:{value:o.total,currency:'IQD'},
-        user_data:{ em:o.email||undefined, ph:o.phone, fn:parts[0], ln:parts.slice(1).join(' '), ct:o.gov, country:'iq', fbp:o.fbp||undefined, fbc:o.fbc||undefined, external_id:o.xid||undefined }
-      })}).catch(function(){});
-  }catch(e){}
-}
-
 /* ════════ تحديد جماعي ════════ */
 function toggleAll(cb){document.querySelectorAll('.row-chk').forEach(function(c){c.checked=cb.checked;});updateBulk();}
 function selectedIds(){return Array.prototype.map.call(document.querySelectorAll('.row-chk:checked'),function(c){return c.value;});}
@@ -354,7 +320,7 @@ function updateBulk(){
 }
 function bulkMark(status){
   var ids=selectedIds();
-  ids.forEach(function(id){var o=orders.find(function(x){return x.id===id;});if(o){o.status=status;if(status==='bought')firePurchase(o);}});
+  ids.forEach(function(id){var o=orders.find(function(x){return x.id===id;});if(o){o.status=status;}});
   save();render();toast(status==='bought'?'تم تعليم '+ids.length+' كمشترين':'تم التحديث');
 }
 function bulkDelete(){
@@ -364,33 +330,34 @@ function bulkDelete(){
   save();render();toast('تم الحذف');
 }
 
-/* ════════ تصدير CSV بصيغة Meta ════════ */
-function csvField(s){s=''+(s||'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+/* Local order report, intentionally without customer identifiers or ad cookies. */
+function orderCSV(rows){
+  function cell(value){
+    let text=String(value??'');
+    if(/^\s*[=+\-@]/.test(text))text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  }
+  const lines=['order_ref,created_at,status,total_iqd,delivered'];
+  for(const o of rows){
+    const created=new Date(o.ts||o.created_at);
+    lines.push([o.id,Number.isFinite(created.valueOf())?created.toISOString():'',o.status,
+      Number(o.total)||0,o.status==='bought'&&o.delivered_confirmed===true?'yes':'no'].map(cell).join(','));
+  }
+  return new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+}
 function exportCSV(which){
   var rows;
   if(which==='bought')rows=orders.filter(function(o){return o.status==='bought';});
   else if(which==='nobuy')rows=orders.filter(function(o){return o.status==='nobuy';});
   else rows=orders.slice();
   if(!rows.length){toast('لا توجد بيانات للتصدير');return;}
-  // أعمدة Meta القياسية (Meta تطبّع وتشفّر عند الرفع)
-  var header=['email','phone','fn','ln','ct','country'];
-  var lines=[header.join(',')];
-  rows.forEach(function(o){
-    var parts=(o.name||'').split(/\s+/);
-    var fn=parts[0]||'', ln=parts.slice(1).join(' ')||'';
-    lines.push([
-      csvField(o.email||''), csvField(o.phone||''),
-      csvField(fn), csvField(ln), csvField(o.gov||''), 'iq'
-    ].join(','));
-  });
-  var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
-  var url=URL.createObjectURL(blob);
+  var url=URL.createObjectURL(orderCSV(rows));
   var a=document.createElement('a');
-  var nm=which==='bought'?'meta_purchasers':which==='nobuy'?'meta_non_purchasers':'meta_all_orders';
+  var nm=which==='bought'?'lcare_confirmed':which==='nobuy'?'lcare_cancelled':'lcare_orders';
   a.href=url;a.download=nm+'_'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  toast('تم تصدير '+rows.length+' عميل ✓');
+  toast('تم تصدير '+rows.length+' طلباً ✓');
 }
 
 /* ════════ toast ════════ */
@@ -439,8 +406,7 @@ function importCSV(file){
         orders.push({ id:id, ts:ts, name:name, phone:normPhone(phoneRaw), phoneRaw:phoneRaw,
           email:col(row,'email'), gov:col(row,'governorate'), addr:col(row,'address'),
           notes:notes, products:col(row,'products'), total:totalNum,
-          pay:col(row,'payment'), status:'pending',
-          fbp:col(row,'fbp'), fbc:col(row,'fbc'), xid:col(row,'external_id') });
+          pay:col(row,'payment'), status:'pending' });
         seen[id]=true; added++;
       }
       orders.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
