@@ -41,10 +41,18 @@
       var body=card.querySelector('.pcard-body');setBadge(body,id,body&&body.querySelector('.pcard-foot'));
       var add=card.querySelector('.pcard-add');if(add){add.disabled=available(id)===null;add.setAttribute('aria-label',available(id)===null?'جارٍ التحقق من التوفر':available(id)===0?'أبلغني عند التوفر':'أضف للسلة');}
     });
-    var cmp=document.querySelector('[data-stock-compare="libre3"]');
-    if(cmp){var cb=cmp.querySelector('.cmp-badge');if(cb)cb.textContent=available('libre3')===null?'جارٍ التحقق':available('libre3')===0?'غير متوفر':'متبقي '+arabic(available('libre3'));}
+    tracked.forEach(function(id){
+      var cmp=document.querySelector('[data-stock-compare="'+id+'"]');
+      var label=cmp&&cmp.querySelector('.cmp-badge'), count=available(id);
+      if(label)label.textContent=count===null?'جارٍ التحقق':count===0?'غير متوفر':'متبقي '+arabic(count);
+    });
     if(mProd&&isTracked(mProd.id)&&document.getElementById('pModal').classList.contains('on')){
       var body=document.getElementById('mBody'), n=available(mProd.id);setBadge(body,mProd.id,body&&body.querySelector('.modal-price'));
+      var estimate=document.getElementById('basketEstimate');
+      if(estimate&&estimate.dataset&&typeof refreshEstimate==='function'){
+        estimate.dataset.available=n===null?'':String(n);
+        refreshEstimate();
+      }
       document.querySelectorAll('#mBody .modal-add,#mBody .modal-wa,#mSticky .ms-add:not(.ms-notify)').forEach(function(b){b.disabled=n===null||n===0;});
       if(!body.querySelector('.lc-stock-note')){var note=document.createElement('p');note.className='lc-stock-note';note.textContent='تُثبَّت الكمية عند تسجيل الطلب على واتساب. إضافة المنتج للسلة لا تحجز المخزون.';body.appendChild(note);}
     }

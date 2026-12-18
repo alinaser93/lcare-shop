@@ -1,0 +1,94 @@
+/* Shared by the store and the comparison guide. The complete table scrolls without JS. */
+.sensor-matrix {
+  max-width:1080px;margin:0 auto 18px;color:var(--ink);line-height:1.6;
+  font-size:15px;scroll-margin-top:100px;
+}
+.sensor-matrix [hidden], .basket-estimate[hidden] {display:none!important}
+.sensor-matrix a {color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+.sensor-matrix .pair-warning, .sensor-matrix .pair-caption {
+  margin:12px auto;max-width:66ch;text-align:center;font-size:14px;line-height:1.7;
+}
+.pair-pickers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pair-pickers label {min-width:0;font-size:13px;font-weight:700}
+.pair-pickers span {display:block;margin:0 9px 4px}
+.pair-pickers select,.pair-mode,.pair-frame,.sensor-matrix .accuracy {
+  border:1px solid var(--lc-stroke);border-radius:22px;background:var(--lc-glass);box-shadow:var(--lc-lift);
+  color:inherit;
+}
+.pair-pickers select {
+  display:block;min-height:48px;width:100%;font:inherit;font-size:16px;
+  padding:7px 10px;cursor:pointer;border-radius:16px;color:var(--teal);
+}
+.pair-pickers option {background:var(--lc-solid);color:var(--ink)}
+.pair-options {display:flex;align-items:center;justify-content:space-between;gap:6px;margin:9px 0 12px;flex-wrap:wrap}
+.pair-options label,.pair-mode {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-height:44px;cursor:pointer}
+.pair-options input {width:19px;height:19px;margin:0 5px 0 0;accent-color:#06675f}
+.pair-mode {color:var(--teal);font-family:inherit;padding:6px 15px}
+.pair-mode:before {content:"";width:16px;height:14px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);border:1px solid;border-radius:4px}
+.pair-mode:active {transform:scale(.98)}
+.pair-frame {overflow-x:auto;isolation:isolate;overscroll-behavior-x:contain;scrollbar-width:thin}
+.sensor-matrix table {
+  width:100%;min-width:860px;table-layout:fixed;border:0;background:none;box-shadow:none;
+  border-radius:0;overflow:visible;margin:0;border-collapse:separate;border-spacing:0;color:inherit;font-size:inherit;
+}
+.sensor-matrix.pair-active table {min-width:0}
+.sensor-matrix :is(td,th) {
+  padding:11px 7px;text-align:center;vertical-align:middle;line-height:1.55;overflow-wrap:anywhere;
+  border:0;border-inline-end:1px solid var(--lc-stroke);
+}
+.sensor-matrix :is(tbody,tfoot) tr>* {border-top:1px solid var(--lc-stroke)}
+.sensor-matrix tr>:first-child {
+  position:sticky;inset-inline-start:0;z-index:1;background:var(--lc-solid);width:15%;
+  text-align:start;color:inherit;font-weight:700;padding-inline:12px 6px;
+}
+.sensor-matrix.pair-active tr>:first-child {width:24%}
+.sensor-matrix thead th[scope=col] {font-size:1em;vertical-align:middle}
+.sensor-matrix thead a {text-decoration:none;color:inherit;display:block}
+.sensor-matrix thead a:hover {color:var(--teal)}
+.sensor-matrix thead small {display:block;color:var(--teal);font-size:.8em;letter-spacing:.02em;margin-bottom:2px}
+.sensor-matrix thead img {display:block;width:min(82px,92%);height:auto;aspect-ratio:1;object-fit:contain;margin:0 auto 7px;border-radius:16px}
+.sensor-matrix .cmp-badge {display:block;font-size:12px;letter-spacing:0;line-height:1.45;margin:7px auto 0;width:fit-content;max-width:100%;padding:4px 9px}
+.sensor-matrix tbody tr:nth-child(odd) {background:#599e8c09}
+.sensor-matrix tr[data-spec="mard"] td {background:#4cb69e24;color:var(--teal);font-weight:800}
+.sensor-matrix tr[data-spec="mard"] td bdi {font-size:1.3em;font-variant-numeric:tabular-nums}
+.sensor-matrix [data-spec="price"] td {font-size:1.06em;font-weight:800}
+.sensor-matrix [data-spec="daily"] td {color:var(--teal);font-weight:700}
+.sensor-matrix tfoot :is(.cmp-btn,a.button) {
+  display:inline-flex;align-items:center;justify-content:center;width:100%;white-space:normal;
+  background:var(--lc-action);color:white;text-decoration:none;font-size:14px;line-height:1.4;
+  min-height:46px;border-radius:24px;padding:7px 5px;
+}
+.sensor-matrix .accuracy {scroll-margin-top:95px;padding:0 18px;font-size:15px}
+.accuracy summary {cursor:pointer;color:var(--teal);font-weight:800;padding:14px 0}
+.accuracy p {margin:0 0 10px;max-width:84ch}
+.accuracy ul {margin:10px 0 16px;list-style:disc;padding-inline-start:18px}
+.accuracy li {margin:6px 0}
+.sensor-matrix :focus-visible {outline:3px solid var(--teal);outline-offset:2px}
+.basket-estimate {
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 7px;
+  border-radius:18px;border:1px solid var(--lc-stroke);padding:11px 14px;margin:12px 0;
+  background:#49ac951a;color:var(--ink);font-size:14px;font-weight:700;line-height:1.55;
+}
+.basket-estimate strong {font-size:17px;color:var(--teal)}
+.basket-estimate small {width:100%;font-size:13px;font-weight:500}
+#cartFoot .guest-note {display:block;color:var(--teal);font-weight:600;font-size:12px;line-height:1.5}
+@media(max-width:600px) {
+  .sensor-matrix {font-size:14px}
+  .sensor-matrix :is(th,td) {padding:9px 4px}
+  .sensor-matrix tr>:first-child {font-size:13px;padding-inline:7px 3px}
+  .sensor-matrix thead img {width:64px;border-radius:12px}
+  .sensor-matrix .cmp-badge {font-size:11.5px;padding:4px 6px}
+  .sensor-matrix .pair-warning,.sensor-matrix .pair-caption {font-size:13px}
+  .sensor-matrix .accuracy {padding-inline:12px;font-size:14px}
+}
+@media(max-width:370px) {
+  .sensor-matrix {font-size:13px}
+  .sensor-matrix tr>:first-child {font-size:12px;padding-inline:5px 3px}
+  .pair-pickers {gap:6px}
+  .pair-pickers select {padding-inline:4px}
+  .pair-mode {padding-inline:10px}
+  .sensor-matrix tfoot a.button {font-size:13px}
+}
+#compare .shead {margin-bottom:16px}
+.sensor-matrix .model-reminder {display:block;font-weight:700;font-size:.94em;margin-bottom:7px}
+.basket-estimate small {text-wrap:balance}
