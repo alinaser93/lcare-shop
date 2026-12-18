@@ -333,7 +333,7 @@
     const reload=node('button','تحديث الرصيد','pair-refresh');
     reload.type='button';
     const panel=node('div','');
-    panel.append(clock,code,copy,node('p','أرسل رقم المطابقة فقط من واتساب الشراء. إذا ظهر «مراسلة نفسك» بدّل لحساب الزبون. لا ترسل أي رمز دخول أو تحقق.'),open,notice,reload);
+    panel.append(clock,code,copy,node('p','أرسل رقم المطابقة من واتساب الرقم اللي أدخلته خلال ١٥ دقيقة. إذا ظهر «مراسلة نفسك» بدّل الحساب. لا ترسل أي رمز دخول أو تحقق.'),open,notice,reload);
     form.hidden=true;section.append(panel);
     let lastCheck=Date.now(),checking=false;
     const current=()=>panel.isConnected&&auth?.session===tag;
@@ -341,7 +341,7 @@
       const seconds=Math.ceil((deadline-Date.now())/1000);
       if(seconds<=0){
         stopPair();form.hidden=false;
-        form.querySelector('[role=status]').textContent='انتهت صلاحية رقم المطابقة. إذا ما تم الربط، أنشئ رقماً جديداً بعد تأكيد البيع.';
+        form.querySelector('[role=status]').textContent='انتهت صلاحية رقم المطابقة. إذا ما تم الربط، أنشئ رقماً جديداً.';
         return false;
       }
       remaining.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -351,10 +351,10 @@
       if(!tick())return;
       try{
         await navigator.clipboard.writeText((review?'LCARE ':'')+code.textContent);
-        notice.textContent='تم النسخ. الصق الرقم وأرسله في محادثة الشراء حتى يراجعه المتجر.';
+        notice.textContent='تم النسخ. الصق الرسالة وأرسلها إلى واتساب المتجر.';
       }catch{
         if(current())window.getSelection()?.selectAllChildren?.(code);
-        notice.textContent='اضغط مطوّلاً على الرقم واختر نسخ، ثم أرسله في محادثة الشراء.';
+        notice.textContent='اضغط مطوّلاً على الرقم واختر نسخ، ثم أرسله إلى واتساب المتجر.';
       }
     };
     // A chat launch is not proof of a message. Only trust the signed-in
@@ -372,7 +372,7 @@
           draw(fresh);
           $('loyalty').scrollIntoView?.({block:'nearest'});
         }else{
-          notice.textContent='بعده بانتظار الموافقة. إذا أرسلت الرقم، انتظر مراجعة المتجر وتسجيل البيع. ما تحتاج تعيد الإرسال.';
+          notice.textContent='بعده بانتظار الموافقة. إذا أرسلت الرقم، انتظر مراجعة المتجر. ما تحتاج شراء أو إعادة إرسال.';
         }
       }catch(err){
         if(!current()||rev!==serial)return;
@@ -401,31 +401,37 @@
     }
     if(method==='whatsapp'||balance.paired){
       if(balance.paired)perks.append(node('strong','تم ربط نقاط واتساب بحسابك.','pair-status'));
-      perks.append(node('p','نقاط مشتريات واتساب الجديدة تدخل بهذا الرصيد بعد تسجيل البيع والمزامنة. التعويض والمرتجع ما يضيفون نقاط.'));
+      perks.append(node('p',balance.paired?'رقمك مربوط حتى لو رصيدك صفر. تنضاف النقاط تلقائياً بعد تأكيد طلب الموقع أو مزامنة بيع واتساب بنفس الرقم. المزامنة قد تستغرق ١٠ دقائق.':'نقاط مشتريات واتساب الجديدة تدخل بهذا الرصيد بعد تسجيل البيع والمزامنة. التعويض والمرتجع ما يضيفون نقاط.'));
+      if(balance.paired){
+        const refresh=node('button','تحديث الرصيد','soft');
+        refresh.type='button';
+        refresh.onclick=()=>request('login',auth);
+        perks.append(refresh);
+      }
       return;
     }
     if(method!=='google')return;
     const section=node('details','','mobile-points');
     section.open=location.hash==='#points';
-    const heading=node('summary','اشتريت من واتساب؟ اربط نقاطك');
-    const form=node('form',''),label=node('label','رقم واتساب اللي طلبت منه'),input=node('input','');
+    const heading=node('summary','اربط رقم واتساب بنقاطك');
+    const form=node('form',''),label=node('label','رقم واتساب الخاص بك'),input=node('input','');
     input.type='tel';input.dir='ltr';input.placeholder='07XX XXX XXXX';input.autocomplete='off';input.required=true;
     label.append(input);
     const start=node('button','إنشاء رقم مطابقة','primary'),result=node('div','','pair-status');
     result.setAttribute('role','status');
     if(balance.pair_declined){
       section.open=true;
-      result.textContent='لم يوافق المتجر على الربط. تأكّد من رقم الشراء مع الفريق قبل المحاولة مجدداً.';
+      result.textContent='لم يوافق المتجر على الربط. تأكّد من رقم واتساب مع الفريق قبل المحاولة مجدداً.';
     }
     form.append(label,start,result);
-    section.append(heading,node('p','للمشتريات الجديدة من واتساب فقط. بعد تسجيل البيع، أرسل رقم المطابقة من رقم الزبون للمتجر خلال ١٥ دقيقة. يراجع الموظف الرسالة ويوافق على الربط يدوياً.'),form);
+    section.append(heading,node('p','تقدر تربط رقمك قبل أول شراء. بعد موافقة المتجر، تتجمع نقاط مشترياتك المؤكدة من واتساب والموقع بنفس الرقم تلقائياً. تفاصيل طلبات الموقع تنحفظ باختيارك فقط.'),form);
     perks.append(section);
     form.onsubmit=async e=>{
       e.preventDefault();
       const mobile=normalizeMobile(input.value),tag=auth?.session;
       if(!tag||start.disabled||form.hidden)return;
       if(!/^9647\d{9}$/.test(mobile)){result.textContent='اكتب رقم عراقي يبدأ بـ 07.';return;}
-      if(mobile===shopMobile){result.textContent='هذا رقم المتجر. استخدم رقم الزبون اللي اشترى. «مراسلة نفسك» ما تربط النقاط.';return;}
+      if(mobile===shopMobile){result.textContent='هذا رقم المتجر. استخدم رقم واتساب الخاص بك. «مراسلة نفسك» ما تربط النقاط.';return;}
       const deadline=Date.now()+15*60*1000;
       start.disabled=true;result.textContent='لحظة…';
       try{
@@ -466,7 +472,7 @@
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
     $('history').replaceChildren();
-    if(!data.orders.length)$('history').append(node('p','ماكو طلبات موقع محفوظة هنا. بعد إتمام طلب من الموقع، اختَر حفظ الطلب. مشتريات واتساب تضيف نقاط فقط بعد الربط.','card'));
+    if(!data.orders.length)$('history').append(node('p','ماكو طلبات موقع محفوظة هنا. إذا تحب تشوف تفاصيل طلبك، اختَر حفظ الطلب بعد إتمامه.','card'));
     for(const order of data.orders){
       const card=node('article','','card');
       const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];

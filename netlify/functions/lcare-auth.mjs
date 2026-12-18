@@ -186,7 +186,10 @@ export default async function handler(req,context){
     try{
       const code=String(randomInt(10000000000)).padStart(10,'0');
       const ref=randomBytes(16).toString('hex'),proof=hash(body.mobile+':'+code),until=Date.now()+900000;
-      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof,ref});
+      // The private ledger salts this tag again. It can count future guest
+      // website purchases without giving this account access to their receipts.
+      const web_tag=hash('LCARE:web-points:v1:'+body.mobile);
+      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof,ref,web_tag});
       // If the private bot is offline, the existing signed staff panel still works.
       const review=await registerReview(ref,proof,until).catch(()=>false);
       return send({ok:true,code,review});

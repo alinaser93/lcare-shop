@@ -49,10 +49,12 @@ export async function processReview({ref,until_ms,ticket}){
   const decision=await bot({mode:'verdict',ref});
   if(decision.ref!==ref||decision.until_ms!==until_ms||!['approve','reject'].includes(decision.state)
     ||typeof decision.proof!=='string'||!/^[0-9a-f]{64}$/.test(decision.proof))return 'closed';
-  const sales=decision.state==='approve'?await ledger():[];
+  // A verified member can start at zero. The scheduled sync backfills an
+  // existing sale if the optional immediate ledger read is unavailable.
+  const sales=decision.state==='approve'?await ledger().catch(()=>[]):[];
   if(until_ms<=Date.now())return 'closed';
   const result=await submit({op:'pair-decision',ref,choice:decision.state,proof:decision.proof,sales});
-  if(!['linked','declined','closed','no_sale','conflict'].includes(result.state))throw Error('Missing result');
+  if(!['linked','declined','closed','conflict'].includes(result.state))throw Error('Missing result');
   return result.state;
 }
 export async function sync(){
