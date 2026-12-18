@@ -42,3 +42,7 @@ summary{padding:10px 0}
 .point-intro strong,#loyalty strong{color:var(--teal);font-size:17px}
 .point-intro p{margin:4px 0}.point-intro summary{line-height:1.5;color:var(--teal)}
 #loyalty small{color:var(--sub);font-size:14px}
+
+#google-signin{display:flex;min-height:44px;justify-content:center;align-items:center;direction:ltr}
+#provider p{font-size:14px;color:var(--sub);margin:6px 0 0}
+#provider p:last-child{font-weight:600;color:var(--teal)}

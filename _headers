@@ -12,4 +12,4 @@
   X-Frame-Options: SAMEORIGIN
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
-  Content-Security-Policy: default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://fzddljgjdzbeeunvxopi.supabase.co; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; style-src 'self' https://accounts.google.com/gsi/style; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/gsi/; connect-src https://fzddljgjdzbeeunvxopi.supabase.co 'self' https://accounts.google.com/gsi/; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'none'

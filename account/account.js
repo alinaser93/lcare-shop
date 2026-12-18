@@ -6,6 +6,74 @@
   const send=(type,extra={})=>window.parent.postMessage({type,...extra},location.origin);
   let receipt=null,creating=false,auth=null,busy=false,serial=0,blobURL;
   const show=(id,visible)=>{$(id).hidden=!visible;};
+  const useGoogle=true;
+  let session='',started=false,attempt=0;
+  async function provider(payload){
+    const res=await fetch('/.netlify/functions/lcare-auth',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'origin',
+      redirect:'error',signal:AbortSignal.timeout(12000),body:JSON.stringify(payload)});
+    if(res.status===401)throw Error('expired');
+    if(!res.ok)throw Error('unavailable');
+    return res.json();
+  }
+  function useSession(tag){
+    if(!tag||auth||busy)return;
+    session=tag;
+    show('provider',false);
+    $('key').value='';$('code').textContent='';
+    if(!receipt){request('login',{session});return;}
+    show('key-entry',false);show('new-key',false);show('change-mode',false);
+    show('skip-attach',false);show('leave-google',true);
+    $('key').required=$('saved').required=false;
+    $('title').textContent='ربط الطلب بحساب Google';
+    $('intro').textContent='أكد رقم الموبايل اللي طلبت بيه حتى ينضاف هذا الطلب لحسابك. الربط اختياري ومتاح قبل تأكيد الشراء وخلال ٤٨ ساعة.';
+    $('submit').textContent='اربط الطلب واجمع نقاطي';status('');
+  }
+  async function startProvider(){
+    if(!useGoogle||started||auth||busy||$('auth').hidden)return;
+    started=true;
+    const version=++attempt, rev=serial;
+    const current=()=>version===attempt&&serial===rev&&!auth&&!busy&&!session;
+    try{
+      const cfg=await provider({op:'start'});
+      if(!current()||!cfg?.ok)return;
+      if(cfg.active){useSession(cfg.session);return;}
+      if(!cfg.clientId||!cfg.nonce)return;
+      if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
+        const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';
+        script.referrerPolicy='origin';script.async=true;script.onload=resolve;script.onerror=reject;document.head.append(script);
+      });
+      if(!current())return;
+      const api=window.google.accounts.id;
+      api.initialize({client_id:cfg.clientId,nonce:cfg.nonce,auto_select:false,use_fedcm_for_button:true,
+        callback:async result=>{
+          if(!current()||!result?.credential||$('auth').hidden)return;
+          busy=true;$('auth').inert=true;status('نتحقق من حساب Google…');
+          let verified;
+          try{verified=await provider({op:'verify',credential:result.credential});}
+          catch{}finally{busy=false;$('auth').inert=false;}
+          if(!current())return;
+          if(verified?.ok&&verified.session)useSession(verified.session);
+          else{status('ما اكتمل دخول Google. جرّب من جديد أو استخدم مفتاحك.');restart();}
+        }});
+      show('provider',true);
+      api.renderButton($('google-signin'),{type:'standard',shape:'pill',size:'large',
+        theme:'outline',text:'continue_with',locale:'ar',width:Math.min(320,Math.max(200,window.innerWidth-90))});
+    }catch{if(current())show('provider',false);}
+  }
+  function restart(){
+    started=false;show('provider',false);$('google-signin').replaceChildren();startProvider();
+  }
+  async function logout(){
+    const tag=session;
+    const original=receipt;
+    clean();receipt=original;mode(!!receipt);
+    if(tag){
+      try{window.google?.accounts?.id?.disableAutoSelect();await provider({op:'logout',session:tag});}
+      catch{status('تعذّر تأكيد تسجيل الخروج. أعد المحاولة من طلباتي أو أغلق المتصفح على الجهاز المشترك.');return;}
+    }
+    restart();
+  }
   function status(note){
     $('message').textContent=note;show('message',!!note);
     if(note)$('message').scrollIntoView?.({block:'nearest'});
@@ -32,7 +100,7 @@
     status('');
   }
   function clean(){
-    ++serial;
+    ++serial;++attempt;session='';show('provider',false);show('leave-google',false);show('google-state',false);
     auth=null;receipt=null;
     $('login').reset();$('code').textContent='';$('key').value='';$('phone').value='';
     $('history').replaceChildren();$('loyalty').replaceChildren();show('loyalty',false);
@@ -45,7 +113,7 @@
   $('exit').onclick=exit;
   window.addEventListener('keydown',event=>{if(event.key==='Escape')exit();});
   window.addEventListener('pagehide',clean);
-  $('orders-tab').onclick=()=>switchTo(false);
+  $('orders-tab').onclick=()=>{switchTo(false);startProvider();};
   $('calendar-tab').onclick=()=>switchTo(true);
   $('change-mode').onclick=()=>mode(!creating);
   $('skip-attach').onclick=()=>{receipt=null;mode(false);};
@@ -53,7 +121,7 @@
     try{await navigator.clipboard.writeText($('code').textContent);status('نسخت المفتاح. احفظه في مكان آمن قبل المتابعة.');}
     catch{status('اضغط مطولًا على المفتاح وحدد «نسخ».');}
   };
-  $('logout').onclick=clean;
+  $('logout').onclick=logout;$('leave-google').onclick=logout;
   $('delete').onclick=()=>{show('confirm',true);show('delete',false);};
   $('cancel-delete').onclick=()=>{show('confirm',false);show('delete',true);};
   $('erase').onclick=()=>request('delete',auth);
@@ -65,6 +133,7 @@
     const raw=digits($('phone').value), mobile=raw.replace(/^(?:(?:\+|00)?964|0)?(?=7\d{9}$)/,'964');
     const access_key=digits(creating?$('code').textContent:$('key').value).toLowerCase();
     if(!/^9647\d{9}$/.test(mobile)){status('أدخل رقم موبايل عراقي مثل 07XX XXX XXXX.');return;}
+    if(session&&receipt){request('create',{session,mobile},{receipt:receipt.ref});return;}
     if(!/^[a-f0-9]{32}$/.test(access_key)){status('انسخ مفتاح الدخول كاملًا مثل ما ظهر بعد الطلب.');return;}
     request(creating?'create':receipt?'attach':'login',{mobile,access_key},receipt?{receipt:receipt.ref}:{});
   };
@@ -74,24 +143,39 @@
     busy=true;$('auth').inert=true;$('profile').inert=true;
     status('لحظة من فضلك…');
     try{
+      let data;
+      if(credentials.session)data=await provider({op,session:credentials.session,...(op==='create'?{mobile:credentials.mobile}:{}),...extra});
+      else{
       const res=await fetch(endpoint,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
         credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
         signal:AbortSignal.timeout(12000),body:JSON.stringify({op,...credentials,...extra})});
       if(!res.ok)throw Error('network');
-      const data=await res.json();
+      data=await res.json();
+      }
       if(serial!==rev)return;
       if(!data?.ok){
+        if(credentials.session&&op==='create'){status('ما تم الربط. تأكد من رقم الطلب وأنه قيد المراجعة وغير مربوط بحساب آخر. لا تعيد إرسال الطلب.');return;}
         status(op==='rate'?'تأكّد من حالة الشراء وحاول مجددًا.':receipt?'ما تم الربط. تحقّق من الرقم والمفتاح، وأن الطلب مسجّل وقيد المراجعة. لا تعيد إرسال الطلب.':'تعذّر الدخول. تأكد من رقم الموبايل ومفتاحك.');
         return;
       }
-      if(op==='delete'){clean();status('تم حذف حسابك وتقييماتك.');return;}
-      auth=credentials;receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
-      draw(data);switchTo(false);
+      if(op==='delete'){clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
+      auth=credentials.session?{session:credentials.session}:credentials;
+      show('google-state',!!credentials.session);show('provider',false);
+      receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
+      draw(data);switchTo(!$('calendar').hidden);
       if(op==='rate')status(extra.stars?'تم حفظ تقييمك.':'تم حذف تقييمك.');
-      if(op==='create'||op==='attach')status('حفظنا الطلب. للدخول مجددًا استخدم رقمك ومفتاحك الخاص.');
-    }catch{
+      if(op==='create'||op==='attach')status(credentials.session?'ربطنا الطلب بحسابك. تُضاف النقاط بعد تأكيد الشراء.':'حفظنا الطلب. للدخول مجددًا استخدم رقمك ومفتاحك الخاص.');
+    }catch(err){
+      if(serial===rev&&credentials.session&&(err.message==='expired'||op==='login')){
+        const original=receipt;clean();receipt=original;mode(!!receipt);
+        status(err.message==='expired'?'انتهت الجلسة. سجّل دخول من جديد.':'تعذّر تحميل الحساب. أعد فتح طلباتي أو استخدم المفتاح.');
+        if(err.message==='expired')setTimeout(restart,0);
+        return;
+      }
       if(serial===rev)status('تعذّر الاتصال. جرّب مرة ثانية بدون إعادة إرسال الطلب.');
-    }finally{busy=false;$('auth').inert=false;$('profile').inert=false;}
+    }finally{busy=false;$('auth').inert=false;$('profile').inert=false;
+      if(serial===rev&&!credentials.session&&!auth&&['login','create','attach'].includes(op))restart();
+    }
   }
   const node=(tag,text,cls='')=>{
     const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
@@ -115,6 +199,7 @@
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
     $('history').replaceChildren();
+    if(!data.orders.length)$('history').append(node('p','بعد ما تكمل أول طلب، اختَر حفظ الطلب واربطه بحساب Google حتى تتجمع نقاطك هنا.','card'));
     for(const order of data.orders){
       const card=node('article','','card');
       const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];
@@ -185,11 +270,11 @@
       const data=event.data;
       document.documentElement.dataset.theme=data.theme==='dark'?'dark':'light';
       receipt=data.mode==='save'?data.receipt:null;
-      mode(!!receipt);switchTo(data.mode==='reminder');
+      mode(!!receipt);switchTo(data.mode==='reminder');startProvider();
     });
     send('lc-ready');
   }else{
     if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';
-    switchTo(location.hash==='#reminder');
+    switchTo(location.hash==='#reminder');startProvider();
   }
 })();

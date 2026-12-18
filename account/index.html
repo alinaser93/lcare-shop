@@ -24,6 +24,11 @@
         <p>عند بلوغ ٥٠٠ نقطة، اربط الطلب التالي بالحساب نفسه واطلب الخصم من الفريق قبل تأكيده. يُخصم ٥٬٠٠٠ د.ع مرة واحدة من طلب بقيمة منتجات ٥٬٠٠٠ د.ع أو أكثر. يبقى مبلغ السلة قبل الخصم إلى أن يراجعه الفريق. الطلب الملغى ما يكسب نقاط، وترجع نقاط الخصم عند إلغائه.</p>
       </details>
     </div>
+    <div id="provider" class="card" hidden>
+      <div id="google-signin"></div>
+      <p>دخول اختياري بحساب Google لمتابعة طلباتك ونقاطك. تبقى الجلسة ٢٠ دقيقة على هذا الجهاز، وتكدر تسجّل خروج بأي وقت.</p>
+      <p>طلبات المفتاح السابق تبقى بحسابها المنفصل.</p>
+    </div>
     <p id="intro">استخدم رقم الموبايل ومفتاحك الخاص.</p>
     <div class="card">
       <form id="login" autocomplete="off">
@@ -42,14 +47,15 @@
         </div>
         <button id="submit" class="primary" type="submit">تسجيل الدخول</button>
       </form>
+      <button id="leave-google" type="button" hidden>خروج واستخدام المفتاح</button>
       <button id="change-mode" type="button" hidden>عندي مفتاح سابق</button>
       <button id="skip-attach" type="button" hidden>الدخول بدون ربط هذا الطلب</button>
     </div>
-    <p>الدخول اختياري. عند إغلاق النافذة ينتهي الدخول على هذا الجهاز. <a target="_blank" rel="noopener noreferrer" href="/privacy-policy">الخصوصية</a></p>
+    <p>الدخول اختياري. ينتهي الدخول بالمفتاح عند إغلاق النافذة. <a target="_blank" rel="noopener noreferrer" href="/privacy-policy">الخصوصية</a></p>
   </section>
   <section id="profile" hidden>
-    <h1>طلباتي</h1>
-    <p>الطلبات اللي ربطتها بهذا المفتاح. تقدر تضيف منتجاتها للسلة وتراجع سعر اليوم قبل إرسال أي طلب.</p>
+    <h1>طلباتي</h1><p id="google-state" hidden>دخلت بحساب Google. تنتهي الجلسة بعد ٢٠ دقيقة، سجّل خروج إذا تستخدم جهاز مشترك.</p>
+    <p>الطلبات اللي ربطتها بهذا الحساب. تقدر تضيف منتجاتها للسلة وتراجع سعر اليوم قبل إرسال أي طلب.</p>
     <div id="loyalty" hidden></div>
     <div id="history"></div>
     <button class="soft" id="logout">تسجيل الخروج</button>

@@ -38,7 +38,7 @@
       mode=open.dataset.care;
       frame=document.createElement('iframe');
       frame.title=mode==='reminder'?'تذكير بالتقويم':'طلباتي';
-      frame.allow="clipboard-write";
+      frame.allow="clipboard-write; identity-credentials-get";
       frame.referrerPolicy='no-referrer';
       frame.src='/account/';
       portal.replaceChildren(frame);
@@ -72,4 +72,54 @@
       toast(skipped?'بعض المنتجات غير متاحة بالكمية المطلوبة. راجع السلة.':'راجع الكميات والأسعار الحالية. لم يُرسل طلب جديد.');
     }
   });
+})();
+
+// One Tap is optional. Never prompt over shopping, payment, sensor pages,
+// reminders or the cookie decision. Keep a manual button in the account page.
+(() => {
+  if(location.origin!=='https://store.lcareiq.com'||window.top!==window||location.hash)return;
+  const ready=()=>window.lcConsentState==='yes'&&!location.hash&&
+    (typeof sensorVisit==='undefined'||!sensorVisit)&&!document.hidden&&
+    !document.querySelector('dialog[open],.modal.on,#ov.on,#cookieBar.show,input:focus,textarea:focus');
+  let stopped=false,prompted=false;
+  const stop=()=>{
+    stopped=true;
+    if(prompted)window.google?.accounts?.id?.cancel();
+  };
+  function post(payload){
+    return fetch('/.netlify/functions/lcare-auth',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),cache:'no-store',redirect:'error',referrerPolicy:'origin',
+      credentials:'same-origin',signal:AbortSignal.timeout(10000)}).then(res=>res.ok?res.json():null);
+  }
+  async function offer(){
+    if(stopped||!ready())return;
+    try{
+      if(sessionStorage.getItem('lc-prompted'))return;
+      const cfg=await post({op:'start'});
+      if(!cfg?.ok||cfg.active||!cfg.clientId||!cfg.nonce||stopped||!ready())return;
+      const script=document.createElement('script');
+      script.src='https://accounts.google.com/gsi/client';script.async=true;script.referrerPolicy='origin';
+      await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=reject;document.head.append(script);});
+      if(stopped||!ready())return;
+      const api=window.google.accounts.id;
+      api.initialize({client_id:cfg.clientId,nonce:cfg.nonce,use_fedcm_for_prompt:true,
+        auto_select:false,cancel_on_tap_outside:true,context:'signin',callback:async response=>{
+          if(stopped||!ready()||!response?.credential)return;
+          prompted=false;
+          try{
+            const result=await post({op:'verify',credential:response.credential});
+            if(!stopped&&ready())toast(result?.ok?'تم الدخول. تلاكي نقاطك من القائمة ← طلباتي ونقاطي.':'جرّب الدخول من طلباتي ونقاطي.');
+          }catch{/* Manual login remains available. */}
+        }});
+      sessionStorage.setItem('lc-prompted','1');
+      prompted=true;api.prompt();
+    }catch{/* Storage restrictions or unavailable Google must not interrupt shopping. */}
+  }
+  document.addEventListener('click',e=>{
+    if(e.target.closest?.('#cookieBar .ck-yes')){setTimeout(offer,2600);return;}
+    if(e.target.closest?.('button,a,input,textarea,select,[role="button"],.card'))stop();
+  },true);
+  window.addEventListener('hashchange',stop,{once:true});
+  window.addEventListener('pagehide',stop,{once:true});
+  if(window.lcConsentState==='yes')setTimeout(offer,2800);
 })();

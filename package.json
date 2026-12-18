@@ -1,0 +1,7 @@
+{
+  "name": "lcare-shop-functions",
+  "private": true,
+  "dependencies": {
+    "jose": "6.3.1"
+  }
+}
