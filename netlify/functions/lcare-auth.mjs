@@ -2,7 +2,7 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
-import {ownerOf,phoneOwner,hash,submit} from '../lib/pos.mjs';
+import {ownerOf,phoneOwner,hash,submit,registerReview} from '../lib/pos.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -12,6 +12,9 @@ const publicKey='sb_publishable_z10_NjOSfTic_jXYsOi83w_oksPTi4h';
 const google=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'),
   {timeoutDuration:4500,cacheMaxAge:600000,cooldownDuration:30000});
 const cookieName='__Host-lcareMember';
+// Only a verified Google login gets two hours. Challenges and WhatsApp
+// sessions retain their original lifetime. Reading a session never renews it.
+const defaultLifetime=20*60,googleLifetime=2*60*60;
 const instant=()=>Math.floor(Date.now()/1000);
 const random=()=>randomBytes(24).toString('base64url');
 const fail=(status=401)=>send({ok:false},status);
@@ -23,7 +26,7 @@ function send(value,status=200,cookie){
     'Cross-Origin-Resource-Policy':'same-origin',
     'Referrer-Policy':'no-referrer'
   };
-  if(cookie!==undefined)headers['Set-Cookie']=cookieName+'='+cookie+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+(cookie?1200:0);
+  if(cookie!==undefined)headers['Set-Cookie']=cookieName+'='+(cookie?cookie.value:'')+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+(cookie?cookie.maxAge:0);
   return new Response(JSON.stringify(value),{status,headers});
 }
 // Dedicated, prepaid LCARE sender only. No automatic route, shared sender,
@@ -125,8 +128,12 @@ export default async function handler(req,context){
   if(!/^[\da-f]{64}$/.test(secret||''))return fail(503);
   const derive=label=>createHmac('sha256',Buffer.from(secret,'hex')).update('LCARE:v1:'+label).digest();
   const seal=derive('cookie');
-  const pack=async body=>new EncryptJWT(body).setProtectedHeader({alg:'dir',enc:'A256GCM'})
-      .setAudience(site).setIssuedAt().setExpirationTime(instant()+1200).encrypt(seal);
+  const pack=async (body,maxAge=defaultLifetime)=>{
+    const now=instant();
+    const value=await new EncryptJWT(body).setProtectedHeader({alg:'dir',enc:'A256GCM'})
+      .setAudience(site).setIssuedAt(now).setExpirationTime(now+maxAge).encrypt(seal);
+    return {value,maxAge};
+  };
   let body;
   try{
     const raw=await req.text();
@@ -143,7 +150,8 @@ export default async function handler(req,context){
   }catch{/* expired or missing cookies can only start a fresh challenge */}
   const active=!!state.key&&!!state.tag;
   if(body.op==='start'){
-    if(active)return send({ok:true,active:true,session:state.tag,method:state.waMobile?'whatsapp':'google'});
+    if(active)return send({ok:true,active:true,session:state.tag,method:state.waMobile?'whatsapp':'google',
+      expiresIn:Math.max(0,state.exp-instant())});
     const config={ok:true,active:false,clientId:googleEnabled?clientId:undefined,
       whatsapp:body.whatsapp===true&&!!(await senderReady())};
     // Reuse the current challenge across the homepage and the same-origin
@@ -167,7 +175,7 @@ export default async function handler(req,context){
       if(p.aud!==clientId||(p.azp&&p.azp!==clientId)||p.nonce!==state.nonce||p.iat<state.iat-5||
          typeof p.sub!=='string'||!p.sub.length||p.sub.length>255)return fail();
       const key=derive('google:'+p.sub).toString('hex'),tag=random();
-      return send({ok:true,session:tag},200,await pack({key,tag}));
+      return send({ok:true,session:tag,expiresIn:googleLifetime},200,await pack({key,tag},googleLifetime));
     }catch{return fail();}
   }
   if(!active||state.tag!==body.session)return fail();
@@ -177,8 +185,11 @@ export default async function handler(req,context){
     if(state.waMobile||!iraqi(body.mobile)||body.mobile==='9647748600445')return fail(400);
     try{
       const code=String(randomInt(10000000000)).padStart(10,'0');
-      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof:hash(body.mobile+':'+code)});
-      return send({ok:true,code});
+      const ref=randomBytes(16).toString('hex'),proof=hash(body.mobile+':'+code),until=Date.now()+900000;
+      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof,ref});
+      // If the private bot is offline, the existing signed staff panel still works.
+      const review=await registerReview(ref,proof,until).catch(()=>false);
+      return send({ok:true,code,review});
     }catch{return send({ok:false});}
   }
   if(!['login','create','rate','delete'].includes(body.op))return fail(400);

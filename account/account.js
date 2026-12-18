@@ -7,11 +7,11 @@
   let receipt=null,creating=false,auth=null,busy=false,serial=0,blobURL;
   const show=(id,visible)=>{$(id).hidden=!visible;};
   const useGoogle=true;
-  let session='',method='',started=false,attempt=0;
+  let session='',method='',started=false,attempt=0,sessionTimer,sessionEnd=0;
   async function provider(payload){
     const res=await fetch('/.netlify/functions/lcare-auth',{method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'origin',
-      redirect:'error',signal:AbortSignal.timeout(payload.op.startsWith('wa-')?16000:12000),body:JSON.stringify(payload)});
+      redirect:'error',signal:AbortSignal.timeout(payload.op==='pair'?20000:payload.op.startsWith('wa-')?16000:12000),body:JSON.stringify(payload)});
     if(!res.ok&&payload.op.startsWith('wa-')){
       const error=await res.json().catch(()=>null);
       return {ok:false,reason:res.status===429?'limit':error?.reason||'unavailable',retry:error?.retry};
@@ -20,9 +20,14 @@
     if(!res.ok)throw Error('unavailable');
     return res.json();
   }
-  function useSession(tag,via='google'){
+  function useSession(tag,via='google',expiresIn=20*60){
     if(!tag||auth||busy)return;
     session=tag;method=via;
+    // Use the remaining server lifetime on re-open, including older sessions.
+    const remaining=Math.max(0,Math.min(expiresIn,via==='google'?7200:1200))*1000;
+    sessionEnd=Date.now()+remaining;
+    clearTimeout(sessionTimer);
+    sessionTimer=setTimeout(expireSession,remaining);
     resetWhatsApp();
     const isWA=method==='whatsapp';
     show('provider',false);
@@ -46,7 +51,7 @@
     try{
       const cfg=await provider({op:'start',whatsapp:true});
       if(!current()||!cfg?.ok)return;
-      if(cfg.active){useSession(cfg.session,cfg.method);return;}
+      if(cfg.active){useSession(cfg.session,cfg.method,cfg.expiresIn);return;}
       show('wa-area',cfg.whatsapp===true);
       if(!cfg.clientId||!cfg.nonce)return;
       if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
@@ -66,7 +71,7 @@
           try{verified=await provider({op:'verify',credential:result.credential});}
           catch{}finally{busy=false;$('auth').inert=false;}
           if(!current())return;
-          if(verified?.ok&&verified.session)useSession(verified.session);
+          if(verified?.ok&&verified.session)useSession(verified.session,'google',verified.expiresIn);
           else{status('ما اكتمل دخول Google. جرّب من جديد أو استخدم مفتاحك.');restart();}
         }});
       show('provider',true);
@@ -115,6 +120,7 @@
     status('');
   }
   function clean(){
+    clearTimeout(sessionTimer);sessionEnd=0;
     stopPair();
     ++serial;++attempt;session='';method='';resetWhatsApp();
     show('provider',false);show('leave-google',false);show('google-state',false);show('wa-state',false);
@@ -282,7 +288,7 @@
       }
       if(op==='delete'){if(embedded)send('lc-member-state',{active:false});clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
       auth=credentials.session?{session:credentials.session}:credentials;
-      if(embedded&&credentials.session)send('lc-member-state',{active:true});
+      if(embedded&&credentials.session)send('lc-member-state',{active:true,expiresIn:Math.max(0,sessionEnd-Date.now())/1000});
       show('google-state',method==='google');show('wa-state',method==='whatsapp');show('provider',false);
       resetWhatsApp();
       receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
@@ -291,6 +297,7 @@
       if(op==='create'||op==='attach')status(credentials.session?'ربطنا الطلب بحسابك. تُضاف النقاط بعد تأكيد الشراء.':'حفظنا الطلب. للدخول مجددًا استخدم رقمك ومفتاحك الخاص.');
     }catch(err){
       if(serial===rev&&credentials.session&&(err.message==='expired'||op==='login')){
+        if(embedded&&err.message==='expired')send('lc-member-state',{active:false});
         const original=receipt;clean();receipt=original;mode(!!receipt);
         status(err.message==='expired'?'انتهت الجلسة. سجّل دخول من جديد.':'تعذّر تحميل الحساب. أعد فتح طلباتي أو استخدم المفتاح.');
         if(err.message==='expired')setTimeout(restart,0);
@@ -306,11 +313,15 @@
   };
   const shopMobile='9647748600445';
   let stopPair=()=>{};
-  function expiredPairSession(){
+  function expireSession(){
+    if(!session)return;
+    if(busy){sessionTimer=setTimeout(expireSession,500);return;}
     if(embedded)send('lc-member-state',{active:false});
-    clean();status('انتهت الجلسة. سجّل دخول من جديد.');restart();
+    const original=receipt;
+    clean();receipt=original;mode(!!receipt);
+    status('انتهت الجلسة. سجّل دخول من جديد.');restart();
   }
-  function watchPair(section,form,tag,proof,deadline){
+  function watchPair(section,form,tag,proof,deadline,review){
     const clock=node('div','','pair-clock'),remaining=node('time',''),code=node('output',proof);
     remaining.dir=code.dir='ltr';remaining.translate=false;
     clock.append(node('span','ينتهي رقم المطابقة خلال'),remaining);
@@ -339,7 +350,7 @@
     copy.onclick=async()=>{
       if(!tick())return;
       try{
-        await navigator.clipboard.writeText(code.textContent);
+        await navigator.clipboard.writeText((review?'LCARE ':'')+code.textContent);
         notice.textContent='تم النسخ. الصق الرقم وأرسله في محادثة الشراء حتى يراجعه المتجر.';
       }catch{
         if(current())window.getSelection()?.selectAllChildren?.(code);
@@ -357,7 +368,7 @@
         const fresh=await provider({op:'login',session:tag});
         if(!current()||rev!==serial||!tick())return;
         if(!fresh?.ok||!fresh.loyalty||!Array.isArray(fresh.orders))throw Error();
-        if(fresh.loyalty.paired){
+        if(fresh.loyalty.paired||fresh.loyalty.pair_declined){
           draw(fresh);
           $('loyalty').scrollIntoView?.({block:'nearest'});
         }else{
@@ -365,7 +376,7 @@
         }
       }catch(err){
         if(!current()||rev!==serial)return;
-        if(err.message==='expired'){expiredPairSession();return;}
+        if(err.message==='expired'){expireSession();return;}
         notice.textContent='تعذّر تحديث الرصيد. جرّب التحديث مرة ثانية.';
       }finally{checking=reload.disabled=false;}
     }
@@ -402,6 +413,10 @@
     label.append(input);
     const start=node('button','إنشاء رقم مطابقة','primary'),result=node('div','','pair-status');
     result.setAttribute('role','status');
+    if(balance.pair_declined){
+      section.open=true;
+      result.textContent='لم يوافق المتجر على الربط. تأكّد من رقم الشراء مع الفريق قبل المحاولة مجدداً.';
+    }
     form.append(label,start,result);
     section.append(heading,node('p','للمشتريات الجديدة من واتساب فقط. بعد تسجيل البيع، أرسل رقم المطابقة من رقم الزبون للمتجر خلال ١٥ دقيقة. يراجع الموظف الرسالة ويوافق على الربط يدوياً.'),form);
     perks.append(section);
@@ -418,10 +433,10 @@
         if(!section.isConnected||auth?.session!==tag)return;
         if(!data?.ok||!/^\d{10}$/.test(data.code)){result.textContent='تعذّر إنشاء رقم المطابقة. انتظر دقيقة وحاول مجدداً.';return;}
         input.value='';result.textContent='';
-        watchPair(section,form,tag,data.code,deadline);
+        watchPair(section,form,tag,data.code,deadline,data.review===true);
       }catch(err){
         if(!section.isConnected||auth?.session!==tag)return;
-        if(err.message==='expired'){expiredPairSession();return;}
+        if(err.message==='expired'){expireSession();return;}
         result.textContent='تعذّر الاتصال. تأكد من الإنترنت وحاول مجدداً.';
       }
       finally{start.disabled=false;}
@@ -443,7 +458,10 @@
       const number=n=>n.toLocaleString('ar-IQ');
       perks.append(node('strong',number(balance.units)+label),progress);
       if(!ready&&cash)perks.append(node('small','باقي '+number(balance.target-balance.units)+' نقطة على الخصم.'));
-      if(cash)mobilePoints(perks,balance);
+      if(cash){
+        perks.append(node('p','تُحتسب النقاط على مشتريات الموقع وواتساب من ١٩ كانون الأول ٢٠٢٦ بتوقيت بغداد. المشتريات الأقدم غير مشمولة.'));
+        mobilePoints(perks,balance);
+      }
       perks.append(node('p',cash?'لكل ١٠٠٠ د.ع من قيمة المنتجات المؤكدة نقطة. استبدل ٥٠٠ نقطة بخصم ٥٠٠٠ د.ع على طلبك التالي.':'لكل ٥ طلبات مؤكدة تحصل على توصيل مجاني مرّة واحدة لطلبك التالي.'));
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
