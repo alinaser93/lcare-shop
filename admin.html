@@ -340,7 +340,7 @@ input,select,textarea,button{font-family:inherit}
       </form>
     </details>
     <div class="toolbar">
-      <div class="search"><input id="oq" placeholder="🔍 ابحث بالاسم أو الهاتف…" oninput="renderOrders()"></div>
+      <div class="search"><input id="oq" placeholder="الاسم أو الهاتف أو آخر ٨ من الوصل" oninput="renderOrders()"></div>
       <button class="btn btn-sm" onclick="loadOrders()">🔄 تحديث</button>
       <button class="btn btn-sm btn-teal" onclick="openManualOrder()">➕ طلب يدوي</button>
       <button class="btn btn-sm" onclick="exportOrdersCSV('all')">⬇ CSV الكل</button>
@@ -370,6 +370,11 @@ input,select,textarea,button{font-family:inherit}
   </div>
 
   <div id="viewReminders" style="display:none">
+    <div class="toolbar">
+      <div class="search"><input id="remSuffix" type="search" maxlength="8" autocomplete="off" aria-label="آخر ٨ خانات من رقم الوصل" placeholder="آخر ٨ خانات من الوصل في تيليغرام" oninput="renderReminders()"></div>
+      <label class="btn"><input id="remApproved" type="checkbox" class="chk-lg" onchange="renderReminders()"> المواعيد المعتمدة فقط</label>
+      <button class="btn" onclick="refreshReminders()">تحديث</button>
+    </div>
     <div class="ostats">
       <div class="ostat"><b id="rmDue">0</b><span>للمراجعة اليوم</span></div>
       <div class="ostat"><b id="rmOver" style="color:var(--red)">0</b><span>متأخرون عن التجديد</span></div>
@@ -549,7 +554,28 @@ async function doLogin(){
   showApp();
 }
 async function doLogout(){ await sb.auth.signOut(); $('gate').style.display='flex'; $('app').style.display='none'; }
-async function showApp(){ $('gate').style.display='none'; $('app').style.display='block'; await reload(); await loadCosts(); loadOrders(); }
+async function showApp(){
+  $('gate').style.display='none';
+  $('app').style.display='block';
+  await reload();
+  await loadCosts();
+  if(location.hash==='#reminders')await refreshReminders(true);
+  else await loadOrders();
+}
+async function refreshReminders(fromPreview=false){
+  if($('app').style.display!=='block')return;
+  if(fromPreview){
+    $('remApproved').checked=true;
+    $('remSuffix').value='';
+  }
+  const loaded=await loadOrders(true);
+  if($('app').style.display!=='block')return;
+  if(!loaded){toast('تعذّر تحديث التذكيرات. حاول مجدداً.','err');return;}
+  switchTab('reminders');
+}
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#reminders')refreshReminders(true);
+});
 
 /* ══════════ تحميل المنتجات ══════════ */
 async function reload(){
@@ -895,13 +921,30 @@ function switchTab(t){
   if(t==='reminders')renderReminders();
   if(t==='profits')renderProfits();
 }
-async function loadOrders(){
+async function loadOrders(includeDue=false){
   $('olist').innerHTML='<div class="loading"><span class="spin" style="border-color:rgba(0,0,0,.15);border-top-color:var(--teal)"></span> جارٍ التحميل…</div>';
-  const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false});
+  const {data,error,count}=await sb.from('orders').select('*',includeDue?{count:'exact'}:{}).order('created_at',{ascending:false});
   if(error){$('olist').innerHTML='<div class="empty">خطأ: '+esc(error.message)+'<br><small>هل شغّلت orders-setup.sql؟</small></div>';return;}
-  ORDERS=data||[];
+  const rows=data||[];
+  // A reminder can refer to a receipt older than the latest page of orders.
+  if(includeDue&&count>rows.length){
+    const byId=new Map(rows.map(row=>[row.id,row]));
+    let offset=0;
+    while(true){
+      const page=await sb.from('orders').select('*',{count:'exact'}).eq('source','web')
+        .eq('status','bought').eq('delivered_confirmed',true).eq('reminder_opt_in',true)
+        .lte('remind_on',baghdadToday()).order('id').range(offset,offset+199);
+      if(page.error){$('olist').textContent='تعذّر تحديث التذكيرات.';return false;}
+      for(const row of page.data)byId.set(row.id,row);
+      offset+=page.data.length;
+      if(!page.data.length||!Number.isFinite(page.count)||offset>=page.count)break;
+    }
+    ORDERS=Array.from(byId.values());
+  }else ORDERS=rows;
   renderOrders();
+  return true;
 }
+function receiptSuffix(o){return String(o.id||'').slice(-8);}
 function timeAgo(ts){var d=new Date(ts),now=new Date();var diff=Math.floor((now-d)/60000);if(diff<1)return 'الآن';if(diff<60)return 'قبل '+diff+' د';if(diff<1440)return 'قبل '+Math.floor(diff/60)+' س';return d.toLocaleDateString('ar-IQ',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
 function oTs(o){return o.ts||(o.created_at?new Date(o.created_at).getTime():0);}
 function setOFilter(f){oFilter=f;document.querySelectorAll('.fpill').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===f);});renderOrders();}
@@ -909,7 +952,7 @@ function oFiltered(){
   var q=($('oq').value||'').trim().toLowerCase();
   return ORDERS.filter(function(o){
     if(oFilter==='delivered' ? !isDelivered(o) : oFilter!=='all'&&o.status!==oFilter)return false;
-    if(q&&!((o.name||'').toLowerCase().includes(q)||(o.phone||'').includes(q)||(o.phone_raw||'').includes(q)))return false;
+    if(q&&!((o.name||'').toLowerCase().includes(q)||(o.phone||'').includes(q)||(o.phone_raw||'').includes(q)||receiptSuffix(o).toLowerCase()===q))return false;
     return true;
   });
 }
@@ -997,7 +1040,7 @@ function renderOrders(){
     var mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((o.gov||'')+' '+(o.addr||''));
     return '<div class="orow"><div class="orow-top">'
       +'<div style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" class="chk-lg row-chk" data-id="'+esc(o.id)+'" onchange="updateBulk()">'
-      +'<div class="who"><b>'+esc(o.name||'—')+'</b><small>'+timeAgo(oTs(o))+' · '+esc(o.gov||'')+'</small></div></div>'
+      +'<div class="who"><b>'+esc(o.name||'—')+'</b><small>'+timeAgo(oTs(o))+' · '+esc(o.gov||'')+' · وصل <bdi dir="ltr">'+esc(receiptSuffix(o))+'</bdi></small></div></div>'
       +'<span class="stbadge st-'+esc(o.status)+'">'+(O_ST[o.status]||esc(o.status))+'</span></div>'
       +'<div class="orow-body">'
       +'<span class="lbl">📞</span> <a href="tel:'+esc(o.phone_raw||o.phone||'')+'" style="color:var(--teal);font-weight:700;text-decoration:none">'+esc(o.phone_raw||o.phone||'—')+'</a><br>'
@@ -1417,8 +1460,8 @@ function reminderLists(){
   for(const o of ORDERS){
     if(o.status!=='bought'||o.reminder_outcome==='not_renewed')continue;
     const sn=orderSensor(o);
-    if(!sn||!o.phone||latestByPhone.get(o.phone)>oTs(o))continue;
     const scheduled=canSchedule(o)&&validDate(o.remind_on);
+    if(!scheduled&&(!sn||!o.phone||latestByPhone.get(o.phone)>oTs(o)))continue;
     if(scheduled?o.remind_on>today:(Date.now()<sn.expiry-2*86400000||Date.now()>sn.expiry+30*86400000))continue;
     const reviewDate=scheduled?o.remind_on:new Date(sn.expiry).toLocaleDateString('sv-SE',{timeZone:'Asia/Baghdad'});
     if(o.reminder_outcome==='pending_reply')waiting++;
@@ -1432,28 +1475,57 @@ function remRow(r){
   var o=r.o,sn=r.sn;
   var wait=o.reminder_outcome==='pending_reply';
   return '<div class="orow"><div class="orow-top">'
-    +'<div class="who"><b>'+esc(o.name||'—')+'</b><small>'+esc(sn.name)+' · '+(r.scheduled?'موعد المعاينة':'انتهاء تقديري للمراجعة اليدوية فقط')+' <bdi>'+esc(r.reviewDate)+'</bdi>'+(wait?' · بانتظار الرد':'')+'</small></div>'
+    +'<div class="who"><b>'+esc(o.name||'—')+' · وصل <bdi dir="ltr">'+esc(receiptSuffix(o))+'</bdi></b><small>'+(sn?esc(sn.name)+' · ':'')+(r.scheduled?'موعد المعاينة':'انتهاء تقديري للمراجعة اليدوية فقط')+' <bdi>'+esc(r.reviewDate)+'</bdi>'+(wait?' · بانتظار الرد':'')+'</small></div>'
     +'<a href="tel:'+esc(o.phone_raw||o.phone||'')+'" style="color:var(--teal);font-weight:800;text-decoration:none;font-size:14px">📞 '+esc(o.phone_raw||o.phone||'')+'</a></div>'
     +'<div class="orow-actions" data-id="'+esc(o.id)+'" style="border-top:none;padding-top:6px">'
-    +'<button class="btn btn-sm btn-teal" onclick="quickRenew(this.parentNode.dataset.id)">✅ تم التجديد</button>'
-    +'<button class="btn btn-sm" onclick="waReminder(this.parentNode.dataset.id)">💬 تذكير واتساب</button>'
+    +(sn?'<button class="btn btn-sm btn-teal" onclick="quickRenew(this.parentNode.dataset.id)">✅ تم التجديد</button>':'')
+    +'<button class="btn btn-sm" onclick="waReminder(this.parentNode.dataset.id,this)">تحقّق لمسودة واتساب</button>'
     +(wait?'':'<button class="btn btn-sm" onclick="markWaiting(this.parentNode.dataset.id)">⏳ بانتظار الرد</button>')
     +'<button class="btn btn-sm btn-red" onclick="showReasons(this.parentNode.dataset.id,this)">❌ لم يجدد</button>'
     +'</div><div class="rem-reasons" style="display:none"></div></div>';
 }
 function renderReminders(){
-  var L=reminderLists();
+  const all=reminderLists(),approved=$('remApproved').checked;
+  const suffix=$('remSuffix').value.trim().toLowerCase();
+  const matches=r=>(!approved||(r.scheduled&&r.o.source==='web'))&&receiptSuffix(r.o).toLowerCase().endsWith(suffix);
+  const L={due:all.due.filter(matches),over:all.over.filter(matches)};
+  L.waiting=[...L.due,...L.over].filter(r=>r.o.reminder_outcome==='pending_reply').length;
+  if(approved||suffix)$('remOverList').style.display=L.over.length?'block':'none';
   $('rmDue').textContent=L.due.length;$('rmOver').textContent=L.over.length;$('rmWait').textContent=L.waiting;$('overN').textContent=L.over.length;
-  var rc=L.due.length+L.over.length;
+  var rc=all.due.length+all.over.length;
   var b=$('remCnt');b.textContent=rc;b.style.display=rc?'inline-grid':'none';
   $('remDueList').innerHTML=L.due.length?L.due.map(remRow).join(''):'<div class="empty">لا تذكيرات اليوم 🎉</div>';
   $('remOverList').innerHTML=L.over.length?L.over.map(remRow).join(''):'<div class="empty">لا متأخرين 🎉</div>';
 }
 function toggleOverdue(){var el=$('remOverList');el.style.display=el.style.display==='none'?'block':'none';}
-function waReminder(id){
+async function waReminder(id,button){
+  if($('app').style.display!=='block'||!button?.isConnected||button.disabled)return;
   const {due,over}=reminderLists();
   const row=[...due,...over].find(r=>r.o.id===id);
-  if(row&&confirm('هل تحققت من موافقة الزبون على التذكير؟'))waTo(row.o.phone_raw||row.o.phone,genReminderMsg());
+  if(!row||!confirm('هل تحققت من رقم الوصل وموافقة الزبون على التذكير؟ ستراجع المسودة في واتساب قبل إرسالها بنفسك.'))return;
+  if(!row.scheduled){waTo(row.o.phone_raw||row.o.phone,genReminderMsg());return;}
+  button.disabled=true;
+  try{
+    const {data,error}=await sb.from('orders')
+      .select('phone,status,delivered_confirmed,reminder_opt_in,remind_on,reminder_outcome')
+      .eq('id',id).maybeSingle();
+    if(!button.isConnected||$('app').style.display!=='block')return;
+    if(error||!data||!canSchedule(data)||data.remind_on!==row.reviewDate||data.remind_on>baghdadToday()||
+       data.reminder_outcome==='not_renewed'||data.phone!==row.o.phone||!/^9647\d{9}$/.test(data.phone)){
+      toast('تعذّر تأكيد الموافقة أو الموعد أو الرقم. حدّث الطلب وراجعه.','err');
+      return;
+    }
+    // A separate staff tap opens the draft. No send API or automatic navigation.
+    const link=document.createElement('a');
+    link.href='https://wa.me/'+data.phone+'?text='+encodeURIComponent(genReminderMsg());
+    link.rel='noopener noreferrer';link.target='_blank';link.className='btn btn-sm btn-teal';
+    link.textContent='فتح المسودة في واتساب';
+    button.replaceWith(link);
+    const reset=()=>{if(link.isConnected)link.replaceWith(button);};
+    link.addEventListener('click',()=>setTimeout(reset,0),{once:true});
+    setTimeout(reset,60000);
+  }catch(_){toast('تعذّر التحقّق. أعد المحاولة.','err');}
+  finally{button.disabled=false;}
 }
 async function markWaiting(id){
   const {error}=await sb.from('orders').update({reminder_outcome:'pending_reply'}).eq('id',id);
