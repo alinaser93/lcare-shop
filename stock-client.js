@@ -38,6 +38,7 @@
     container.insertBefore(badge(id),before||null);
   }
   function decorate() {
+    window.lcPicker?.stock(available);
     if(typeof refreshConditionResults==='function')refreshConditionResults(available);
     document.querySelectorAll('.pcard[onclick]').forEach(function(card){
       var match=(card.getAttribute('onclick')||'').match(/openModal\('([^']+)'\)/), id=match&&match[1];

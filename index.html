@@ -1300,6 +1300,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/comparison.css">
 <link rel="stylesheet" href="/gallery.css">
 <link rel="stylesheet" href="/care.css">
+<link rel="stylesheet" href="/picker.css">
 </head>
 <body>
 
@@ -1358,8 +1359,13 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <div class="shop-cats" id="shopCats" role="group" aria-label="تصفّح حسب الفئة"></div>
     <div class="shop-help" id="shopHelp">
       <strong>محتار بين ليبرا وسيبيونكس؟</strong>
+      <button id="pickerOpen" type="button" aria-expanded="false" aria-controls="sensorPicker" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m16.7 7.3-2.9 6.5-6.5 2.9 2.9-6.5z"/><path d="m10.2 10.2 3.6 3.6"/></svg>
+        <span>ساعدني أختار</span>
+      </button>
       <a href="#compare">قارن الحسّاسات <span aria-hidden="true">←</span></a>
       <a href="/cgm/phone-compatibility/">تأكّد من توافق موبايلك <span aria-hidden="true">←</span></a>
+      <div id="sensorPicker" hidden></div>
     </div>
     <div class="results-heading">
       <h2 id="resultTitle">كل المنتجات</h2>
@@ -2654,7 +2660,7 @@ function addonQty(p){
   return isClearPatch(p.id)?Math.min(qty,clearPatchRemaining()):qty;
 }
 const ADDON_GROUPS=[
-  {icon:'🧰',title:'أكمل عُدّة حساسك',sub:'يُنصح بها مع كل حساس — تثبيت أطول وتعقيم آمن',show:function(){return cartHasCat('cgm');},items:['alcohol-gift','skintac-trial','transparent-patch-addon','nepia-addon']}
+  {icon:ic('cart'),title:'إضافات اختيارية للحسّاس',sub:'السعر لكل الكمية الموضّحة. اختَر بس اللي تحتاجه.',show:function(){return catalogueVerified&&cartHasCat('cgm');},items:['alcohol-gift','transparent-patch-addon','skintac-trial','nepia-addon']}
 ]
 const ADDON_IC={
   'skintac-trial':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
@@ -2672,15 +2678,15 @@ function addonCard(p){
   var priceHTML;
   if(isGift){
     var val=(p.was||0)*eff;
-    priceHTML='<span class="addon-card-price free">'+(val?('<s>'+fmt(val)+' د.ع</s> '):'')+(eff>1?('×'+eff+' '):'')+'مجاناً 🎁</span>';
+    priceHTML='<span class="addon-card-price free">'+(val?('<s>'+fmt(val)+' د.ع</s> '):'')+'مجاناً</span>';
   }else{
     var tot=unitPrice(p,eff)*eff, wasT=p.was?p.was*eff:0;
-    priceHTML='<span class="addon-card-price">'+(wasT?('<s>'+fmt(wasT)+'</s> '):'')+fmt(tot)+' د.ع'+(eff>1?(' ×'+eff):'')+'</span>';
+    priceHTML='<span class="addon-card-price">'+(wasT>tot?('<s>'+fmt(wasT)+'</s> '):'')+fmt(tot)+' د.ع</span>';
   }
-  var btn=isGift?'أضف مجاناً':(p.cta||'أضف');
+  var btn='أضف '+arq(eff);
   return '<div class="addon-card"><div class="addon-card-img">'+imgOrIllu(p,'addon-card-illu')+'</div>'+
-    '<div class="addon-card-name">'+nm+'</div>'+priceHTML+
-    '<button class="addon-card-btn'+(isGift?' free':'')+'" onclick="addAddon(\''+p.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>'+btn+'</button></div>';
+    '<div class="addon-card-name" id="extra-name-'+p.id+'"><bdi>'+nm+'</bdi></div>'+priceHTML+
+    '<button type="button" id="extra-add-'+p.id+'" aria-labelledby="extra-add-'+p.id+' extra-name-'+p.id+'" class="addon-card-btn'+(isGift?' free':'')+'" onclick="addAddon(\''+p.id+'\')">'+btn+'</button></div>';
 }
 function cartAddonHTML(){
   var html='', seen={};
@@ -2688,6 +2694,10 @@ function cartAddonHTML(){
     var grp=ADDON_GROUPS[_g];
     if(!grp.show())continue;
     var items=grp.items.map(function(id){return PRODUCTS.find(function(x){return x.id===id;});}).filter(function(p){return p&&!p.soon&&(!isClearPatch(p.id)||clearPatchRemaining()>0)&&!cart.find(function(i){return i.id===p.id;})&&!seen[p.id];});
+    items=items.filter(function(p){
+      var base={'transparent-patch-addon':'transparent-patch','nepia-addon':'nepia-patch','skintac-trial':'skintac'}[p.id];
+      return (!base||!cartHasId(base))&&(p.gift?p.price===0:Number.isSafeInteger(p.price)&&p.price>0);
+    });
     if(!items.length)continue;
     items.forEach(function(p){seen[p.id]=1;});
     html+='<div class="cart-addon-box"><div class="addon-h"><span>'+grp.icon+'</span><div>'+grp.title+'<small>'+grp.sub+'</small></div></div><div class="addon-cards">'+items.map(addonCard).join('')+'</div></div>';
@@ -3079,6 +3089,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/liquid.js"></script>
 <script src="/comparison.js"></script>
 <script src="/gallery.js"></script>
+<script src="/picker.js"></script>
 <script src="/stock-client.js?v=20261218-4"></script>
 <script src="/care.js"></script>
 </body>
