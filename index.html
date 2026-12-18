@@ -892,9 +892,8 @@ section[id]{scroll-margin-top:80px}
 .co-submit{width:100%;padding:15px;border:none;border-radius:14px;background:var(--green);color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .35s var(--e)}
 .co-submit:hover{background:#1eb858}
 #coResult:not(:empty){font-size:14px;margin-top:12px;line-height:1.7}
-#coModal.sensor-order .co-submit svg,#coModal.sensor-order .co-reassure{display:none}
-#coModal.sensor-order .co-submit{background:var(--teal)}
-#coModal.sensor-order .co-submit:disabled{opacity:.6}
+#coModal .co-submit{background:var(--teal)}
+#coModal .co-submit:disabled{opacity:.6}
 .co-submit svg{width:19px;height:19px}
 
 .mcta{position:fixed;bottom:calc(11px + env(safe-area-inset-bottom));left:13px;right:13px;z-index:45;background:rgba(252,250,246,.52);backdrop-filter:blur(28px) saturate(1.7);-webkit-backdrop-filter:blur(28px) saturate(1.7);border:1px solid rgba(255,255,255,.5);border-radius:19px;padding:8px;display:none;gap:8px;box-shadow:0 12px 36px rgba(28,24,19,.2)}
@@ -1914,9 +1913,9 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   </div>
 </div>
 
-<div class="modal" id="coModal"><div class="co-card">
-  <button class="xbtn modal-x" onclick="closeCheckout()" style="top:18px;left:18px">✕</button>
-  <div class="co-head"><h3>إتمام الطلب</h3><p>املأ بياناتك وسنرسل الطلب عبر واتساب لتأكيده</p></div>
+<div class="modal" id="coModal" role="dialog" aria-modal="true" aria-labelledby="coTitle"><div class="co-card">
+  <button class="xbtn modal-x" aria-label="إغلاق إتمام الطلب" onclick="closeCheckout()" style="top:18px;left:18px">✕</button>
+  <div class="co-head"><h3 id="coTitle">إتمام الطلب</h3><p>راجع المجموع وأرسل طلبك من الموقع مباشرةً، بدون تسجيل دخول.</p></div>
   <div class="co-body">
     <div class="co-summary-top"><b>ملخّص طلبك</b><button class="co-edit" type="button" onclick="editCheckoutCart()">عدّل السلة</button></div>
     <div class="co-summary" id="coSummary"></div>
@@ -1934,9 +1933,9 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <details class="co-pay-choice" id="coPayChoice"><summary>طريقة الدفع <small id="coPayName">الدفع عند الاستلام</small></summary>
       <div class="co-pay-extra"><div class="pay-opts" id="payOpts"></div><div id="payReveal"></div></div>
     </details>
-    <button class="co-submit" id="coSubmitBtn" onclick="submitOrder()"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg><span id="coSubmitTxt">إرسال الطلب عبر واتساب</span></button>
+    <button class="co-submit" id="coSubmitBtn" type="button" onclick="submitOrder()"><span id="coSubmitTxt">إرسال الطلب للمراجعة</span></button>
     <div id="coResult" role="status" aria-live="polite"></div>
-    <div class="co-reassure" id="coReassure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> بياناتك تُستخدم لتوصيل طلبك فقط · لا دفع مسبق · تؤكّد طلبك معنا عبر واتساب</div>
+    <div class="co-reassure" id="coReassure">يظهر رقم طلبك هنا بعد حفظه. يراجع المتجر التوفّر قبل تأكيد الشحن.</div>
   </div>
 </div></div>
 
@@ -2004,7 +2003,7 @@ function renderPayOpts(){
 function selectPay(id){
   selectedPay=id; renderPayOpts();
   var m=PAY_METHODS.find(function(x){return x.id===id;});
-  var t=$('coSubmitTxt'); if(t) t.textContent=(m&&m.transfer)?'أكملت التحويل — إرسال الطلب':sensorReview?'إرسال الطلب للمراجعة':'إرسال الطلب عبر واتساب';
+  var t=$('coSubmitTxt'); if(t) t.textContent=(m&&m.transfer)?'أكملت التحويل — إرسال الطلب':'إرسال الطلب للمراجعة';
 }
 function renderPayReveal(){
   var box=$('payReveal'); if(!box) return;
@@ -2019,52 +2018,36 @@ function renderPayReveal(){
 }
 function copyNum(t){ try{ navigator.clipboard.writeText(t); }catch(e){} toast('تم نسخ الرقم ✓'); }
 function closeOk(){ lcDismiss(); }
-function printReceipt(){ try{ window.print(); }catch(e){} }
-function buildReceipt(order,pm){
-  var w=$('rcptWrap'); if(!w) return;
-  var transfer=pm.transfer, d=new Date(order.ts);
-  var dt=d.getFullYear()+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2);
-  var rows=cart.map(function(i){ return '<tr><td>'+i.name+'</td><td>'+i.qty+'</td><td>'+fmt(itemUnit(i)*i.qty)+' د.ع</td></tr>'; }).join('');
-  w.innerHTML='<div class="rcpt-head"><div class="rcpt-brand">LCARE <i>IQ</i> Store<small>مستلزمات مرضى السكري — بإشراف د. علي الصيدلاني</small></div>'
-    +'<div class="rcpt-tag">'+order.id.replace('ord_','طلب #')+'<br>'+dt+'</div></div>'
-    +'<div class="rcpt-title">'+(transfer?'ملخص الطلب':'تأكيد الطلب')+'</div>'
-    +'<span class="rcpt-status '+(transfer?'pend':'paid')+'">'+(transfer?'قيد تأكيد التحويل':'مؤكَّد — دفع عند الاستلام')+'</span>'
-    +'<div class="rcpt-grid"><div class="rg"><span>الاسم</span><b>'+order.name+'</b></div><div class="rg"><span>الهاتف</span><b>'+order.phoneRaw+'</b></div><div class="rg"><span>المحافظة</span><b>'+order.gov+'</b></div><div class="rg"><span>طريقة الدفع</span><b>'+pm.name+'</b></div><div class="rg" style="grid-column:1/-1"><span>العنوان</span><b>'+order.addr+'</b></div></div>'
-    +'<table class="rcpt-tbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    +'<div class="rcpt-tot">الإجمالي: '+fmt(order.total)+' د.ع</div>'
-    +'<div class="rcpt-foot">شكرًا لثقتك بمتجر LCARE IQ 🌿<br>للاستفسار: واتساب '+WA+' · store.lcareiq.com</div>';
+// Only render a printable summary when requested. Never interpolate buyer details into HTML.
+function printReceipt(order,pm){
+  const host=$('rcptWrap');
+  const line=(parent,tag,cls,value)=>{
+    const node=document.createElement(tag);
+    node.className=cls;
+    node.textContent=value;
+    parent.append(node);
+    return node;
+  };
+  host.replaceChildren();
+  const header=line(host,'div','rcpt-head','');
+  line(header,'div','rcpt-brand','LCARE IQ');
+  const ref=line(header,'bdi','rcpt-tag',order.id.slice(4));ref.dir='ltr';
+  line(host,'div','rcpt-title','ملخّص الطلب · '+new Date(order.ts).toLocaleDateString('ar-IQ'));
+  line(host,'div','rcpt-status pend',pm.name+(pm.transfer?' · بانتظار التحقق من التحويل':' · قيد مراجعة المتجر'));
+  const table=line(host,'table','rcpt-tbl','');
+  const heading=table.insertRow();
+  for(const label of ['المنتج','الكمية','المجموع'])line(heading,'th','',label);
+  for(const item of order.items){
+    const row=table.insertRow();
+    row.insertCell().textContent=checkoutName(item);
+    row.insertCell().textContent=item.qty;
+    row.insertCell().textContent=fmt(item.unit*item.qty)+' د.ع';
+  }
+  line(host,'div','rcpt-tot','التوصيل: '+(order.shipping===0?'مجاني':fmt(order.shipping)+' د.ع'));
+  line(host,'div','rcpt-tot','الإجمالي: '+fmt(order.total)+' د.ع');
+  line(host,'div','rcpt-foot','للمتابعة اتصل على 07748600445 واذكر رقم الطلب · store.lcareiq.com');
+  window.print();
 }
-function showOrderOk(order,pm,waMsg){
-  var transfer=pm.transfer;
-  $('okIc').innerHTML = transfer
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-  $('okTitle').textContent = transfer ? 'استلمنا طلبك' : 'تم تسجيل طلبك ✓';
-  $('okSub').textContent = transfer
-    ? 'طلبك قيد تأكيد التحويل — سنتواصل معك عبر واتساب فور وصول المبلغ.'
-    : 'سنتواصل معك عبر واتساب لتأكيد طلبك وإتمام التوصيل.';
-  $('okMeta').innerHTML='<div class="om-row"><span>رقم الطلب</span><span>'+order.id.replace('ord_','#')+'</span></div>'
-    +'<div class="om-row"><span>طريقة الدفع</span><span>'+pm.name+'</span></div>'
-    +'<div class="om-row om-tot"><span>الإجمالي</span><span>'+fmt(order.total)+' د.ع</span></div>';
-  $('okPending').innerHTML = transfer
-    ? '<div class="ok-pending"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>لم يُحتسب الدفع نهائيًا بعد — يُؤكَّد يدويًا فور وصول التحويل. أرفِق صورة التحويل عبر واتساب لتسريع التأكيد.</span></div>'
-    : '';
-  const follow=document.createElement('a');
-  follow.className='ok-btn primary';
-  follow.href=lcShopWhatsApp(waMsg);
-  follow.target='_blank';follow.rel='noopener noreferrer';
-  follow.textContent=transfer?'أرسل إثبات التحويل':'تأكيد استلام طلبي عبر واتساب';
-  const controls=$('okBtns');controls.innerHTML='<button class="ok-btn ghost" onclick="printReceipt()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>احفظ تأكيد الطلب (PDF)</button>';
-  controls.prepend(follow);
-  const done=document.createElement('button');
-  done.type='button';done.className='ok-btn ghost';done.textContent='تم';
-  done.addEventListener('click',closeOk);controls.append(done);
-  buildReceipt(order,pm);
-  $('coModal').classList.remove('on');
-  $('okModal').classList.add('on');
-  $('ov').classList.add('on');
-}
-
 
 /* ════ DATA ════ */
 const PRODUCTS_SEED=[
@@ -2746,12 +2729,9 @@ function openCart(){if(sensorSending)return;$('pModal').classList.remove('on');$
 function closeCart(){lcDismiss();}
 
 /* ════ CHECKOUT ════ */
-/* Website checkout for the two advertised sensors and their complimentary items.
-   Supabase is the order record. The Netlify form is only a notification. */
-function sensorBasket(){
-  if(cart.some(i=>isSaudiLibreReader(i.id)))return true;
-  return cart.some(i=>isShopSensor(i.id)) && cart.every(i=>isShopSensor(i.id) ||
-    PRODUCTS.some(p=>p.id===i.id && p.gift && itemUnit(i)===0));
+// All baskets share one guest checkout. Supabase records the order; Netlify only notifies the store.
+function checkoutName(item){
+  return item.id==='sibionics-cn'?reviewedSensor(item).name:item.name;
 }
 function sensorQuote(){
   return JSON.stringify([cart.map(i=>[i.id,i.qty,itemUnit(i)]),cartTotal()]);
@@ -2760,20 +2740,12 @@ function sensorQuote(){
 const submitBeforeStockGuard=submitOrder;
 let sensorReview='', sensorSending=false, sensorAttempt;
 function setupReview(){
-  const online=sensorBasket(), modal=$('coModal');
-  sensorReview=online?sensorQuote():'';
-  modal.classList.toggle('sensor-order',online);
-  modal.querySelector('.co-card').scrollTop=0;
-  modal.querySelector('.co-head p').textContent=online?
-    'راجع الكمية والإجمالي قبل إدخال بيانات التوصيل. يتم إرسال الطلب من هنا مباشرةً.':
-    'املأ بياناتك وسنرسل الطلب عبر واتساب لتأكيده';
-  if(online)privateSensorVisit();
+  sensorReview=sensorQuote();
+  privateSensorVisit();
+  $('coModal').querySelector('.co-card').scrollTop=0;
   $('coExtra').open=!!($('coEmail').value||$('coNotes').value);
   $('coPayChoice').open=false;
-  $('coSubmitTxt').textContent=online?'إرسال الطلب للمراجعة':'إرسال الطلب عبر واتساب';
-  $('coReassure').textContent=online?
-    'تظهر رسالة الاستلام ورقم الطلب هنا بعد حفظه. يراجع المتجر التوفر قبل تأكيد الشحن.':
-    'تُستخدم بياناتك لمعالجة طلبك. ستفتح واتساب لإرسال الطلب للمتجر.';
+  $('coSubmitTxt').textContent='إرسال الطلب للمراجعة';
   $('coResult').textContent='';
 }
 function sensorNotice(message){
@@ -2798,18 +2770,7 @@ async function webAttempt(row){
   try{sessionStorage.setItem(key,JSON.stringify(sensorAttempt));}catch(_){}
   return sensorAttempt;
 }
-function webOrderWhatsAppSummary(row,pm){
-  const payment=pm.name+(pm.transfer?' (بانتظار التحقق من التحويل)':'');
-  const items=row.items.map((item,index)=>
-    (index+1)+'. '+item.name+' × '+item.qty+' = '+fmt(item.unit*item.qty)+' د.ع');
-  return ['متابعة طلب مسجّل من متجر LCARE IQ',
-    'رقم الطلب: '+row.id.slice(4),
-    'هذا ملخّص لطلب محفوظ في الموقع وقيد المراجعة، وليس طلباً جديداً.',
-    '', 'المنتجات:', ...items, '',
-    'الشحن: '+(row.shipping===0?'مجاني':fmt(row.shipping)+' د.ع'),
-    'المجموع: '+fmt(row.total)+' د.ع',
-    'الدفع: '+payment].join('\n');
-}
+// The optional follow-up contains only the saved order reference, never the buyer or basket.
 function webReceived(row,pm){
   $('okIc').textContent='✓';
   $('okTitle').textContent='استلمنا طلبك للمراجعة';
@@ -2817,22 +2778,27 @@ function webReceived(row,pm){
   const ref=document.createElement('bdi');ref.className='order-ref';ref.dir='ltr';ref.textContent=row.id.slice(4);
   const refLine=document.createElement('div');refLine.className='om-row';refLine.append('رقم الطلب',ref);
   const totalLine=document.createElement('div');totalLine.className='om-row om-tot';totalLine.append('الإجمالي',fmt(row.total)+' د.ع');
-  $('okMeta').replaceChildren(refLine,totalLine);
+  const payLine=document.createElement('div');payLine.className='om-row';payLine.append('طريقة الدفع',pm.name);
+  $('okMeta').replaceChildren(refLine,payLine,totalLine);
   $('okPending').textContent='';
-  const buttons=$('okBtns');
-  const share=document.createElement('a');
-  share.className='ok-btn primary';
-  share.href=lcShopWhatsApp(webOrderWhatsAppSummary(row,pm));
-  share.target='_blank';
-  share.rel='noopener noreferrer';
-  share.textContent='تأكيد استلام طلبي عبر واتساب';
+  const follow=document.createElement('a');
+  follow.className='ok-btn ghost';
+  follow.href=lcShopWhatsApp('أريد متابعة طلبي المسجّل في الموقع. رقم الطلب '+row.id.slice(4));
+  follow.target='_blank';
+  follow.rel='noopener noreferrer';
+  follow.textContent='متابعة الطلب عبر واتساب (اختياري)';
+  const print=document.createElement('button');
+  print.type='button';
+  print.className='ok-btn ghost';
+  print.textContent='طباعة أو حفظ ملخّص الطلب';
+  const summary={id:row.id,ts:row.ts,items:row.items,shipping:row.shipping,total:row.total};
+  print.addEventListener('click',()=>printReceipt(summary,pm));
   const done=document.createElement('button');
   done.type='button';
-  done.className='ok-btn ghost';
+  done.className='ok-btn primary';
   done.textContent='تم';
   done.addEventListener('click',closeOk);
-  share.setAttribute('aria-label','تأكيد استلام طلبي عبر واتساب');
-  buttons.replaceChildren(share,done);
+  $('okBtns').replaceChildren(done,print,follow);
   $('rcptWrap').textContent='';
   $('coModal').classList.remove('on');
   $('okModal').classList.add('on');
@@ -2840,16 +2806,16 @@ function webReceived(row,pm){
   lcMarkOpen();
   ['coName','coPhone','coEmail','coGov','coAddr','coNotes'].forEach(id=>$(id).value='');
   try{window.lcReceipt?.(row.id, row.items);}catch(_){}
-  window.rememberOrdered?.();
+  try{window.rememberOrdered?.();}catch(_){}
   cart=[]; sensorReview=''; updateCart();
 }
-async function sendSensorOrder(fields){
+async function sendWebOrder(fields){
   if(sensorSending) return;
   if(cart.some(i=>isShopSensor(i.id))&&submitOrder===submitBeforeStockGuard){
     sensorNotice('تعذّر التحقق من المخزون. حدّث الصفحة وحاول من جديد.'); return;
   }
   if(cart.some(i=>isSaudiLibreReader(i.id)&&(!Number.isSafeInteger(i.qty)||i.qty<1||i.qty>6))){sensorNotice('اختر حتى ٦ قطع من القارئ وراجع طلبك');return;}
-  if(!sensorBasket() || sensorReview!==sensorQuote()){
+  if(!catalogueVerified || sensorReview!==sensorQuote() || !validOrderItems()){
     sensorNotice('تغيّر المجموع أو محتوى السلة. افتح السلة وراجعها قبل الإرسال.');
     return;
   }
@@ -2860,6 +2826,7 @@ async function sendSensorOrder(fields){
   }
   if(fields.email && !$('coEmail').checkValidity()){ $('coExtra').open=true; $('coEmail').reportValidity(); return; }
   const pm=PAY_METHODS.find(p=>p.id===selectedPay), subtotal=cartSub();
+  if(!pm){sensorNotice('اختر طريقة الدفع مجدداً.');return;}
   const row={...fields,phone:lcNormPhone(raw),phone_raw:raw,
     products:cart.map(i=>i.name+' ×'+i.qty).join(' | '),
     items:cart.map(i=>({id:i.id,name:i.name,qty:i.qty,unit:itemUnit(i)})),
@@ -2880,6 +2847,14 @@ async function sendSensorOrder(fields){
       sensorNotice('استلمنا طلباً مطابقاً خلال آخر ٢٤ ساعة ولم نكرره. لمتابعته اتصل بنا على 07748600445 واذكر المرجع '+row.id.slice(4));
       return;
     }
+    // Optional metadata is not part of the deduplication key or the customer notification.
+    try{
+      const extras=window.lcOrderExtras?.();
+      if(typeof extras?.campaign_tag==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(extras.campaign_tag)){
+        row.campaign_tag=extras.campaign_tag;
+      }
+      if(extras?.reminder_opt_in===true)row.reminder_opt_in=true;
+    }catch(_){}
     const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),15000);
     let result;
     try{
@@ -2898,62 +2873,83 @@ async function sendSensorOrder(fields){
     }
     attempt.saved=true;
     try{sessionStorage.setItem('lc_web_attempt',JSON.stringify(attempt));}catch(_){}
-    const fd=new URLSearchParams({'form-name':'orders',name:row.name,phone:row.phone_raw,
-      email:row.email||'',governorate:row.gov,address:row.addr,notes:row.id+' '+(row.notes||''),
-      products:row.products,total:fmt(row.total)+' د.ع',payment:pm.name+(pm.transfer?' بانتظار تأكيد التحويل':'')});
-    fetch('/',{method:'POST',keepalive:true,body:fd}).catch(()=>{}); // Never repeat a saved order.
-    webReceived(row,pm);
   }catch(_){
-    if(sensorAttempt?.saved){ webReceived(row,pm); return; }
     sensorNotice(sent?'لم نتمكن من التأكد من وصول طلبك. أعد المحاولة بنفس البيانات أو اتصل بنا على 07748600445 واذكر المرجع '+row.id.slice(4)+' ولا تكرر الدفع.':'تعذّر تجهيز الطلب ولم يُرسل. أعد المحاولة أو اتصل بنا على 07748600445.');
+    return;
   }finally{
     sensorSending=false;
     $('coSubmitBtn').disabled=false;
     $('coModal').querySelector('.co-card').inert=false;
   }
+  // Only a confirmed 201 reaches here. Secondary notifications cannot retry the order.
+  try{
+    const fd=new URLSearchParams({'form-name':'orders',name:row.name,phone:row.phone_raw,
+      email:row.email||'',governorate:row.gov,address:row.addr,notes:row.id+' '+(row.notes||''),
+      products:row.products,total:fmt(row.total)+' د.ع',payment:pm.name+(pm.transfer?' بانتظار تأكيد التحويل':'')});
+    fetch('/',{method:'POST',keepalive:true,body:fd}).catch(()=>{});
+  }catch(_){}
+  try{window.lcOrderSaved?.(row.id);}catch(_){}
+  webReceived(row,pm);
 }
 
-function openCheckout(){updateCart();if(!cart.length)return;const sub=cartSub(),ship=shipFee(sub),tot=sub+ship;$('coSummary').innerHTML=cart.map(i=>`<div class="crow"><span>${i.name} × ${i.qty}</span><span>${fmt(itemUnit(i)*i.qty)} د.ع</span></div>`).join('')+`<div class="crow"><span>الشحن</span><span>${ship===0?'✓ مجاني':fmt(ship)+' د.ع'}</span></div>`+`<div class="crow tot"><span>المجموع</span><span>${fmt(tot)} د.ع</span></div>`;selectedPay='cod';renderPayOpts();setupReview();$('cart').classList.remove('on');$('coModal').classList.add('on');$('ov').classList.add('on');lcMarkOpen();}
+function validOrderItems(){
+  if(!cart.length || !Number.isSafeInteger(cartSub()) || cartSub()<=0)return false;
+  return cart.every(item=>{
+    const p=PRODUCTS.find(x=>x.id===item.id);
+    const amount=itemUnit(item);
+    if(!p || p.soon || !Number.isSafeInteger(item.qty) || item.qty<1 || !Number.isSafeInteger(amount))return false;
+    return p.gift ? amount===0 && giftQty(p)===item.qty : amount>0;
+  });
+}
+function openCheckout(){
+  if(sensorSending || !cart.length)return;
+  if(!catalogueVerified){toast('تعذّر تأكيد الأسعار. انتظر اكتمال التحميل أو حدّث الصفحة.');return;}
+  updateCart();
+  if(!validOrderItems()){toast('راجع السلة وتوفّر المنتجات قبل إتمام الطلب.');return;}
+  const summary=$('coSummary');
+  summary.replaceChildren();
+  const addLine=(label,value,isTotal=false)=>{
+    const line=document.createElement('div');line.className=isTotal?'crow tot':'crow';
+    for(const text of [label,value]){
+      const span=document.createElement('span');span.textContent=text;line.append(span);
+    }
+    summary.append(line);
+  };
+  for(const item of cart){
+    addLine(checkoutName(item)+' × '+item.qty,fmt(itemUnit(item)*item.qty)+' د.ع');
+  }
+  const shipping=shipFee(cartSub());
+  addLine('التوصيل',shipping===0?'✓ مجاني':fmt(shipping)+' د.ع');
+  addLine('المجموع',fmt(cartTotal())+' د.ع',true);
+  selectedPay='cod';renderPayOpts();setupReview();
+  $('cart').classList.remove('on');$('coModal').classList.add('on');$('ov').classList.add('on');lcMarkOpen();
+}
 function editCheckoutCart(){if(sensorSending)return;$('coModal').classList.remove('on');openCart();}
 function closeCheckout(){lcDismiss();}
-function submitOrder(){if(sensorSending || !$("coModal").classList.contains("on"))return;if(cart.some(i=>{const p=PRODUCTS.find(x=>x.id===i.id);return !p||p.soon;})){updateCart();toast('أزيلت المنتجات غير المتوفرة؛ راجع السلة');return;}if(!cart.length)return;const name=$('coName').value.trim(),phone=$('coPhone').value.trim(),email=($('coEmail')?$('coEmail').value.trim():''),gov=$('coGov').value,addr=$('coAddr').value.trim(),notes=$('coNotes').value.trim();
-  var reqd=[['coName',name],['coPhone',phone],['coGov',gov],['coAddr',addr]];var bad=null;
-  reqd.forEach(function(f){var el=$(f[0]);if(!el)return;if(!f[1]){el.classList.add('invalid');if(!bad)bad=el;}else{el.classList.remove('invalid');}});
-  if(bad){if(sensorBasket())sensorNotice('كمّل الحقول المطلوبة قبل إرسال الطلب.');else toast('يرجى ملء الحقول المطلوبة *');try{bad.focus();bad.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}return;}
-  if(sensorReview || sensorBasket()) return sendSensorOrder({name,phone_raw:phone,email:email||null,gov,addr,notes:notes||null});
-  // مطابقة متقدمة: حفظ بيانات العميل (تُشفّر تلقائياً قبل الإرسال لـ Meta)
-  var parts=name.split(/\s+/);
-  lcSetUser({ fn:parts[0], ln:(parts.length>1?parts.slice(1).join(' '):''), ph:phone, em:email, ct:gov });
-  const sub=cartSub(),ship=shipFee(sub),tot=sub+ship;
-  var _pm=PAY_METHODS.find(function(x){return x.id===selectedPay;})||PAY_METHODS[0];var _payTxt=_pm.transfer?(_pm.name+' — دفع مسبق (بانتظار تأكيد التحويل)'):_pm.name;
-  let m=`طلب جديد من متجر LCARE IQ\n\n👤 الاسم: ${name}\n📞 الهاتف: ${phone}\n📍 المحافظة: ${gov}\n🏠 العنوان: ${addr}\n`;
-  if(notes)m+=`📝 ملاحظات: ${notes}\n`;m+=`\n🛒 الطلب:\n`;
-  cart.forEach((i,x)=>{m+=`${x+1}. ${i.name} × ${i.qty} = ${fmt(itemUnit(i)*i.qty)} د.ع\n`;});
-  m+=`\n🚚 الشحن: ${ship===0?'مجاني ✓':fmt(ship)+' د.ع'}\n💰 المجموع: ${fmt(tot)} د.ع\n💳 الدفع: ${_payTxt}\n\nشكرًا لكم 🌹`;
-  lcTrack('InitiateCheckout',{value:sub,currency:'IQD',num_items:cart.reduce((s,i)=>s+i.qty,0),content_ids:cart.map(i=>i.id),content_type:'product'});
-  if(_pm.transfer)lcTrack('AddPaymentInfo',{value:tot,currency:'IQD',content_ids:cart.map(i=>i.id),content_type:'product'});
-  // حفظ الطلب محلياً للوحة التحكم o.html
-  var prodStr=cart.map(i=>i.name+' ×'+i.qty).join(' | ');
-  var order={id:'ord_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''),ts:Date.now(),name:name,phone:lcNormPhone(phone),phoneRaw:phone,email:email,gov:gov,addr:addr,notes:notes,products:prodStr,total:tot,pay:_pm.name,payId:_pm.id,status:_pm.transfer?'pending_payment':'pending',fbp:lcCookie('_fbp')||null,fbc:lcCookie('_fbc')||null,xid:lcExternalId()||null};
-  try{var os=JSON.parse(localStorage.getItem('lc_orders')||'[]');os.unshift(order);localStorage.setItem('lc_orders',JSON.stringify(os));}catch(e){}
-  // حفظ الطلب في قاعدة البيانات (يظهر فوراً في لوحة الأدمن)
-  try{
-    var _items=cart.map(function(i){return {id:i.id,name:i.name,qty:i.qty,unit:itemUnit(i)};});
-    fetch(SUPA_URL+'/rest/v1/orders',{method:'POST',keepalive:true,headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},
-      body:JSON.stringify({id:order.id,ts:order.ts,name:name,phone:order.phone,phone_raw:phone,email:email||null,gov:gov,addr:addr,notes:notes||null,products:prodStr,items:_items,subtotal:sub,shipping:ship,total:tot,pay:_pm.name,pay_id:_pm.id,status:order.status,fbp:order.fbp,fbc:order.fbc,xid:order.xid,source:'web'})
-    }).catch(function(){});
-  }catch(e){}
-  // إرسال للـ Netlify Form (يُفعّل إشعار الإيميل إلى alinaser93@gmail.com)
-  try{
-    var fd=new URLSearchParams();
-    fd.append('form-name','orders');fd.append('name',name);fd.append('phone',phone);
-    fd.append('email',email||'—');fd.append('governorate',gov);fd.append('address',addr);
-    fd.append('notes',notes||'—');fd.append('products',prodStr);fd.append('total',fmt(tot)+' د.ع');fd.append('payment',_payTxt);
-    fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()}).catch(function(){});
-  }catch(e){}
-  window.open(lcShopWhatsApp(m),'_blank');
-  showOrderOk(order,_pm,m);
-  try{window.lcReceipt?.(order.id,_items);}catch(_){}}
+function submitOrder(){
+  if(sensorSending || !$('coModal').classList.contains('on'))return;
+  if(!validOrderItems()){
+    updateCart();
+    sensorNotice('تغيّر توفّر المنتجات. راجع السلة قبل إرسال الطلب.');
+    return;
+  }
+  const required=['coName','coPhone','coGov','coAddr'];
+  let first=null;
+  for(const id of required){
+    const input=$(id), invalid=!input.value.trim();
+    input.classList.toggle('invalid',invalid);
+    if(invalid && !first)first=input;
+  }
+  if(first){
+    sensorNotice('كمّل الحقول المطلوبة قبل إرسال الطلب.');
+    first.focus();
+    first.scrollIntoView({block:'center'});
+    return;
+  }
+  return sendWebOrder({name:$('coName').value.trim(),phone_raw:$('coPhone').value.trim(),
+    email:$('coEmail').value.trim()||null,gov:$('coGov').value,addr:$('coAddr').value.trim(),
+    notes:$('coNotes').value.trim()||null});
+}
 function notifyBundle(name){var m='السلام عليكم 🌿، أرغب أن تبلغوني فور توفّر باقة: '+name+' 🔔';window.open(lcShopWhatsApp(m),'_blank');toast('سنبلغك فور توفّرها 🔔');}
 function buyBundle(name,price){lcTrack('InitiateCheckout',{value:price,currency:'IQD',content_name:name});const m=`السلام عليكم،\nأريد طلب "${name}" من متجر LCARE IQ\nالسعر: ${fmt(price)} د.ع\n\nشكرًا لكم 🌹`;window.open(lcShopWhatsApp(m),'_blank');}
 function buyDirect(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;if(isSaudiLibreReader(id)){openModal(id);return;}if(p.soon){toast('هذا المنتج غير متوفر حالياً');return;}lcTrack('InitiateCheckout',{value:p.price,currency:'IQD',content_ids:[p.id],content_name:p.name,content_type:'product'});const m=`السلام عليكم،\nأريد طلب "${p.name}" من متجر LCARE IQ\nالسعر: ${fmt(p.price)} د.ع\n\nشكرًا لكم 🌹`;window.open(lcShopWhatsApp(m),'_blank');}
@@ -3083,7 +3079,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/liquid.js"></script>
 <script src="/comparison.js"></script>
 <script src="/gallery.js"></script>
-<script src="/stock-client.js?v=20261218-3"></script>
+<script src="/stock-client.js?v=20261218-4"></script>
 <script src="/care.js"></script>
 </body>
 </html>

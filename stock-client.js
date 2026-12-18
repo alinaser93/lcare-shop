@@ -59,7 +59,7 @@
         refreshEstimate();
       }
       document.querySelectorAll('#mBody .modal-add,#mBody .modal-wa,#mSticky .ms-add:not(.ms-notify)').forEach(function(b){b.disabled=n===null||n===0;});
-      if(!body.querySelector('.lc-stock-note')){var note=document.createElement('p');note.className='lc-stock-note';note.textContent='تُثبَّت الكمية عند تسجيل الطلب على واتساب. إضافة المنتج للسلة لا تحجز المخزون.';body.appendChild(note);}
+      if(!body.querySelector('.lc-stock-note')){var note=document.createElement('p');note.className='lc-stock-note';note.textContent='نراجع التوفّر بعد استلام طلبك من الموقع. إضافة المنتج للسلة لا تحجز الكمية.';body.appendChild(note);}
     }
     document.querySelectorAll('.plan-cta').forEach(function(b){var m=(b.getAttribute('onclick')||'').match(/addPlan\('([^']+)'\)/);if(m&&isTracked(m[1])){var n=available(m[1]);b.disabled=n===null||planMonths*2>n;}});
   }
