@@ -71,13 +71,14 @@
         }});
       show('provider',true);
       api.renderButton($('google-signin'),{type:'standard',shape:'pill',size:'large',
-        theme:'outline',text:'continue_with',locale:'ar',width:Math.min(320,Math.max(200,window.innerWidth-90))});
+        theme:'outline',text:'continue_with',locale:window.lcLang==='en'?'en':'ar',width:Math.min(320,Math.max(200,window.innerWidth-90))});
     }catch{if(current())show('provider',false);}
   }
   function restart(){
     started=false;resetWhatsApp();show('provider',false);$('google-signin').replaceChildren();startProvider();
   }
   async function logout(){
+    if(embedded)send('lc-member-state',{active:false});
     const tag=session,disableGoogle=method==='google';
     const original=receipt;
     clean();receipt=original;mode(!!receipt);
@@ -278,8 +279,9 @@
         status(op==='rate'?'تأكّد من حالة الشراء وحاول مجددًا.':receipt?'ما تم الربط. تحقّق من الرقم والمفتاح، وأن الطلب مسجّل وقيد المراجعة. لا تعيد إرسال الطلب.':'تعذّر الدخول. تأكد من رقم الموبايل ومفتاحك.');
         return;
       }
-      if(op==='delete'){clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
+      if(op==='delete'){if(embedded)send('lc-member-state',{active:false});clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
       auth=credentials.session?{session:credentials.session}:credentials;
+      if(embedded&&credentials.session)send('lc-member-state',{active:true});
       show('google-state',method==='google');show('wa-state',method==='whatsapp');show('provider',false);
       resetWhatsApp();
       receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
@@ -412,14 +414,14 @@
   }
   $('google').onclick=e=>{
     const dates=calendarDates();if(!dates){e.preventDefault();return;}
-    $('google').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'تذكير شخصي',dates:dates.join('/')});
+    $('google').href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:window.lcText?.('تذكير شخصي')||'تذكير شخصي',dates:dates.join('/')});
   };
   $('event').onsubmit=e=>{
     e.preventDefault();
     const dates=calendarDates();if(!dates)return;
     const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LCARE//Calendar//AR','BEGIN:VEVENT',
       'UID:'+crypto.randomUUID()+'@store.lcareiq.com','DTSTAMP:'+stamp(new Date()),'DTSTART:'+dates[0],'DTEND:'+dates[1],
-      'SUMMARY:تذكير شخصي','BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:تذكير شخصي',
+      'SUMMARY:'+(window.lcText?.('تذكير شخصي')||'تذكير شخصي'),'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:'+(window.lcText?.('تذكير شخصي')||'تذكير شخصي'),
       'END:VALARM','END:VEVENT','END:VCALENDAR',''];
     if(blobURL)URL.revokeObjectURL(blobURL);
     blobURL=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
@@ -434,6 +436,7 @@
       if(event.data?.type==='lc-unavailable'){status('ما اكتمل تحديث الأسعار. انتظر لحظة وجرّب مرة ثانية.');return;}
       if(event.data?.type!=='lc-init')return;
       const data=event.data;
+      if(data.lang)window.lcLanguage?.(data.lang);
       document.documentElement.dataset.theme=data.theme==='dark'?'dark':'light';
       receipt=data.mode==='save'?data.receipt:null;
       mode(!!receipt);switchTo(data.mode==='reminder');startProvider();

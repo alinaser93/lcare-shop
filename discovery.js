@@ -1,7 +1,7 @@
 /* Local filtering, independent of the checkout and inventory controllers. */
 function normalizeProductSearch(text) {
   return String(text || '').toLowerCase()
-    .replace(/[أإآٱ]/g,'ا').replace(/[ىئ]/g,'ي').replace(/ة/g,'ه')
+    .replace(/[أإآٱ]/g,'ا').replace(/[ىئی]/g,'ي').replace(/ک/g,'ك').replace(/ة/g,'ه')
     .replace(/[ً-ٟـٰ]/g,'').replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15))
     .replace(/([ء-ي])([0-9])/g,'$1 $2').replace(/([0-9])([ء-ي])/g,'$1 $2')
     .replace(/\+/g,' plus ').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -12,8 +12,8 @@ const productAliases = new Map([
   ['libre3-plus-reader-sa','قارئ قاري ليبرا ليبري ٣ سعودي libre reader'],
   ['dexcom7','سيبايونكس سيبيونكس سيبونكس سيبيونيكس سيبونيكس سايبيونكس سيبايونيكس sibionics gs1 جي اس ١ حساس سكر مستمر النسخة الاوروبي الاوروبية الاوربي الاوربية'],
   ['skintac','سكن تاك سكين تاك skintac لاصق'],
-  ['libre-patch','لاصق لاصقات لصقات حماية ليبرا'],
-  ['transparent-patch','لاصق لصقة لاصقات شفاف'],
+  ['libre-patch','لاصق لاصقات لصقات حماية ليبرا لکیەنەر لکێنەر چەسپ patch'],
+  ['transparent-patch','لاصق لصقة لاصقات شفاف لکێنەر چەسپ patch'],
   ['coolbag','حافظة حقيبة شنطة انسولين كول باك'],
   ['koumd','حافظة حقيبة شنطة انسولين'],
   ['efridge','ثلاجة حافظة انسولين تبريد']
@@ -23,10 +23,11 @@ function matchesProduct(p,terms) {
   if(!terms.length)return true;
   // The legacy purchase anchor #dexcom7 is not the name of the product.
   let index=searchIndex.get(p);
-  if(!index||index.name!==p.name||index.category!==p.catName){
+  if(!index||index.lang!==window.lcLang||index.name!==p.name||index.category!==p.catName){
     const key=p.id==='dexcom7'?'':p.id;
-    const haystack=normalizeProductSearch([p.name,p.catName,key,productAliases.get(p.id)].join(' '));
-    index={name:p.name,category:p.catName,haystack,compact:haystack.replaceAll(' ','')};
+    const extra=window.lcProductAliases?.[p.id]||[];
+    const haystack=normalizeProductSearch([p.name,p.catName,key,productAliases.get(p.id),...extra,window.lcText?.(p.name),window.lcText?.(p.catName)].join(' '));
+    index={lang:window.lcLang,name:p.name,category:p.catName,haystack,compact:haystack.replaceAll(' ','')};
     searchIndex.set(p,index);
   }
   const {haystack,compact}=index;

@@ -4,6 +4,17 @@
   const portal=document.getElementById('carePortal');
   if(!portal?.showModal)return;
   let receipt=null, frame=null, mode='', ratings=null;
+  const door=document.querySelector('.account-door');
+  let badgeTimer;
+  function badge(active){
+    if(!door)return;
+    clearTimeout(badgeTimer);
+    door.setAttribute('aria-current',String(active));
+    door.setAttribute('aria-label',active?'طلباتي ونقاطي':'تسجيل الدخول إلى طلباتي ونقاطي');
+    door.querySelector('span').textContent=active?'حسابي':'دخول';
+    if(active)badgeTimer=setTimeout(()=>badge(false),1200000);
+  }
+  document.addEventListener('lc-signed',()=>badge(true));
   window.lcReceipt=(ref,items)=>{
     receipt=/^ord_[a-f0-9]{24}$/.test(ref)?{ref,ids:(items||[]).map(x=>x.id)}:null;
     document.getElementById('careAfter').hidden=!receipt;
@@ -49,9 +60,10 @@
     if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow)return;
     const message=event.data;
     if(message?.type==='lc-ready'){
-      frame.contentWindow.postMessage({type:'lc-init',mode,theme:document.documentElement.dataset.theme,
+      frame.contentWindow.postMessage({type:'lc-init',mode,lang:window.lcLang,theme:document.documentElement.dataset.theme,
         receipt:mode==='save'||mode==='reminder'?receipt:null},location.origin);
-    }else if(message?.type==='lc-close')close();
+    }else if(message?.type==='lc-member-state')badge(message.active===true);
+    else if(message?.type==='lc-close')close();
     else if(message?.type==='lc-repeat'){
       const items=message.items;
       if(!Array.isArray(items)||!items.length||items.length>100||sensorSending)return;
@@ -96,6 +108,7 @@
     try{
       if(sessionStorage.getItem('lc-prompted'))return;
       const cfg=await post({op:'start'});
+      if(cfg?.active)document.dispatchEvent(new Event('lc-signed'));
       if(!cfg?.ok||cfg.active||!cfg.clientId||!cfg.nonce||stopped||!ready())return;
       const script=document.createElement('script');
       script.src='https://accounts.google.com/gsi/client';script.async=true;script.referrerPolicy='origin';
@@ -108,6 +121,7 @@
           prompted=false;
           try{
             const result=await post({op:'verify',credential:response.credential});
+            if(result?.ok)document.dispatchEvent(new Event('lc-signed'));
             if(!stopped&&ready())toast(result?.ok?'تم الدخول. تلاكي نقاطك من القائمة ← طلباتي ونقاطي.':'جرّب الدخول من طلباتي ونقاطي.');
           }catch{/* Manual login remains available. */}
         }});

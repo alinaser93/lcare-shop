@@ -1,0 +1,84 @@
+/* Language and account controls share the store's glass surface. */
+.lc-language,.account-door,.account-portrait{display:inline-flex;position:relative;flex:none;align-items:center;justify-content:center;box-sizing:border-box;height:42px;border-radius:99px;gap:5px;color:var(--teal,#006e63);border:1px solid #82b5a84d;background:var(--lc-lens,var(--glass,#f1fffcbd));box-shadow:var(--lc-lift,0 2px 7px #195f5110);line-height:1.05;font-weight:750;font-size:14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lc-language{min-width:51px;padding:0 8px;direction:ltr;margin:0;vertical-align:middle}
+.lc-language b{font-size:13px;font-weight:800;line-height:1;color:inherit}
+.lc-language select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;font-size:16px}
+.lc-language[aria-busy=true] svg{opacity:.45}
+.lc-language:focus-within,.account-door:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.lc-language:active,.account-door:active{transform:scale(.97)}
+.account-door{background:linear-gradient(140deg,#008b7e,#00675e);box-shadow:inset 0 1px 1px #e1fff985,0 3px 10px #004a411c;color:#fff;padding:0 13px;text-decoration:none;white-space:nowrap}
+.account-door[aria-current=true]::after,.connected::after{content:'✓';font:700 11px/16px Arial;position:absolute;inset-inline-end:-1px;top:-3px;color:#053a35;background:#a2f4cb;border:1px solid #fff;width:16px;height:16px;border-radius:50%;text-align:center}
+.account-title{display:flex;align-items:center;gap:12px;margin-block:12px}
+.account-title h1{margin:0}
+.account-portrait{background:var(--tint);width:46px;height:46px;cursor:default}
+.account-portrait svg{width:26px;height:26px}
+#auth:not([hidden]){display:flex;flex-direction:column}
+#other-methods:not([hidden]){display:contents}
+#auth .account-title{order:-6}
+#purchase-note{order:-5}
+#wa-area{order:-4}
+#provider{order:-3;margin-block:6px 13px}
+#provider p{margin-bottom:0}
+#auth .point-intro{order:-2}
+header>.lc-language,header nav.wrap>.lc-language{margin-inline-start:auto;margin-inline-end:10px}
+#nav .nav-in{gap:7px}
+#nav .nav-act{flex:none;gap:7px}
+#nav .logo b{white-space:nowrap}
+#nav .nav-links a{white-space:nowrap;padding-inline:7px}
+html[lang="ckb"] body{font-family:"Segoe UI",Tahoma,Arial,sans-serif}
+html[lang="ckb"] :is(button,h1,h2,h3,.pcard-title,.mcta a,summary){letter-spacing:0;line-height:1.55}
+html[lang="en"] :is(.pcard-body,.pcard-name,.modal-info,.fld,.co-summary,.co-summary-top,.shop-help,.mmenu-links,.faq-item,.faq-item summary,.citem-name,.picker-option,.cart-head,.co-head,.line,.m-desc){text-align:start}
+html[lang="en"] #featured .catalog-find svg{right:auto;left:14px}
+html[lang="en"] #featured #prodSearch{padding-inline:43px 12px}
+html[lang="en"] .shop-help strong{margin-left:0;margin-right:auto}
+html[lang="en"] .results-heading button{margin-left:auto;margin-right:0}
+html[lang="en"] .pcard-add{font-size:14px}
+html[lang="en"] .mcta :is(a,button){letter-spacing:0}
+html[lang="en"] nav.mcta .glass-tab{right:auto;left:5px}
+html[lang="en"] nav.mcta[data-section="saved"] .glass-tab{transform:translateX(100%)}
+html[lang="en"] nav.mcta[data-section="compare"] .glass-tab{transform:translateX(200%)}
+html[lang="en"] nav.mcta[data-section]:has(.dock-wa:active) .glass-tab{transform:translateX(300%)}
+html[lang="en"] :is(.shop-help,.pcard-desc,.compare-link) span[aria-hidden="true"]{display:inline-block;transform:scaleX(-1)}
+html[lang="en"] .lc-language{min-width:57px}
+html[lang="en"] #pModal .modal-card{overflow-wrap:anywhere}
+html[lang="en"] .mmenu-links :is(a,button){text-align:left}
+html[lang="en"] .mmenu .logo{align-items:start}
+html[lang="en"] .wrap :is(h1,h2,h3),html[lang="ckb"] .wrap :is(h1,h2,h3){text-wrap:balance}
+@media(max-width:1220px){
+ #nav .nav-links{display:none}
+ #nav .nav-burger{display:grid}
+}
+@media(max-width:600px){
+ #nav .nav-in,#nav.small .nav-in{padding-inline:13px 7px;gap:4px;height:60px}
+ #nav .nav-act{gap:5px}
+ #nav .logo small{display:none}
+ #nav .logo b{font-size:17px}
+ #nav .lc-theme,#nav .ico.nav-burger{height:40px;width:40px;min-height:40px}
+ #nav .lc-sky{width:39px;height:39px;display:flex;align-items:center;justify-content:center;background:var(--lc-lens);color:var(--ink)}
+ #nav .lc-sky>.lc-lens,#nav .lc-sky>.lc-night{display:none}
+ #nav .lc-sky>.lc-day{opacity:1;transform:none}
+ html[data-theme=dark] #nav .lc-sky>.lc-day{display:none}
+ html[data-theme=dark] #nav .lc-sky>.lc-night{display:block;opacity:1;transform:none}
+ .account-door{font-size:13px;gap:4px;height:40px;padding-inline:10px}
+ .account-door svg{width:19px}
+ #nav .lc-language{height:40px;min-width:44px;padding-inline:6px;gap:3px}
+ .lc-language b{font-size:12px}
+ .lc-language svg{width:17px}
+ html[lang="en"] #nav .logo b,html[lang="ckb"] #nav .logo b{font-size:16px}
+ #nav .nav-in .logo{min-width:0}
+ html:not([lang^=ar]) .mcta :is(button,a){font-size:11px}
+}
+@media(max-width:390px){
+ #nav .logo b span{display:none}
+ #nav .nav-act{gap:4px}
+ #nav .nav-in,#nav.small .nav-in{padding-inline:10px 6px}
+ #nav .account-door{padding-inline:8px}
+}
+@media(max-width:352px){
+ #nav .logo b{font-size:15px!important}
+ #nav .lc-language b{display:none}
+ #nav .lc-language,#nav .lc-theme,#nav .lc-sky,#nav .ico.nav-burger{min-width:36px;width:36px}
+ #nav .nav-act{gap:3px}
+ #nav .account-door{font-size:12px;padding-inline:6px;gap:2px}
+ .lc-guide header .logo{font-size:14px}
+}

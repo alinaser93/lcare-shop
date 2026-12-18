@@ -1249,6 +1249,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/gallery.css">
 <link rel="stylesheet" href="/care.css">
 <link rel="stylesheet" href="/picker.css">
+<link rel="stylesheet" href="/locale.css">
 <style>
 #coModal .co-reminder{display:flex;align-items:flex-start;gap:11px;padding:12px 4px;margin:4px 0 9px;cursor:pointer;font-size:.92rem;font-weight:700;line-height:1.65}
 #coModal .co-reminder input{width:21px;height:21px;flex:none;accent-color:#00786d;margin:2px 0}
@@ -1279,9 +1280,8 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <!-- NAV -->
 <header class="nav" id="nav">
   <div class="wrap nav-in">
-    <a href="#" class="logo"><b>LCARE <i>IQ</i> Store</b><small>أدوات مختارة لاطمئنان أكبر</small></a>
+    <a href="#" class="logo"><b dir="ltr">LCARE <i>IQ</i><span> Store</span></b><small>أدوات مختارة لاطمئنان أكبر</small></a>
     <nav class="nav-links" id="navLinks">
-      <a href="/account/" data-care="account">طلباتي</a>
       <a onclick="go('featured')">المنتجات</a>
       <a onclick="go('condition')">اختر حسب حالتك</a>
       <a onclick="go('bundles')">الباقات</a>
@@ -1290,6 +1290,8 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
       <a href="https://lcareiq.com" style="color:var(--gold)">منصة LCARE</a>
     </nav>
     <div class="nav-act">
+      <a class="account-door" href="/account/" data-care="account" aria-label="تسجيل الدخول إلى طلباتي ونقاطي"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 6 0 0 1 16 0"/></svg><span>دخول</span></a>
+      <label class="lc-language" translate="no" title="العربية · English · کوردی"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4.1" ry="9"/><path d="M3 12h18"/></svg><b aria-hidden="true">ع</b><select data-language aria-label="اللغة · Language · زمان"><option value="ar" lang="ar">العربية</option><option value="en" lang="en">English</option><option value="ckb" lang="ckb">کوردی (سۆرانی)</option></select></label>
       <button type="button" class="lc-theme" aria-label="الوضع الليلي" role="switch" aria-checked="false"></button>
       <button class="ico nav-burger" onclick="toggleMenu()" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
     </div>
@@ -1718,7 +1720,9 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <!-- STORE INFORMATION -->
 <section class="sec proof-sec" id="store-info" aria-labelledby="store-title">
   <div class="wrap">
-    <div class="shead"><span class="eye">متجر LCARE IQ · العراق</span><h2 id="store-title">قبل ما تثبّت طلبك</h2></div>
+    <div class="shead"><span class="eye">متجر LCARE IQ · العراق</span><h2 id="store-title">قبل ما تثبّت طلبك</h2>
+      <p>إحنا متجر عراقي مختص بحسّاسات قياس السكر ومستلزمات العناية اليومية. نساعدك تقارن الموديلات وتتأكد من توافق موبايلك، وتشوف كلفة طلبك ويّا التوصيل قبل ما تثبّته.</p>
+    </div>
     <div class="proof">
       <article>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2 17V5h12v12H8M14 9h4l4 5v3h-1m-7 0h2M3 17H2"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/></svg>
@@ -2012,6 +2016,7 @@ function printReceipt(order,pm){
   line(host,'div','rcpt-tot','التوصيل: '+(order.shipping===0?'مجاني':fmt(order.shipping)+' د.ع'));
   line(host,'div','rcpt-tot','الإجمالي: '+fmt(order.total)+' د.ع');
   line(host,'div','rcpt-foot','للمتابعة اتصل على 07748600445 واذكر رقم الطلب · store.lcareiq.com');
+  window.lcTranslate?.(host);
   window.print();
 }
 
@@ -2321,7 +2326,7 @@ function prodCard(p,i,shop=false){
     <div class="pcard-cat">${p.catName}</div>
     <div class="pcard-name"><bdi>${p.name}</bdi></div>
     ${shop?price:''}
-    ${shop&&isShopSensor(p.id)&&typeof storefront!=='undefined'?storefront.sensorDetails(p):`<div class="pcard-desc">${sensorCopy(p).desc}</div>`}
+    ${shop&&isShopSensor(p.id)&&typeof storefront!=='undefined'?storefront.sensorDetails(p):`<div class="pcard-desc">${sensorCopy(p).desc||''}</div>`}
     <div class="pcard-foot">
       ${shop?'':price}
       <button class="pcard-add${p.soon?' soon-bell':''}" onclick="event.stopPropagation();${p.soon?`notifyMe('${p.id}')`:`addCart('${p.id}')`}" aria-label="${p.soon?'أبلغني عند التوفّر':'أضف'}">${p.soon?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`:ic('cart')}${shop?`<span>${p.soon?'نبّهني':'أضف للسلة'}</span>`:''}</button>
@@ -3050,7 +3055,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   ['coName','coPhone','coGov','coAddr'].forEach(function(id){var el=$(id);if(!el)return;var clr=function(){el.classList.remove('invalid');};el.addEventListener('input',clr);el.addEventListener('change',clr);});
 });
 </script>
-<script src="/discovery.js"></script>
+<script src="/locale.js" data-packs="home products order discover"></script>
+<script src="/discovery.js?v=lang1"></script>
 <script src="/remember.js"></script>
 <script src="/tips.js"></script>
 <script src="/glass.js"></script>
@@ -3060,6 +3066,6 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/order-options.js"></script>
 <script src="/picker.js"></script>
 <script src="/stock-client.js?v=20261218-4"></script>
-<script src="/care.js"></script>
+<script src="/care.js?v=lang1"></script>
 </body>
 </html>
