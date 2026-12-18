@@ -44,7 +44,8 @@
     if (submit.disabled || !staffId || !panel.open || !proof.checked) return;
     const mobile = digits(mobileInput.value).replace(/[()-]/g, '')
       .replace(/^(?:\+|00)964/, '964').replace(/^07/, '9647');
-    const match_code = digits(codeInput.value);
+    // Accept the exact clipboard format used by the Telegram review flow.
+    const match_code = digits(codeInput.value.trim().replace(/^LCARE +/i,''));
     if (mobile === '9647748600445') {
       result.textContent = 'هذا رقم المتجر. الربط يحتاج رسالة واردة من رقم الزبون اللي اشترى.';
       return;
