@@ -133,7 +133,9 @@ const storefront=(()=>{
   document.querySelectorAll('[data-saved]').forEach(button=>{
     button.insertAdjacentHTML('afterbegin',ic('heart'));
     button.addEventListener('click',()=>{
-      savedOnly=!savedOnly;active='';search.value='';renderProds();
+      // When viewing a lower section the shortcut takes you back to the saved list.
+      const returning=button.closest('.mcta') && $('featured').getBoundingClientRect().bottom < innerHeight/2;
+      savedOnly=returning || !savedOnly;active='';search.value='';renderProds();
       showCatalog();
     });
   });

@@ -1224,6 +1224,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/discovery.css">
 <link rel="stylesheet" href="/tips.css">
 <link rel="stylesheet" href="/glass.css">
+<link rel="stylesheet" href="/liquid.css">
 </head>
 <body>
 
@@ -1528,26 +1529,29 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   </div>
 </aside>
 
-<aside class="cart" id="cart" aria-labelledby="cartTitle">
-  <div class="cart-head"><h3 id="cartTitle">سلة التسوق <span class="cart-count" id="drawerCartCount">0</span></h3><button type="button" class="xbtn" aria-label="أغلق السلة" onclick="closeCart()">✕</button></div>
-  <div class="cart-scroll">
+<aside class="cart" id="cart" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="cartTitle">
+  <button type="button" class="sheet-grip" id="cartGrip" aria-label="وسّع السلة" aria-expanded="false" aria-controls="cartScroll"><span></span></button>
+  <div class="cart-head"><h3 id="cartTitle">سلة التسوق <span class="cart-count" id="drawerCartCount">0</span></h3><button type="button" class="xbtn" aria-label="أغلق السلة" onclick="closeCart()"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <div class="cart-scroll" id="cartScroll">
   <div class="cprog" id="cartProgress" style="display:none"></div>
   <div class="cart-body" id="cartBody"></div>
+  <div class="cart-breakdown">
+    <div class="crow"><span>المجموع الفرعي</span><span id="cSub">0 د.ع</span></div>
+    <div class="crow"><span>الشحن</span><span id="cShip">يُحسب لاحقًا</span></div>
+    <div class="cart-saved" id="cSaved" style="display:none"></div>
+    <div class="cart-trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> دفع عند الاستلام</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> إرجاع خلال ٣ أيام</span></div>
+    <div class="cnote">توصيل طلبات الموقع 5,000 د.ع ومجاني من 200,000 د.ع</div>
+  </div>
   <div class="remember-pref" id="rememberPref" hidden>
     <label><input type="checkbox" id="rememberOpt" onchange="toggleRemember(this.checked)" aria-describedby="rememberHelp">احفظ السلة وآخر طلب مسجّل على هذا الجهاز</label>
     <small id="rememberHelp">المنتجات والكميات فقط لمدة ٣٠ يومًا. أزل العلامة لمسح المحفوظ.</small>
     <small id="rememberNote" role="status"></small>
   </div>
   <div class="cart-addon" id="cartAddon" style="display:none"></div>
-  <div class="cart-foot" id="cartFoot" style="display:none">
-    <div class="crow"><span>المجموع الفرعي</span><span id="cSub">0 د.ع</span></div>
-    <div class="crow"><span>الشحن</span><span id="cShip">يُحسب لاحقًا</span></div>
-    <div class="crow tot"><span>المجموع</span><span id="cTot">0 د.ع</span></div>
-    <div class="cart-saved" id="cSaved" style="display:none"></div>
-    <div class="cart-trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> دفع عند الاستلام</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> إرجاع خلال ٣ أيام</span></div>
-    <button class="cart-checkout" onclick="openCheckout()">راجع الطلب</button>
-    <div class="cnote">توصيل طلبات الموقع 5,000 د.ع ومجاني من 200,000 د.ع</div>
   </div>
+  <div class="cart-foot" id="cartFoot" style="display:none">
+    <div class="crow tot"><span>المجموع</span><span id="cTot" role="status" aria-atomic="true">0 د.ع</span></div>
+    <button class="cart-checkout" onclick="openCheckout()">راجع الطلب</button>
   </div>
 </aside>
 
@@ -2565,6 +2569,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/remember.js"></script>
 <script src="/tips.js"></script>
 <script src="/glass.js"></script>
+<script src="/liquid.js"></script>
 <script src="/stock-client.js?v=20261216-2"></script>
 </body>
 </html>

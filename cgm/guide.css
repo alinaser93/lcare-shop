@@ -1,19 +1,19 @@
 /* Shared reading surface for the CGM guides and the bilingual store policies. */
 :root {
   color-scheme: light;
-  --ink: #1c1813;
-  --teal: #11716a;
+  --ink: #112c2a;
+  --teal: #06675f;
   --dark: #0b544e;
   --gold: #ad7514;
-  --paper: #fbf9f4;
+  --paper: #f9fcfb;
   --muted: #5e6059;
   --lead: #37453f;
   --line: #174c4124;
   --edge: #ffffffdb;
-  --wash: #85d9cc4d;
-  --glow: #f6dca654;
+  --wash: #8cdfd49c;
+  --glow: #f5d6aba3;
   --tint: #c6ece464;
-  --surface: #ffffffe0;
+  --surface: #ffffffb8;
   --frost: #ffffff85;
   --lift: inset 0 1px 0 var(--edge), 0 9px 26px #1648350a, 0 2px 6px #16483508;
   --radius: clamp(20px, 3vw, 30px);
@@ -26,7 +26,7 @@
   --teal: #73ded1;
   --dark: #94e2d5;
   --gold: #e9bd65;
-  --paper: #0f100e;
+  --paper: #081612;
   --muted: #c0c9c1;
   --lead: #e0e7df;
   --line: #b1e6d92e;
@@ -34,7 +34,7 @@
   --wash: #0e625c66;
   --glow: #795e3036;
   --tint: #34796b3b;
-  --surface: #192420e8;
+  --surface: #172d2bc4;
   --frost: #28393399;
   --lift: inset 0 1px 0 var(--edge), 0 10px 28px #0003;
 }
@@ -88,6 +88,14 @@ header nav, .languages, .details section, .education, .model-card, .phone-questi
   }
 }
 header { padding-top: clamp(12px, 2vw, 24px) }
+header nav { box-shadow:var(--lc-lift,var(--lift)) }
+@media(prefers-reduced-motion:no-preference) {
+  :is(.button,.languages button,.anchor-links a):active { scale:.97 }
+}
+@media(prefers-reduced-transparency:reduce) {
+  :root,:root[data-theme="dark"] { --frost:var(--paper);--surface:var(--paper) }
+  header nav,.languages,.actions a,.anchor-links a { -webkit-backdrop-filter:none;backdrop-filter:none }
+}
 header nav, .head-links, .actions, .anchor-links, .help, .phone-help, .contact {
   display: flex;
   align-items: center;
@@ -127,10 +135,10 @@ header a:not(.logo), .contact a:not(.button) { display: inline-flex; align-items
 }
 a.button, .languages [aria-pressed="true"], :root[lang="ar"] #ar, :root[lang="en"] #en {
   color: #fff;
-  background: linear-gradient(170deg, #148077, #0b5c54);
+  background: var(--lc-action,linear-gradient(170deg,#148077,#0b5c54));
+  box-shadow: var(--lc-stroke-btn,var(--lift));
   border-color: #08564f73;
   border-top-color: #ffffff7a;
-  box-shadow: inset 0 1px 0 #ffffff3d, 0 5px 14px #07544d21;
 }
 .actions a:hover, .anchor-links a:hover, .button:hover, .languages button:hover { border-color: var(--teal) }
 a.button:hover { background: #0b544e }
