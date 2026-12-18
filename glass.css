@@ -183,7 +183,6 @@ nav.mcta .dock-wa svg {width:21px;height:21px;display:block}
   transition:transform .4s var(--lc-spring);
 }
 nav.mcta[data-section="saved"] .glass-tab {transform:translateX(-100%)}
-nav.mcta:has(a[href="#compare"]:active) .glass-tab {transform:translateX(-200%)}
 .mcta:has(.dock-wa:active) .glass-tab {transform:translateX(-300%)}
 #floatingCart {background:var(--lc-action);border-color:#ffffff65;box-shadow:var(--lc-stroke-btn),0 6px 18px #022f2f38;-webkit-backdrop-filter:var(--lc-frost);backdrop-filter:var(--lc-frost)}
 .cart-dock-icon {display:none}

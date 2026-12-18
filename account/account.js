@@ -18,7 +18,7 @@
   }
   function mode(create){
     creating=!!(create&&receipt);
-    $('intro').textContent=receipt?'اربط هذا الطلب حتى تقدر تكرّره من جهاز آخر وتقيّم المنتجات بعد تأكيد الشراء.':'إذا حفظت طلبًا سابقًا، اكتب رقم الموبايل ومفتاحك. تحصل على المفتاح عند اختيار حفظ الطلب بعد إتمامه.';
+    $('intro').textContent=receipt?'اربط الطلب قبل تأكيده وخلال ٤٨ ساعة. إذا عندك حساب اختَر «عندي مفتاح سابق» حتى تتجمّع نقاطك بمكان واحد.':'إذا حفظت طلبًا سابقًا، اكتب رقم الموبايل ومفتاحك. تحصل على المفتاح عند اختيار حفظ الطلب بعد إتمامه.';
     $('title').textContent=creating?'حفظ طلبك للمرة الجاية':'الدخول إلى طلباتي';
     $('submit').textContent=creating?'إنشاء حساب وحفظ الطلب':receipt?'دخول وربط طلبك':'تسجيل الدخول';
     show('key-entry',!creating);show('new-key',creating);
@@ -104,13 +104,15 @@
       const cash=balance.plan==='points', ready=balance.units>=balance.target;
       perks.className='card';
       perks.append(node('h2',cash?'نقاطي':'مكافأة التوصيل'));
-      const label=cash?' نقطة من ':' طلبات مؤكدة من ';
+      const label=cash?' نقطة':' طلبات مؤكدة';
       const progress=node('progress','');
       progress.max=balance.target;progress.value=Math.min(balance.units,balance.target);
       progress.setAttribute('aria-label','رصيد المكافآت');
-      perks.append(node('strong',balance.units+label+balance.target),progress);
+      const number=n=>n.toLocaleString('ar-IQ');
+      perks.append(node('strong',number(balance.units)+label),progress);
+      if(!ready&&cash)perks.append(node('small','باقي '+number(balance.target-balance.units)+' نقطة على الخصم.'));
       perks.append(node('p',cash?'لكل ١٠٠٠ د.ع من قيمة المنتجات المؤكدة نقطة. استبدل ٥٠٠ نقطة بخصم ٥٠٠٠ د.ع على طلبك التالي.':'لكل ٥ طلبات مؤكدة تحصل على توصيل مجاني مرّة واحدة لطلبك التالي.'));
-      if(ready)perks.append(node('p','مكافأتك جاهزة. اربط طلبك التالي بنفس المفتاح واطلب تطبيقها من الفريق قبل تأكيده. الخصم يُحتسب عند المراجعة.'));
+      if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
     $('history').replaceChildren();
     for(const order of data.orders){

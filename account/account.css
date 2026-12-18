@@ -38,3 +38,7 @@ summary{padding:10px 0}
 @media(max-width:360px){header,main{padding-inline:12px}.card{padding:12px}}
 @media(prefers-reduced-motion:reduce){button:active{transform:none}}
 #loyalty progress{display:block;width:100%;margin-block:8px;accent-color:var(--teal)}
+.point-intro,#loyalty{background:linear-gradient(130deg,var(--glass),transparent 75%),var(--tint);border:1px solid var(--border);border-radius:20px;padding:13px 16px;margin:12px 0}
+.point-intro strong,#loyalty strong{color:var(--teal);font-size:17px}
+.point-intro p{margin:4px 0}.point-intro summary{line-height:1.5;color:var(--teal)}
+#loyalty small{color:var(--sub);font-size:14px}

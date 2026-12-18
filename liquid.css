@@ -215,7 +215,7 @@ nav.mcta[data-section] :is(button,a)[aria-current] {color:var(--deep)}
 nav.mcta[data-section="compare"] .glass-tab {transform:translateX(-200%)}
 nav.mcta[data-section="other"] .glass-tab {opacity:0}
 nav.mcta[data-section]:has(.dock-wa:active) .glass-tab {opacity:1;transform:translateX(-300%)}
-nav.mcta:has(:active) .glass-tab {scale:.94}
+nav.mcta:has(:active) .glass-tab {scale:1 .94}
 #floatingCart {background:var(--coat),var(--pane);color:var(--ink);box-shadow:var(--rim);border:1px solid var(--glint)}
 #floatingCart :is(.float-cart-copy,.float-cart-copy small) {color:var(--ink)}
 #floatingCart .float-cart-arrow {background:var(--lc-action);color:white;box-shadow:var(--lc-stroke-btn)}

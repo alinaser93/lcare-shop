@@ -208,6 +208,12 @@ input,select,textarea,button{font-family:inherit}
 .aud-card b{font-size:14px;display:block}
 .aud-card small{font-size:11.5px;color:var(--ink-m);display:block;margin:4px 0 10px;line-height:1.6}
 .aud-card .n{font-size:11px;color:var(--teal-d);font-weight:800}
+.reward-panel{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:6px 9px;margin:10px 0}
+.reward-panel button{min-height:44px;font-size:13px;touch-action:manipulation}
+.reward-panel [role="status"]{flex:1 1 190px;line-height:1.7;font-weight:600;color:var(--ink-s);font-size:13px}
+.reward-panel [role="status"]:empty,.reward-panel [hidden]{display:none}
+.reward-panel.redeemed{background:#e2f5ec;border-color:#7eaf9d}
+.reward-panel.redeemed [role="status"]{color:#104d44}
 .orow-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:10px}
 .orow-actions select{padding:8px 10px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;background:var(--paper);font-weight:600}
 .chk-lg{width:18px;height:18px;accent-color:var(--teal);cursor:pointer;flex:0 0 auto}
@@ -870,6 +876,61 @@ function oFiltered(){
     return true;
   });
 }
+// Reward checks and redemptions are explicit staff actions, separate from order status.
+const rewardBusy=new Set();
+function rewardPanel(o){
+  if(o.source!=='web'||!/^ord_[0-9a-f]{24}$/.test(o.id))return '';
+  return '<div class="reward-panel" data-order-ref="'+o.id+'">'+
+    '<button type="button" class="btn reward-check">رصيد النقاط</button>'+
+    '<span role="status" aria-live="polite"></span>'+
+    '<button type="button" class="btn btn-teal reward-use" hidden>استبدال ٥٠٠ نقطة</button></div>';
+}
+function showReward(panel,data){
+  const info=panel.querySelector('[role="status"]'), use=panel.querySelector('.reward-use');
+  const prefix=Number.isSafeInteger(data.points)?fmt(data.points)+' نقطة · ':'';
+  const net=Number.isSafeInteger(data.net)&&data.net>=0?fmt(data.net)+' د.ع':'';
+  const messages={
+    paused:'برنامج المكافآت متوقف حاليًا.',
+    unlinked:'الطلب غير مرتبط بحساب. تحقّق مجددًا بعد ربطه.',
+    cancelled:'الطلب ملغى. لا تطبّق أي خصم.',
+    closed:'الاستبدال متاح قبل تأكيد الشراء فقط.',
+    minimum:'قيمة المنتجات أقل من ٥٬٠٠٠ د.ع.',
+    insufficient:'يحتاج الاستبدال إلى ٥٠٠ نقطة.',
+    invalid:'راجع مجموع المنتجات والتوصيل قبل الاستبدال.',
+    ready:'يتوفر خصم ٥٬٠٠٠ د.ع لهذا الطلب عند طلب الزبون.',
+    applied:(data.applied_now?'تم استبدال ٥٠٠ نقطة. ':'سبق استبدال النقاط لهذا الطلب. ')+
+      (net?'المبلغ بعد الخصم '+net+'. ':'')+'اطرح ٥٬٠٠٠ د.ع يدويًا مرة واحدة فقط. الإجمالي ورسائل الشحن تبقى بالقيمة الأصلية.'
+  };
+  info.textContent=prefix+(messages[data.state]||'تعذّر التحقق. حدّث الرصيد.');
+  panel.classList.toggle('redeemed',data.state==='applied');
+  panel.querySelector('.reward-check').textContent='تحديث الرصيد';
+  use.hidden=data.state!=='ready'||!net;
+}
+$('olist').addEventListener('click',async function(event){
+  const button=event.target.closest('.reward-check,.reward-use');
+  if(!button||button.disabled||button.hidden)return;
+  const panel=button.closest('.reward-panel'), ref=panel.dataset.orderRef;
+  if(rewardBusy.has(ref))return;
+  const redeem=button.classList.contains('reward-use');
+  if(redeem&&!confirm('هل طلب الزبون الاستبدال لهذا الطلب؟\nسيُخصم من رصيده ٥٠٠ نقطة. عليك طرح ٥٬٠٠٠ د.ع يدويًا من المبلغ عند التحصيل وتعديل رسالة الشحن قبل إرسالها.'))return;
+  rewardBusy.add(ref);
+  const info=panel.querySelector('[role="status"]'),use=panel.querySelector('.reward-use');
+  const check=panel.querySelector('.reward-check');
+  check.disabled=true;use.hidden=true;
+  info.textContent=redeem?'جارٍ التحقق والاستبدال…':'جارٍ التحقق…';
+  try{
+    const {data,error}=await sb.rpc('lc_operator_reward',{order_ref:ref,redeem});
+    if(error||!data?.ok)throw new Error('unavailable');
+    if(panel.isConnected)showReward(panel,data);
+    else if(redeem)toast('حدّث رصيد النقاط لمعرفة نتيجة الاستبدال قبل التحصيل.');
+  }catch(_){
+    const message=redeem?'لم نتأكد من نتيجة الاستبدال. حدّث الرصيد قبل تطبيق الخصم.':'تعذّر التحقق. راجع صلاحية الدخول وأعد المحاولة.';
+    if(panel.isConnected){info.textContent=message;check.textContent='تحديث الرصيد';}
+    else if(redeem)toast(message,'err');
+  }finally{
+    check.disabled=false;rewardBusy.delete(ref);
+  }
+});
 function renderOrders(){
   // إحصاءات
   var today=new Date();today.setHours(0,0,0,0);
@@ -905,6 +966,7 @@ function renderOrders(){
       +'<span class="lbl">🏠</span> '+esc(o.addr||'—')+' <a href="'+mapUrl+'" target="_blank" style="color:var(--teal);font-size:11px;text-decoration:none">🗺 خريطة</a>'+(o.notes?('<br><span class="lbl">📝</span> '+esc(o.notes)):'')+'</div>'
       +itemsHTML
       +'<div class="orow-money-row"><span class="orow-money">💰 '+fmt(o.total||0)+' د.ع</span>'+(o.status==='bought'?(' <span style="color:var(--green);font-weight:800;font-size:12.5px">· ربح '+fmt(orderProfit(o))+' د.ع</span>'):'')+' <span class="lbl">· '+esc(o.pay||'')+(o.shipping===0?' · شحن مجاني':(o.shipping?(' · شحن '+fmt(o.shipping)+' د.ع'):''))+(o.source&&o.source!=='web'?(' · <span style="color:var(--gold-d)">'+(o.source==='whatsapp'?'واتساب':o.source==='local-migrate'?'مُرحّل':o.source==='netlify-import'?'نتلفاي':'يدوي')+'</span>'):'')+'</span></div>'
+      +rewardPanel(o)
       +'<div class="orow-actions">'
       +'<button class="btn btn-sm" onclick="copyShip(\''+esc(o.id)+'\')">📋 نسخ للشحن</button>'
       +'<select onchange="markOrder(\''+esc(o.id)+'\',this.value)">'

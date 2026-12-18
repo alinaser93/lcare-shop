@@ -21,15 +21,7 @@
   const saved = dock.querySelector('[data-saved]');
   let previous, lastButton, drag, ignoreClick = false;
 
-  // Saved items are a filter. Scrolling to the comparison must not clear it.
-  function section() {
-    if (!small.matches) return;
-    // Match even a one-pixel intersection with the observer band.
-    const line = innerHeight * .5;
-    const bounds = compare.getBoundingClientRect();
-    const next = bounds.top <= Math.ceil(line) + 1 && bounds.bottom >= Math.floor(line) - 1 ? 'compare' :
-      catalog.getBoundingClientRect().bottom >= Math.floor(line) - 1 ?
-        (saved.getAttribute('aria-pressed') === 'true' ? 'saved' : 'home') : 'other';
+  function highlight(next) {
     if (dock.dataset.section === next) return;
     dock.dataset.section = next;
     for (const [el, name] of [[home,'home'],[saved,'saved'],[compareLink,'compare']]) {
@@ -37,6 +29,49 @@
       if (name === next) el.setAttribute('aria-current','location');
       else el.removeAttribute('aria-current');
     }
+  }
+
+  // A tap selects the destination immediately. Leave the actual jump and Back
+  // history to the anchor, ignoring intermediate sections during smooth scroll.
+  let jumping = false, idle;
+  const interrupts = ['pointerdown','pointercancel','wheel','keydown','hashchange','popstate','pagehide'];
+  function resume(event) {
+    if (!jumping) return;
+    if (event && (event.type === 'hashchange' || event.type === 'popstate') && location.hash === '#compare') return;
+    if (event?.type === 'pointerdown' && event.target.closest?.('a[href="#compare"]')) return;
+    jumping = false;
+    clearTimeout(idle);
+    window.removeEventListener('scroll',settle);
+    for (const type of interrupts) window.removeEventListener(type,resume,true);
+    section();
+  }
+  function settle() {
+    clearTimeout(idle);
+    idle = setTimeout(resume,180);
+  }
+  for (const link of document.querySelectorAll('a[href="#compare"]')) {
+    link.addEventListener('click',event=>{
+      if (!small.matches || event.defaultPrevented || event.button !== 0 ||
+          event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+      jumping = true;
+      highlight('compare');
+      window.addEventListener('scroll',settle,{passive:true});
+      for (const type of interrupts) window.addEventListener(type,resume,{capture:true,passive:true});
+      clearTimeout(idle);
+      // A repeated tap on the current anchor may produce no scroll event.
+      idle = setTimeout(resume,still.matches ? 180 : 900);
+    });
+  }
+
+  // Saved items are a filter. Scrolling to the comparison must not clear it.
+  function section() {
+    if (!small.matches || jumping) return;
+    // Match even a one-pixel intersection with the observer band.
+    const line = innerHeight * .5;
+    const bounds = compare.getBoundingClientRect();
+    highlight(bounds.top <= Math.ceil(line) + 1 && bounds.bottom >= Math.floor(line) - 1 ? 'compare' :
+      catalog.getBoundingClientRect().bottom >= Math.floor(line) - 1 ?
+        (saved.getAttribute('aria-pressed') === 'true' ? 'saved' : 'home') : 'other');
   }
   if ('IntersectionObserver' in window) {
     // Pixel margins matter on tall phones (percentage margins use the root width).
