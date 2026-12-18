@@ -48,7 +48,7 @@
       });
       if(!current())return;
       const api=window.google.accounts.id;
-      api.initialize({client_id:cfg.clientId,nonce:cfg.nonce,auto_select:false,use_fedcm_for_button:true,
+      api.initialize({client_id:cfg.clientId,nonce:cfg.nonce,auto_select:false,use_fedcm_for_button:false,ux_mode:'popup',
         callback:async result=>{
           if(!current()||!result?.credential||$('auth').hidden)return;
           busy=true;$('auth').inert=true;status('نتحقق من حساب Google…');
