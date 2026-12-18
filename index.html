@@ -2,8 +2,18 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>
 try{ if(localStorage.getItem('lcare-store-theme')==='dark')document.documentElement.setAttribute('data-theme','dark'); }catch(_){}
+// Older product cards use ?product=id. Respect explicit anchors and reel handoffs.
+(() => {
+  const url=new URL(location.href);
+  const id=url.searchParams.get('product');
+  if(!/^[a-z0-9-]{1,60}$/i.test(id||''))return;
+  url.searchParams.delete('product');
+  if(!url.hash)url.hash=id.toLowerCase();
+  history.replaceState(history.state,'',url);
+})();
 // Preserve a reel customer's handoff only in this store tab. Strip it before analytics load.
 var lcReelRef = (function () {
   var match = /^#([a-z0-9-]{1,60})~(LC-[a-f0-9]{32})$/.exec(location.hash);
@@ -2313,18 +2323,26 @@ const studioCovers = new Map([
   ['images/products/transparent-patch.webp','images/products/transparent-patch-studio.webp']
 ]);
 function prodImgs(p){
-  const images=Array.isArray(p.images)&&p.images.length?p.images:(p.photo?['images/products/'+p.photo]:[]);
+  const paths=Array.isArray(p.images)&&p.images.length?p.images:(p.photo?['images/products/'+p.photo]:[]);
+  const images=paths.map(shopPhotoUrl);
   const cover=studioCovers.get(images[0]?.replace(/^\//,''));
   if(!cover)return images;
   return images[0].endsWith('reader-sa-box.webp')?[cover,...images]:[cover,...images.slice(1)];
 }
 const coverFallbacks=new Map([...studioCovers].map(([photo,cover])=>[cover,photo]));
-// Use only existing WebP variants to avoid a failed request on JPEG-only products.
+coverFallbacks.set('images/products/efridge.webp','images/products/efridge.jpg');
+// The public catalogue still lists some former JPEG paths. Never guess a fallback.
 function shopPhotoUrl(src){
-  return /^images\/products\/(?:alcohol|berberine|coolbag|dexcom7|efridge|koumd|libre2|libre3|strips|transparent-patch)\.(?:jpe?g|png)$/i.test(src)
-    ?src.replace(/\.\w+$/,'.webp'):src;
+  if(typeof src!=='string')return '';
+  return src.replace(/^(\/?images\/products\/(?:alcohol|berberine|coolbag|dexcom7|efridge|koumd|libre2|libre3|strips|transparent-patch))\.(?:jpe?g|png)(?=$|[?#])/i,'$1.webp')
+    .replace(/^(\/?images\/products\/(?:alert|glucometer|glucose-tabs|hypo-kit|libre-patch|organizer|remover|skintac))\.webp(?=$|[?#])/i,'$1.jpg');
 }
-function imgEl(src,alt,illuClass,illu){src=src||'';var rel=/^images\//.test(src);var base=src.replace(/\.(jpe?g|png|webp)$/i,'');var webp=shopPhotoUrl(src),jpg=coverFallbacks.get(src)||(rel?base+'.jpg':src);return '<img src="'+webp+'" alt="'+(alt||'')+'" loading="lazy" decoding="async" data-jpg="'+jpg+'" onerror="if(this.dataset.t){this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';}else{this.dataset.t=1;this.src=this.dataset.jpg;}"><div class="'+(illuClass||'')+'" style="display:none">'+(illu||'')+'</div>';}
+function imgEl(src,alt,illuClass,illu){
+  const photo=shopPhotoUrl(src),fallback=coverFallbacks.get(photo.replace(/^\//,''))||'';
+  const placeholder='<div class="'+(illuClass||'')+'" style="display:'+(photo?'none':'grid')+'">'+(illu||'')+'</div>';
+  if(!photo)return placeholder;
+  return '<img src="'+photo+'" alt="'+(alt||'')+'" loading="lazy" decoding="async" data-jpg="'+fallback+'" onerror="if(this.dataset.jpg){this.src=this.dataset.jpg;delete this.dataset.jpg;}else{this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';}">'+placeholder;
+}
 function mapRow(r){return {id:r.id,cat:r.cat,catName:r.cat_name,name:r.name,price:r.price,old:r.old_price,was:r.was,bulkTiers:r.bulk_tiers||[],box:r.box,gift:r.gift,giftWith:r.gift_with,giftLabel:r.gift_label,soon:r.soon,outOfStock:r.id==='libre3'&&r.soon,original:r.original,region:r.region,noWarranty:r.no_warranty,warrantyNote:r.warranty_note,rating:r.rating,reviews:r.reviews,fomo:r.fomo,short:r.short,tag:r.tag,cta:r.cta,desc:r.descr,who:r.who,why:r.why,how:r.how_to,feats:r.feats||[],videos:r.videos||[],rel:r.rel||[],images:r.images||[],addQty:r.add_qty,addonNote:r.addon_note,hideGrid:r.hide_grid};}
 let catalogueVerified=false;
 function loadProducts(){var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},8000);return fetch(SUPA_URL+'/rest/v1/products?select=*&visible=eq.true&order=sort_order.asc',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},signal:ctrl.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(rows){if(!Array.isArray(rows)||!rows.length)throw new Error('empty');var m=rows.map(mapRow);catalogueVerified=true;try{localStorage.setItem('lc_products_cache_v20261123_live_stock',JSON.stringify(m));}catch(e){}return m;}).catch(function(e){clearTimeout(to);try{var c=JSON.parse(localStorage.getItem('lc_products_cache_v20261123_live_stock')||'null');if(c&&c.length)return c;}catch(_){}return PRODUCTS_SEED;});}
@@ -2729,8 +2747,8 @@ function updateCart(){cart=cart.filter(function(i){var p=PRODUCTS.find(function(
 }
 /* ════ OVERLAY + BACK-BUTTON (history) ════
    أي نافذة مفتوحة = إدخال واحد في تاريخ التصفح. زر الرجوع يسكّرها بدل الخروج من الموقع. */
-let lcPushed=false;
-function lcMarkOpen(){if(!lcPushed){try{history.pushState({lcOverlay:1},'');lcPushed=true;}catch(e){}}document.body.style.overflow='hidden';}
+let lcPushed=false, pendingProductHash='', catalogueLoaded=false;
+function lcMarkOpen(){pendingProductHash='';if(!lcPushed){try{history.pushState({lcOverlay:1},'');lcPushed=true;}catch(e){}}document.body.style.overflow='hidden';}
 function lcHideAll(){['cart','pModal','coModal','mobileMenu','policyModal','okModal'].forEach(id=>{const el=$(id);if(el)el.classList.remove('on');});$('ov').classList.remove('on');document.body.style.overflow='';}
 function lcDismiss(){if(sensorSending)return; if(lcPushed){history.back();}else{lcHideAll();}}
 window.addEventListener('popstate',function(event){if(event?.state?.lcOverlay&&document.querySelector('dialog.lg-viewer[open]'))return;if(sensorSending){lcPushed=false;lcMarkOpen();return;}if(lcPushed){lcHideAll();lcPushed=false;}});
@@ -3036,7 +3054,33 @@ function notifyMe(id){var p=PRODUCTS.find(x=>x.id===id);if(!p)return;var m=encod
 function closeModal(){lcDismiss();}
 function closeAll(){lcDismiss();}
 /* ════ رابط المنتج المباشر (Deep-link): يفتح منتجاً من رابط مثل  ...#libre2  أو  ...#sibionics ════ */
-function lcOpenFromHash(){var h=(location.hash||'').replace(/^#/,'').toLowerCase();if(!h)return false;if(h==='sibionics')h='dexcom7';var p=PRODUCTS.find(function(x){return x.id===h;});if(!p)return false;if(mProd&&mProd.id===p.id&&$('pModal').classList.contains('on'))return true;try{openModal(p.id);return $('pModal').classList.contains('on');}catch(e){return false;}}
+function lcOpenFromHash(){
+  pendingProductHash='';
+  const hash=location.hash.slice(1);
+  if(!/^[a-z0-9-]{1,60}$/i.test(hash)||$(hash)||lcPushed)return false;
+  // A seed or offline cache may contain the right ID but a different price.
+  if(!catalogueLoaded){
+    pendingProductHash=location.hash;
+    toast('نتأكّد من سعر المنتج…');
+    return false;
+  }
+  if(!catalogueVerified){
+    toast('تعذّر تأكيد السعر. أعد تحميل الصفحة للمحاولة مجدداً.');
+    return false;
+  }
+  const id=hash.toLowerCase()==='sibionics'?'dexcom7':hash.toLowerCase();
+  const product=PRODUCTS.find(p=>p.id===id&&!p.gift&&!p.hideGrid);
+  if(!product){
+    toast('المنتج غير مدرج حالياً');
+    return false;
+  }
+  // The sheet pushes its own #id. Back should return to the catalogue, even
+  // when the sheet changes the historic #dexcom7 spelling to #sibionics.
+  history.replaceState(history.state,'',location.pathname+location.search);
+  $('toast').classList.remove('on');
+  openModal(product.id);
+  return $('pModal').classList.contains('on');
+}
 window.addEventListener('hashchange',lcOpenFromHash);
 const POLICIES={
   'return':{ic:'<svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'1.9\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'9 14 4 9 9 4\'/><path d=\'M20 20v-7a4 4 0 0 0-4-4H4\'/></svg>',title:'سياسة الاستبدال والإرجاع',sub:'راحتك وثقتك أولويتنا',body:`<p>راحتك وثقتك تأتيان أولاً. لأنك <b>تدفع عند الاستلام</b>، يحقّ لك دائماً معاينة طلبك قبل دفع أي مبلغ.</p><h4><svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>المعاينة قبل الدفع</h4><ul><li>افحص المنتج وتأكّد من سلامته وتطابقه مع طلبك <b>قبل</b> تسليم المبلغ للمندوب.</li><li>إن لم يكن مطابقاً أو وصل تالفاً، لك أن ترفض الاستلام دون أي التزام.</li></ul><h4><svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>الإرجاع والاستبدال خلال ٣ أيام</h4><ul><li>يمكنك طلب الإرجاع أو الاستبدال خلال <b>٣ أيام</b> من تاريخ الاستلام.</li><li>يُشترط أن يكون المنتج بحالته الأصلية، غير مستعمل، وبكامل تغليفه وملحقاته.</li></ul><h4><svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>المنتجات المعقّمة والحساسات</h4><ul><li>لأسباب صحّية وتعقيمية، لا يمكن إرجاع الحساسات (CGM) أو المستلزمات المعقّمة بعد فتح تغليفها — إلّا في حال وجود <b>عيب مصنعي</b>.</li></ul><h4><svg viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>منتج تالف أو خاطئ؟</h4><ul><li>إن وصلك منتج تالف أو غير المطلوب، نستبدله أو نعيد لك المبلغ كاملاً <b>دون أي تكلفة إضافية</b>.</li></ul><div class="policy-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><span>لبدء الإرجاع أو الاستبدال، راسلنا على واتساب خلال المدة المحددة مع رقم طلبك، وسنرتّب لك كل شيء بسهولة.</span></div><div class="policy-updated">آخر تحديث: حزيران ٢٠٢٦</div>`},
@@ -3069,14 +3113,14 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(window.rememberInit){rememberInit();$('rememberPref').hidden=false;}
   renderProds();window.renderEdu?.();updateCart();
-  const initialProductHash=location.hash;
-  const initialProductOpened=lcOpenFromHash();
+  const initialCartCount=cart.reduce((n,p)=>n+p.qty,0);
+  lcOpenFromHash();
   reveals();
   loadProducts().then(function(list){if(list&&list.length){
     PRODUCTS=list;renderProds();renderPlans();window.renderEdu?.();updateCart();refreshEstimate();
     $('repeatOrder').querySelector('button').disabled=false;
-    // Don't reopen the product over the cart when the catalogue refresh finishes.
-    if(!initialProductOpened&&!lcPushed&&!cart.length&&location.hash===initialProductHash)lcOpenFromHash();
+    catalogueLoaded=true;
+    if(pendingProductHash&&pendingProductHash===location.hash&&cart.reduce((n,p)=>n+p.qty,0)===initialCartCount)lcOpenFromHash();
     reveals();
   }});
   ['coName','coPhone','coGov','coAddr'].forEach(function(id){var el=$(id);if(!el)return;var clr=function(){el.classList.remove('invalid');};el.addEventListener('input',clr);el.addEventListener('change',clr);});

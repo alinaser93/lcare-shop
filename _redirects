@@ -1,0 +1,26 @@
+# Keep previous product-image URLs usable without duplicating files.
+/images/products/alcohol.jpg /images/products/alcohol.webp 301
+/images/products/alert.webp /images/products/alert.jpg 301
+/images/products/berberine.jpg /images/products/berberine.webp 301
+/images/products/compare-libre2plus.jpg /images/products/compare-libre2plus.webp 301
+/images/products/compare-sibionics-cn.jpg /images/products/compare-sibionics-cn.webp 301
+/images/products/coolbag.jpg /images/products/coolbag.webp 301
+/images/products/dexcom7.jpg /images/products/dexcom7.webp 301
+/images/products/glucometer.webp /images/products/glucometer.jpg 301
+/images/products/glucose-tabs.webp /images/products/glucose-tabs.jpg 301
+/images/products/hypo-kit.webp /images/products/hypo-kit.jpg 301
+/images/products/koumd.jpg /images/products/koumd.webp 301
+/images/products/libre-patch.webp /images/products/libre-patch.jpg 301
+/images/products/libre2.jpg /images/products/libre2.webp 301
+/images/products/libre3-reader-sa-box.jpg /images/products/libre3-reader-sa-box.webp 301
+/images/products/libre3-reader-studio.jpg /images/products/libre3-reader-studio.webp 301
+/images/products/libre3.jpg /images/products/libre3.webp 301
+/images/products/organizer.webp /images/products/organizer.jpg 301
+/images/products/remover.webp /images/products/remover.jpg 301
+/images/products/sibionics-gs1.jpg /images/products/sibionics-gs1.webp 301
+/images/products/skintac.webp /images/products/skintac.jpg 301
+/images/products/strips.jpg /images/products/strips.webp 301
+/images/products/transparent-patch-original.jpg /images/products/transparent-patch-original.webp 301
+/images/products/transparent-patch-studio.jpg /images/products/transparent-patch-studio.webp 301
+/images/products/transparent-patch.jpg /images/products/transparent-patch.webp 301
+/favicon.ico /favicon.svg 301
