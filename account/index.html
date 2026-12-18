@@ -24,6 +24,37 @@
         <p>عند بلوغ ٥٠٠ نقطة، اربط الطلب التالي بالحساب نفسه واطلب الخصم من الفريق قبل تأكيده. يُخصم ٥٬٠٠٠ د.ع مرة واحدة من طلب بقيمة منتجات ٥٬٠٠٠ د.ع أو أكثر. يبقى مبلغ السلة قبل الخصم إلى أن يراجعه الفريق. الطلب الملغى ما يكسب نقاط، وترجع نقاط الخصم عند إلغائه.</p>
       </details>
     </div>
+    <div id="wa-area" class="card" hidden>
+      <div id="wa-choice">
+        <button class="primary" type="button" id="wa-open" aria-controls="wa-flow">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a9.5 9.5 0 1 1 3 3l-5 1.5Z"/><path d="m8 7 2 3-1 1a8 8 0 0 0 4 4l1-1 3 2c-1 4-6 1-8-1S4 8 8 7Z"/></svg>
+          الدخول عبر واتساب
+        </button>
+        <p>استخدم نفس طريقة الدخول كل مرّة. لكل حساب طلباته ونقاطه المنفصلة.</p>
+      </div>
+      <div id="wa-flow" hidden>
+        <form id="wa-number-form" autocomplete="off">
+          <label for="wa-phone">رقم واتساب العراقي</label>
+          <input id="wa-phone" type="tel" dir="ltr" maxlength="22" placeholder="07XX XXX XXXX" autocomplete="tel" required aria-describedby="wa-explain">
+          <p id="wa-explain">نرسل رمز دخول واحد عبر واتساب للرقم اللي تختاره. لربط طلبك استخدم رقم الطلب نفسه. تستمر جلسة الدخول ٢٠ دقيقة.</p>
+          <button type="submit" class="primary" id="wa-send">أرسل رمز الدخول</button>
+        </form>
+        <form id="wa-code-form" hidden autocomplete="off">
+          <label for="wa-code">رمز واتساب من ٦ أرقام</label>
+          <p id="wa-where"></p>
+          <input id="wa-code" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required spellcheck="false" aria-describedby="wa-where wa-guard">
+          <p id="wa-guard">الرمز صالح ٥ دقائق. لا تشاركه مع أي شخص، حتى فريق المتجر.</p>
+          <button type="submit" class="primary" id="wa-verify">تحقّق وادخل</button>
+          <div class="wa-actions">
+            <button type="button" id="wa-resend">إعادة الإرسال</button>
+            <button type="button" id="wa-change">تعديل الرقم</button>
+          </div>
+        </form>
+        <p id="wa-status" role="status" aria-live="polite" hidden></p>
+        <button type="button" id="wa-back" class="soft">اختَر طريقة دخول ثانية</button>
+      </div>
+    </div>
+    <div id="other-methods">
     <div id="provider" class="card" hidden>
       <div id="google-signin"></div>
       <p>دخول اختياري بحساب Google لمتابعة طلباتك ونقاطك. تبقى الجلسة ٢٠ دقيقة على هذا الجهاز، وتكدر تسجّل خروج بأي وقت.</p>
@@ -32,8 +63,10 @@
     <p id="intro">استخدم رقم الموبايل ومفتاحك الخاص.</p>
     <div class="card">
       <form id="login" autocomplete="off">
-        <label for="phone">رقم الموبايل المستخدم بالطلب</label>
-        <input type="tel" id="phone" placeholder="07XX XXX XXXX" maxlength="22" dir="ltr" autocomplete="tel" required>
+        <div id="phone-entry">
+          <label for="phone">رقم الموبايل المستخدم بالطلب</label>
+          <input type="tel" id="phone" placeholder="07XX XXX XXXX" maxlength="22" dir="ltr" autocomplete="tel" required>
+        </div>
         <div id="key-entry">
           <label for="key">مفتاح الدخول</label>
           <input id="key" type="password" maxlength="50" dir="ltr" autocomplete="off" spellcheck="false" required>
@@ -47,14 +80,16 @@
         </div>
         <button id="submit" class="primary" type="submit">تسجيل الدخول</button>
       </form>
-      <button id="leave-google" type="button" hidden>خروج واستخدام المفتاح</button>
+      <button id="leave-google" type="button" hidden>خروج واختيار طريقة ثانية</button>
       <button id="change-mode" type="button" hidden>عندي مفتاح سابق</button>
       <button id="skip-attach" type="button" hidden>الدخول بدون ربط هذا الطلب</button>
+    </div>
     </div>
     <p>الدخول اختياري. ينتهي الدخول بالمفتاح عند إغلاق النافذة. <a target="_blank" rel="noopener noreferrer" href="/privacy-policy">الخصوصية</a></p>
   </section>
   <section id="profile" hidden>
     <h1>طلباتي</h1><p id="google-state" hidden>دخلت بحساب Google. تنتهي الجلسة بعد ٢٠ دقيقة، سجّل خروج إذا تستخدم جهاز مشترك.</p>
+    <p id="wa-state" hidden>دخلت برقم واتساب. تنتهي الجلسة بعد ٢٠ دقيقة، سجّل خروج إذا تستخدم جهاز مشترك.</p>
     <p>الطلبات اللي ربطتها بهذا الحساب. تقدر تضيف منتجاتها للسلة وتراجع سعر اليوم قبل إرسال أي طلب.</p>
     <div id="loyalty" hidden></div>
     <div id="history"></div>

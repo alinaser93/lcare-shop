@@ -7,26 +7,35 @@
   let receipt=null,creating=false,auth=null,busy=false,serial=0,blobURL;
   const show=(id,visible)=>{$(id).hidden=!visible;};
   const useGoogle=true;
-  let session='',started=false,attempt=0;
+  let session='',method='',started=false,attempt=0;
   async function provider(payload){
     const res=await fetch('/.netlify/functions/lcare-auth',{method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'origin',
-      redirect:'error',signal:AbortSignal.timeout(12000),body:JSON.stringify(payload)});
+      redirect:'error',signal:AbortSignal.timeout(payload.op.startsWith('wa-')?16000:12000),body:JSON.stringify(payload)});
+    if(!res.ok&&payload.op.startsWith('wa-')){
+      const error=await res.json().catch(()=>null);
+      return {ok:false,reason:res.status===429?'limit':error?.reason||'unavailable',retry:error?.retry};
+    }
     if(res.status===401)throw Error('expired');
     if(!res.ok)throw Error('unavailable');
     return res.json();
   }
-  function useSession(tag){
+  function useSession(tag,via='google'){
     if(!tag||auth||busy)return;
-    session=tag;
+    session=tag;method=via;
+    resetWhatsApp();
+    const isWA=method==='whatsapp';
     show('provider',false);
-    $('key').value='';$('code').textContent='';
+    $('key').value='';$('code').textContent='';$('phone').value='';
     if(!receipt){request('login',{session});return;}
     show('key-entry',false);show('new-key',false);show('change-mode',false);
     show('skip-attach',false);show('leave-google',true);
     $('key').required=$('saved').required=false;
-    $('title').textContent='ربط الطلب بحساب Google';
-    $('intro').textContent='أكد رقم الموبايل اللي طلبت بيه حتى ينضاف هذا الطلب لحسابك. الربط اختياري ومتاح قبل تأكيد الشراء وخلال ٤٨ ساعة.';
+    show('phone-entry',!isWA);$('phone').required=!isWA;
+    $('title').textContent=isWA?'ربط الطلب بحساب واتساب':'ربط الطلب بحساب Google';
+    $('intro').textContent=isWA?
+      'تأكدنا من رقم واتساب. اختَر ربط هذا الطلب إذا طلبت بنفس الرقم. الربط اختياري قبل تأكيد الشراء وخلال ٤٨ ساعة.':
+      'أكد رقم الموبايل اللي طلبت بيه حتى ينضاف هذا الطلب لحسابك. الربط اختياري ومتاح قبل تأكيد الشراء وخلال ٤٨ ساعة.';
     $('submit').textContent='اربط الطلب واجمع نقاطي';status('');
   }
   async function startProvider(){
@@ -35,9 +44,10 @@
     const version=++attempt, rev=serial;
     const current=()=>version===attempt&&serial===rev&&!auth&&!busy&&!session;
     try{
-      const cfg=await provider({op:'start'});
+      const cfg=await provider({op:'start',whatsapp:true});
       if(!current()||!cfg?.ok)return;
-      if(cfg.active){useSession(cfg.session);return;}
+      if(cfg.active){useSession(cfg.session,cfg.method);return;}
+      show('wa-area',cfg.whatsapp===true);
       if(!cfg.clientId||!cfg.nonce)return;
       if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
         // GIS checks the embedding origin for its stylesheet and button frame.
@@ -50,7 +60,7 @@
       const api=window.google.accounts.id;
       api.initialize({client_id:cfg.clientId,nonce:cfg.nonce,auto_select:false,use_fedcm_for_button:false,ux_mode:'popup',
         callback:async result=>{
-          if(!current()||!result?.credential||$('auth').hidden)return;
+          if(!current()||!result?.credential||$('auth').hidden||!$('wa-flow').hidden)return;
           busy=true;$('auth').inert=true;status('نتحقق من حساب Google…');
           let verified;
           try{verified=await provider({op:'verify',credential:result.credential});}
@@ -65,14 +75,14 @@
     }catch{if(current())show('provider',false);}
   }
   function restart(){
-    started=false;show('provider',false);$('google-signin').replaceChildren();startProvider();
+    started=false;resetWhatsApp();show('provider',false);$('google-signin').replaceChildren();startProvider();
   }
   async function logout(){
-    const tag=session;
+    const tag=session,disableGoogle=method==='google';
     const original=receipt;
     clean();receipt=original;mode(!!receipt);
     if(tag){
-      try{window.google?.accounts?.id?.disableAutoSelect();await provider({op:'logout',session:tag});}
+      try{if(disableGoogle)window.google?.accounts?.id?.disableAutoSelect();await provider({op:'logout',session:tag});}
       catch{status('تعذّر تأكيد تسجيل الخروج. أعد المحاولة من طلباتي أو أغلق المتصفح على الجهاز المشترك.');return;}
     }
     restart();
@@ -89,6 +99,7 @@
   }
   function mode(create){
     creating=!!(create&&receipt);
+    show('phone-entry',true);$('phone').required=true;
     $('intro').textContent=receipt?'اربط الطلب قبل تأكيده وخلال ٤٨ ساعة. إذا عندك حساب اختَر «عندي مفتاح سابق» حتى تتجمّع نقاطك بمكان واحد.':'إذا حفظت طلبًا سابقًا، اكتب رقم الموبايل ومفتاحك. تحصل على المفتاح عند اختيار حفظ الطلب بعد إتمامه.';
     $('title').textContent=creating?'حفظ طلبك للمرة الجاية':'الدخول إلى طلباتي';
     $('submit').textContent=creating?'إنشاء حساب وحفظ الطلب':receipt?'دخول وربط طلبك':'تسجيل الدخول';
@@ -103,7 +114,8 @@
     status('');
   }
   function clean(){
-    ++serial;++attempt;session='';show('provider',false);show('leave-google',false);show('google-state',false);
+    ++serial;++attempt;session='';method='';resetWhatsApp();
+    show('provider',false);show('leave-google',false);show('google-state',false);show('wa-state',false);
     auth=null;receipt=null;
     $('login').reset();$('code').textContent='';$('key').value='';$('phone').value='';
     $('history').replaceChildren();$('loyalty').replaceChildren();show('loyalty',false);
@@ -131,9 +143,114 @@
   function digits(str){
     return str.replace(/[٠-٩۰-۹]/g,ch=>String(ch.charCodeAt(0)&15)).replace(/[\s\u200e\u200f()\-]/g,'');
   }
+  function normalizeMobile(value){
+    return digits(value).replace(/^(?:(?:\+|00)?964|0)?(?=7\d{9}$)/,'964');
+  }
+
+  // Keep a single challenge in this document. Only the server can validate
+  // the code, enforce limits and bind a receipt to the verified phone.
+  let challenge='',waMobile='',waPending=false,waVersion=0,ticker,retryAt=0,retryPhone='';
+  function waStatus(text,error=false){
+    $('wa-status').textContent=text;
+    $('wa-status').classList.toggle('error',error);
+    show('wa-status',!!text);
+  }
+  function refreshWait(){
+    const remaining=Math.max(0,Math.ceil((retryAt-Date.now())/1000));
+    const wait=remaining?' ('+remaining.toLocaleString('ar-IQ')+' ث)':'';
+    const same=retryPhone===normalizeMobile($('wa-phone').value);
+    $('wa-resend').textContent='إعادة الإرسال'+wait;
+    $('wa-send').textContent='أرسل رمز الدخول'+(same?wait:'');
+    $('wa-resend').disabled=remaining>0;
+    $('wa-send').disabled=same&&remaining>0;
+    if(!remaining){clearInterval(ticker);retryPhone='';}
+  }
+  function retryAfter(seconds,mobile=''){
+    clearInterval(ticker);retryPhone=mobile;
+    retryAt=Date.now()+seconds*1000;
+    refreshWait();
+    if(seconds>0)ticker=setInterval(refreshWait,1000);
+  }
+  $('wa-phone').oninput=refreshWait;
+  function phoneStep(){
+    challenge='';waMobile='';$('wa-code').value='';$('wa-where').textContent='';
+    show('wa-number-form',true);show('wa-code-form',false);waStatus('');
+  }
+  function resetWhatsApp(hide=true){
+    ++waVersion;waPending=false;$('wa-flow').inert=false;
+    $('wa-phone').value='';phoneStep();
+    if(hide)retryAfter(0);else refreshWait();
+    show('wa-choice',true);show('wa-flow',false);show('other-methods',true);
+    if(hide)show('wa-area',false);
+  }
+  $('wa-open').onclick=()=>{
+    if(busy||session||auth||$('wa-area').hidden)return;
+    status('');show('wa-choice',false);show('wa-flow',true);show('other-methods',false);
+    $('wa-phone').focus();
+  };
+  $('wa-back').onclick=()=>{
+    if(waPending)return;
+    resetWhatsApp(false);$('wa-open').focus();
+  };
+  $('wa-change').onclick=()=>{
+    if(waPending)return;
+    phoneStep();refreshWait();$('wa-phone').focus();
+  };
+  async function waSubmit(verify){
+    if(waPending||busy||session||auth||$('auth').hidden||$('wa-area').hidden||$('wa-flow').hidden)return;
+    const mobile=waMobile||normalizeMobile($('wa-phone').value);
+    const code=digits($('wa-code').value);
+    if(verify){
+      if(!challenge)return;
+      if(!/^\d{6}$/.test(code)){waStatus('اكتب رمز واتساب من ٦ أرقام.',true);return;}
+    }else{
+      if(Date.now()<retryAt&&mobile===retryPhone){refreshWait();return;}
+      if(!/^9647\d{9}$/.test(mobile)){waStatus('اكتب رقم واتساب عراقي مثل 07XX XXX XXXX.',true);return;}
+    }
+    const version=++waVersion;
+    waPending=true;$('wa-flow').inert=true;
+    waStatus(verify?'نتحقّق من الرمز…':'نرسل الرمز على واتساب…');
+    let data;
+    try{
+      data=await provider(verify?{op:'wa-verify',challenge,code}:{op:'wa-send',mobile});
+    }catch{/* Keep the other sign-in methods available on network failures. */}
+    if(version!==waVersion)return;
+    waPending=false;$('wa-flow').inert=false;$('wa-code').value='';waStatus('');
+    const retry=Number.isInteger(data?.retry)&&data.retry>0?Math.min(data.retry,86400):60;
+    if(data?.ok&&verify&&data.session&&data.method==='whatsapp'){
+      useSession(data.session,'whatsapp');return;
+    }
+    if(data?.ok&&!verify&&/^[0-9a-f]{64}$/.test(data.challenge)){
+      challenge=data.challenge;waMobile=mobile;
+      $('wa-where').textContent='أرسلنا الرمز للرقم اللي ينتهي بـ '+mobile.slice(-4)+'.';
+      show('wa-number-form',false);show('wa-code-form',true);retryAfter(retry,mobile);
+      if(!$('auth').hidden)$('wa-code').focus();
+      return;
+    }
+    if(data?.reason==='invalid'&&verify){
+      waStatus('الرمز غير صحيح. جرّب آخر رمز وصلك.',true);
+      if(!$('auth').hidden)$('wa-code').focus();
+      return;
+    }
+    if(data?.reason==='expired'){
+      phoneStep();retryAfter(0);waStatus('انتهت صلاحية الرمز. اطلب رمزًا جديدًا.',true);
+    }else if(data?.reason==='limit'){
+      phoneStep();retryAfter(retry,mobile);waStatus('وصلت حد المحاولات. انتظر قبل طلب رمز جديد أو اختَر طريقة ثانية.',true);
+    }else{
+      if(!verify)retryAfter(retry,mobile);
+      waStatus(verify?'تعذّر التحقّق. حاول مرة ثانية أو اختَر طريقة دخول ثانية.':'تعذّر إرسال الرمز. جرّب لاحقًا أو اختَر طريقة دخول ثانية.',true);
+    }
+  }
+  $('wa-number-form').onsubmit=e=>{e.preventDefault();if(!challenge)waSubmit(false);};
+  $('wa-code-form').onsubmit=e=>{e.preventDefault();waSubmit(true);};
+  $('wa-resend').onclick=()=>{if(challenge)waSubmit(false);};
   $('login').onsubmit=e=>{
     e.preventDefault();
-    const raw=digits($('phone').value), mobile=raw.replace(/^(?:(?:\+|00)?964|0)?(?=7\d{9}$)/,'964');
+    if(!$('wa-flow').hidden)return;
+    if(session&&receipt&&method==='whatsapp'){
+      request('create',{session},{receipt:receipt.ref});return;
+    }
+    const mobile=normalizeMobile($('phone').value);
     const access_key=digits(creating?$('code').textContent:$('key').value).toLowerCase();
     if(!/^9647\d{9}$/.test(mobile)){status('أدخل رقم موبايل عراقي مثل 07XX XXX XXXX.');return;}
     if(session&&receipt){request('create',{session,mobile},{receipt:receipt.ref});return;}
@@ -147,7 +264,7 @@
     status('لحظة من فضلك…');
     try{
       let data;
-      if(credentials.session)data=await provider({op,session:credentials.session,...(op==='create'?{mobile:credentials.mobile}:{}),...extra});
+      if(credentials.session)data=await provider({op,session:credentials.session,...(op==='create'&&method!=='whatsapp'?{mobile:credentials.mobile}:{}),...extra});
       else{
       const res=await fetch(endpoint,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json'},
         credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
@@ -157,13 +274,14 @@
       }
       if(serial!==rev)return;
       if(!data?.ok){
-        if(credentials.session&&op==='create'){status('ما تم الربط. تأكد من رقم الطلب وأنه قيد المراجعة وغير مربوط بحساب آخر. لا تعيد إرسال الطلب.');return;}
+        if(credentials.session&&op==='create'){status('ما تم الربط. تأكد من رقم الموبايل وأن الطلب قيد المراجعة وغير مربوط بحساب آخر. لا تعيد إرسال الطلب.');return;}
         status(op==='rate'?'تأكّد من حالة الشراء وحاول مجددًا.':receipt?'ما تم الربط. تحقّق من الرقم والمفتاح، وأن الطلب مسجّل وقيد المراجعة. لا تعيد إرسال الطلب.':'تعذّر الدخول. تأكد من رقم الموبايل ومفتاحك.');
         return;
       }
       if(op==='delete'){clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
       auth=credentials.session?{session:credentials.session}:credentials;
-      show('google-state',!!credentials.session);show('provider',false);
+      show('google-state',method==='google');show('wa-state',method==='whatsapp');show('provider',false);
+      resetWhatsApp();
       receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
       draw(data);switchTo(!$('calendar').hidden);
       if(op==='rate')status(extra.stars?'تم حفظ تقييمك.':'تم حذف تقييمك.');
@@ -202,7 +320,7 @@
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
     $('history').replaceChildren();
-    if(!data.orders.length)$('history').append(node('p','بعد ما تكمل أول طلب، اختَر حفظ الطلب واربطه بحساب Google حتى تتجمع نقاطك هنا.','card'));
+    if(!data.orders.length)$('history').append(node('p','بعد ما تكمل أول طلب، اختَر حفظ الطلب واربطه بنفس هذا الحساب حتى تتجمع نقاطك هنا.','card'));
     for(const order of data.orders){
       const card=node('article','','card');
       const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];

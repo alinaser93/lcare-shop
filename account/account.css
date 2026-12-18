@@ -52,3 +52,16 @@ summary{padding:10px 0}
 #google-signin [role="button"] svg{display:block;width:20px;height:20px;flex:none}
 #google-signin [role="button"] span+span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
 #google-signin [role="button"]:focus-visible{outline:3px solid var(--teal)}
+
+#wa-open{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto;max-width:320px}
+#wa-area p{margin:8px 0 0}
+#wa-area label{margin-top:0}
+#wa-choice p{text-align:center}
+#wa-area #wa-code{font-size:22px;letter-spacing:.34em;padding-inline-start:calc(10px + .34em);font-variant-numeric:tabular-nums;text-align:center;margin-top:8px;line-height:1.4}
+#wa-where{unicode-bidi:plaintext}
+#wa-status{color:var(--teal);font-weight:600}
+#wa-status.error{color:var(--error)}
+.wa-actions{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:4px}
+.wa-actions button{min-width:0;font-size:14px}
+#wa-area button:disabled{color:var(--sub);background:var(--tint);opacity:1;cursor:default;box-shadow:none}
+#wa-flow .soft{margin-top:6px}
