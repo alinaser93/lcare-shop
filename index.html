@@ -532,30 +532,103 @@ button{font-family:inherit;cursor:pointer}
 .why-item p{font-size:14px;color:var(--ink-m);line-height:1.65}
 @media(max-width:820px){.why-grid{grid-template-columns:1fr}.why-visual{max-width:340px;margin:0 auto;aspect-ratio:4/5}}
 
-/* condition */
-.cond-sec{background:var(--warm)}
-.cond-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:40px}
-.cond{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r);padding:20px 14px;text-align:center;transition:all .4s var(--e);cursor:pointer}
-.cond:hover{border-color:var(--teal);transform:translateY(-4px);box-shadow:var(--sh-sm)}
-.cond.active{background:var(--ink);border-color:var(--ink)}
-.cond.active .cond-ic{background:var(--teal);color:#fff}
-.cond.active b{color:var(--cream)}
-.cond-ic{width:48px;height:48px;border-radius:14px;background:var(--teal-pale);color:var(--teal);display:grid;place-items:center;margin:0 auto 12px;transition:all .4s var(--e)}
-.cond-ic svg{width:24px;height:24px}
-.cond b{font-size:13.5px;font-weight:600;color:var(--ink);display:block;line-height:1.4}
-@media(max-width:900px){.cond-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:560px){.cond-grid{grid-template-columns:1fr 1fr;gap:10px}}
-.cond-result{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-x);padding:clamp(26px,4vw,40px);box-shadow:var(--sh-md);opacity:0;transform:translateY(18px);transition:all .6s var(--e);min-height:110px}
-.cond-result.show{opacity:1;transform:translateY(0)}
-.crh{display:flex;align-items:center;gap:15px;margin-bottom:26px;padding-bottom:22px;border-bottom:1px solid var(--line)}
-.crh .cr-ic{width:52px;height:52px;border-radius:15px;background:var(--teal-pale);color:var(--teal);display:grid;place-items:center;flex-shrink:0}
-.crh .cr-ic svg{width:26px;height:26px}
-.crh h3{font-family:var(--ft);font-weight:800;font-size:20px;color:var(--ink);margin-bottom:3px}
-.crh p{font-size:13.5px;color:var(--ink-m)}
-.cond-empty{text-align:center;color:var(--ink-f);padding:28px;font-size:15px}
-.cr-prods{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media(max-width:760px){.cr-prods{grid-template-columns:1fr}}
-
+/* Illustrated condition picker. Results size themselves to their rows, even offline. */
+#condition {scroll-margin-top:30px}
+#condition .shead {margin-bottom:26px}
+#condition .cond-grid {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;
+  max-width:960px;margin-inline:auto;overflow-anchor:none;
+}
+#condition .cond {
+  --light:var(--aqua);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;
+  justify-content:space-between;min-width:0;padding:10px 8px 14px;gap:4px;
+  font:inherit;color:var(--ink);border-radius:var(--r-l);border:1px solid var(--glint);
+  background:var(--coat),var(--panel);box-shadow:var(--lc-lift);cursor:pointer;
+  scroll-margin-top:92px;transition:transform .22s var(--e),box-shadow .22s,border-color .22s;
+}
+#condition :is([data-id="child"],[data-id="pcos"],[data-id="travel"]) {--light:var(--champagne)}
+#condition :is([data-id="t2"],[data-id="athlete"]) {--light:var(--tide)}
+#condition .cond::before {
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse 76% 80% at 48% 6%,var(--light),transparent);opacity:.54;
+}
+.cond-art {width:112px;height:84px;display:block;pointer-events:none;filter:drop-shadow(0 5px 4px var(--aura));transition:transform .42s var(--e)}
+.cond b {font:700 16px/1.45 var(--ft);text-wrap:balance}
+.cond-chevron {position:absolute;inset:12px auto auto 12px;color:var(--teal);width:18px;height:18px;transition:transform .26s var(--e)}
+#condition .cond.active {
+  background:var(--lc-action);color:white;box-shadow:var(--lc-stroke-btn);border-color:var(--lc-edge);
+}
+#condition .cond.active::before {opacity:.21}
+.cond.active .cond-chevron {color:inherit;transform:rotate(180deg)}
+.cond.active .cond-art {transform:translateY(-2px) scale(1.06)}
+#condition button {touch-action:manipulation;-webkit-tap-highlight-color:transparent;appearance:none;cursor:pointer}
+#condResult button {border:0}
+#condition .cond:active,#condition .cr-actions button:active {transform:scale(.96)}
+#condition button:focus-visible {outline:3px solid var(--teal);outline-offset:2px}
+.cond-result[hidden] {display:none}
+.cond-result {
+  grid-column:1/-1;min-width:0;scroll-margin-bottom:100px;
+  padding:6px 20px 10px;background:var(--coat),var(--lc-glass);border:1px solid var(--lc-edge);
+  box-shadow:var(--rim);border-radius:var(--r-l);
+}
+.crh {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0 12px}
+.crh h3 {font:800 19px/1.5 var(--ft);color:var(--ink);text-wrap:balance}
+.crh p,.cond-empty {color:var(--ink-m);font-size:14px;line-height:1.65}
+.cr-close {display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;color:var(--ink);background:var(--panel);box-shadow:var(--lc-lift)}
+.cr-close svg {width:18px;height:18px}
+.cr-prods {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:26px}
+.cr-product {min-width:0;display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}
+.cr-detail {flex:1;min-width:0;display:flex;align-items:center;gap:12px;color:var(--ink);font:inherit;text-align:start;background:none;border-radius:var(--r)}
+.cr-photo {width:78px;aspect-ratio:1;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:15px;background:var(--warm)}
+.cr-photo :is(img,svg) {width:100%;height:100%;object-fit:contain;transition:transform .28s var(--e)}
+.cr-photo span,.cr-photo div {width:100%;height:100%}
+.cr-copy {min-width:0;overflow-wrap:anywhere;display:grid;gap:4px}
+.cr-copy b {font:700 15px/1.45 var(--ft);text-align:right}
+.cr-copy small {color:var(--teal);font-size:14px;font-weight:700}
+.cr-copy .cr-later {color:var(--ink-m)}
+.cr-actions {display:flex;align-items:center;flex:none}
+.cr-actions button {display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:44px;min-width:50px;padding:0 11px;color:var(--teal);background:var(--lc-lens);border-radius:24px;font:700 14px/1.45 var(--ft);transition:transform .18s var(--e)}
+.cr-actions .cr-add {background:var(--lc-action);color:white;box-shadow:var(--lc-stroke-btn)}
+.cr-actions button svg {width:17px;height:17px}
+.cr-actions button:disabled {opacity:.65;cursor:wait}
+.cond-empty {grid-column:1/-1;border-top:1px solid var(--line);padding:14px 0}
+.cond-empty button {color:var(--teal);font-weight:700;min-height:44px;text-decoration:underline}
+@media(max-width:760px){
+  #condition .cond-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #condition .cond {border-radius:22px;padding:8px 4px 12px;gap:2px;justify-content:center}
+  .cond b {font-size:clamp(14px,3.8vw,16px)}
+  .cond-art {width:clamp(87px,25vw,104px);height:auto;aspect-ratio:4/3}
+  .cond-chevron {inset:10px auto auto 9px;width:16px;height:16px}
+  .cond-result {padding:4px 14px 6px;border-radius:22px}
+  .cr-prods {grid-template-columns:minmax(0,1fr)}
+  .cr-detail {gap:9px}
+  .cr-product {padding:10px 0;gap:6px}
+  .cr-photo {width:clamp(55px,17vw,72px)}
+  .crh h3 {font-size:17px}
+  .cr-actions button {padding:0 9px}
+}
+@media(max-width:359px){
+  .cr-actions .cr-add svg {display:none}
+  .cr-copy b {font-size:14px}
+  .cr-actions button {min-width:44px;padding:0 7px}
+}
+@media(hover:hover){
+  #condition .cond:hover {border-color:var(--teal)}
+  .cond:hover .cond-art {transform:translateY(-3px) rotate(-5deg) scale(1.05)}
+  .cr-detail:hover b {text-decoration:underline;text-underline-offset:3px}
+  .cr-detail:hover img {transform:scale(1.06)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .cond.active .cond-art {animation:cq-pick .46s var(--e)}
+  .cond-result.show {animation:cq-enter .23s var(--e)}
+  @keyframes cq-pick {0%{transform:scale(.9)}48%{transform:scale(1.1) rotate(-7deg)}}
+  @keyframes cq-enter {from{opacity:.4;transform:translateY(-5px)}}
+}
+@media(prefers-reduced-motion:reduce){
+  #condition *,#condition button:active {transition:none!important;transform:none!important}
+  #condition .cond.active .cond-chevron {transform:rotate(180deg)!important}
+}
 /* bundles */
 .bundles{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
 .bundle{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-x);padding:clamp(24px,3vw,34px);transition:all .5s var(--e);position:relative;overflow:hidden;display:flex;flex-direction:column}
@@ -1520,9 +1593,145 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <!-- CONDITION -->
 <section class="sec cond-sec" id="condition">
   <div class="wrap">
-    <div class="shead rv"><span class="eye">مخصّص لك</span><h2>اختر حسب حالتك</h2><p>اضغط على حالتك وسنعرض لك ما يناسبك تحديدًا — لأن احتياج كل مريض يختلف</p></div>
-    <div class="cond-grid rv" id="condGrid"></div>
-    <div class="cond-result rv" id="condResult"><div class="cond-empty">اختر حالتك من الأعلى لعرض التوصيات المناسبة لك ↑</div></div>
+    <div class="shead"><span class="eye">مخصّص لك</span><h2>اختر حسب حالتك</h2><p>اضغط على أي خيار لتشوف المنتجات المرتبطة به.</p></div>
+    <!-- Shared paints and small, local illustrations for the eight choices. -->
+    <svg aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">
+      <defs>
+        <linearGradient id="cq-mint" x2=".65" y2="1">
+          <stop stop-color="#affbef"/><stop offset=".32" stop-color="#47d1bc"/><stop offset=".76" stop-color="#04988c"/><stop offset="1" stop-color="#006862"/>
+        </linearGradient>
+        <linearGradient id="cq-deep" x2=".65" y2="1">
+          <stop stop-color="#539e9f"/><stop offset=".46" stop-color="#156769"/><stop offset="1" stop-color="#0b353f"/>
+        </linearGradient>
+        <linearGradient id="cq-white" x2=".45" y2="1">
+          <stop stop-color="white"/><stop offset=".45" stop-color="#fcfaf1"/><stop offset="1" stop-color="#bfd9db"/>
+        </linearGradient>
+        <linearGradient id="cq-honey" x2=".6" y2="1">
+          <stop stop-color="#ffedb4"/><stop offset=".42" stop-color="#ffbf68"/><stop offset="1" stop-color="#dc7134"/>
+        </linearGradient>
+        <linearGradient id="cq-pink" x2=".55" y2="1">
+          <stop stop-color="#ffe1d7"/><stop offset=".48" stop-color="#fc927e"/><stop offset="1" stop-color="#c43d54"/>
+        </linearGradient>
+        <radialGradient id="cq-fur" cx=".34" cy=".2" r=".88">
+          <stop stop-color="#ffdfab"/><stop offset=".58" stop-color="#dd965e"/><stop offset="1" stop-color="#a95539"/>
+        </radialGradient>
+        <linearGradient id="cq-tube">
+          <stop stop-color="#0a7677"/><stop offset=".28" stop-color="#8aebd8"/><stop offset=".55" stop-color="#34c7b4"/><stop offset="1" stop-color="#00736c"/>
+        </linearGradient>
+        <g id="cq-drop">
+          <path d="M0-19C-4-10-14-2-14 7a14 14 0 1 0 28 0C14-2 4-10 0-19Z" fill="url(#cq-pink)"/>
+          <path d="M-9 8q-1-5 4-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+        </g>
+        <g id="cq-t1">
+          <g transform="rotate(39 59 43)">
+            <rect x="51" y="0" width="16" height="9" rx="3" fill="url(#cq-deep)"/>
+            <rect x="46" y="7" width="26" height="57" rx="7" fill="url(#cq-tube)"/>
+            <path d="M46 17h26M46 53h26" stroke="#fff" stroke-width="2" opacity=".78"/>
+            <rect x="52" y="23" width="14" height="23" rx="4" fill="url(#cq-white)"/>
+            <path d="M61 28h5m-3 5h3m-5 5h5" stroke="#20695f" stroke-width="2"/>
+            <path d="M49 61h20l-3 13H52Z" fill="url(#cq-deep)"/>
+            <rect x="55" y="73" width="8" height="10" rx="2" fill="url(#cq-white)" stroke="#99bdb5"/>
+          </g>
+          <use href="#cq-drop" transform="translate(80 57) scale(.86)"/>
+        </g>
+        <g id="cq-t2">
+          <g transform="rotate(-12 59 45)">
+            <rect x="53" y="56" width="13" height="28" rx="2" fill="url(#cq-white)" stroke="#669e9c"/>
+            <path d="M55 80h9" stroke="#ed9166" stroke-width="5"/>
+            <rect x="33" y="7" width="54" height="62" rx="17" fill="url(#cq-deep)"/>
+            <rect x="31" y="4" width="54" height="61" rx="17" fill="url(#cq-mint)"/>
+            <rect x="37" y="11" width="42" height="34" rx="9" fill="url(#cq-deep)"/>
+            <rect x="40" y="15" width="36" height="27" rx="6" fill="url(#cq-white)"/>
+            <path d="M44 31h5l5-9 6 13 4-8h8" stroke="#0d7a71" stroke-width="3" fill="none" stroke-linejoin="round"/>
+            <circle cx="58" cy="55" r="6" fill="url(#cq-white)"/>
+            <path d="M43 55h4m22 0h4m-2-2v4" stroke="#fff" stroke-linecap="round" stroke-width="2"/>
+          </g>
+          <use href="#cq-drop" transform="translate(87 55) scale(.66)"/>
+        </g>
+        <g id="cq-ir">
+          <path d="M36 42V27a16 16 0 0 1 32 0v15" fill="none" stroke="url(#cq-deep)" stroke-width="11"/>
+          <path d="M34 39V26q2-14 16-17" fill="none" stroke="white" stroke-width="2" opacity=".6"/>
+          <rect x="22" y="34" width="60" height="43" rx="13" fill="url(#cq-deep)"/>
+          <rect x="21" y="31" width="60" height="42" rx="13" fill="url(#cq-mint)"/>
+          <path d="M48 55a6 6 0 1 1 6 0l1 7h-8Z" fill="url(#cq-deep)"/>
+          <g transform="rotate(37 86 40)">
+            <path d="M81 45h10v34H80v-6h-7v-7h8v-5h-6v-6h6Z" fill="url(#cq-honey)" stroke="#cc7831" stroke-width="1.5"/>
+            <circle cx="86" cy="34" r="13" fill="none" stroke="url(#cq-honey)" stroke-width="10"/>
+            <path d="M73 34q2-14 15-13" fill="none" stroke="white" stroke-width="2.4" opacity=".8"/>
+          </g>
+        </g>
+        <g id="cq-pcos">
+          <g id="cq-side">
+            <path d="M47 32C33 12 9 18 16 36q2 6 8 8" stroke="url(#cq-pink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <ellipse cx="27" cy="47" rx="12" ry="10" fill="url(#cq-honey)" transform="rotate(23 27 47)"/>
+            <path d="M21 44l3-2" stroke="#fff" stroke-linecap="round" stroke-width="3"/>
+          </g>
+          <use href="#cq-side" transform="translate(120 0) scale(-1 1)"/>
+          <path d="M60 21c-16-1-24 1-23 13 1 16 15 20 15 32v6q8 4 16 0v-6c0-12 14-16 15-32 1-12-7-14-23-13Z" fill="url(#cq-pink)"/>
+          <path d="M47 32q13 7 26 0L60 55Z" fill="#fff2e8"/>
+          <path d="M60 48v17M46 32l-4-4m32 4 4-4" stroke="#fff2e8" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g id="cq-athlete" transform="rotate(-12 60 50)">
+          <path d="M12 65h95q-3 12-22 12H18q-6-1-6-12" fill="url(#cq-deep)"/>
+          <path d="M14 55l5-29q1-5 7-3c6 12 16 14 23 8l6-10q3-6 9 0c8 19 18 23 36 30q7 2 7 11l-6 4H15Z" fill="url(#cq-mint)"/>
+          <path d="M17 32q10 18 27 17l-9 12H13Z" fill="url(#cq-deep)"/>
+          <path d="M36 62l22-15 21 14Z" fill="url(#cq-honey)"/>
+          <path d="M65 31l-8 4m15 3-8 4m15 2-7 4" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          <path d="M12 55q14-2 33 2c27 6 47 1 62-1l1 8q-13 13-51 8H15q-6-4-3-17Z" fill="url(#cq-white)" stroke="#98c1bc"/>
+          <path d="M21 63h11" stroke="#41ab9d" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <g id="cq-child">
+          <g fill="url(#cq-fur)">
+            <circle cx="39" cy="18" r="12"/><circle cx="81" cy="18" r="12"/>
+            <path d="M46 42Q16 47 24 60q5 6 17-1h38q12 7 17 1 8-13-22-18Z"/>
+            <ellipse cx="60" cy="60" rx="24" ry="21"/>
+            <ellipse cx="37" cy="70" rx="13" ry="14"/><ellipse cx="83" cy="70" rx="13" ry="14"/>
+            <rect x="31" y="9" width="58" height="42" rx="21"/>
+          </g>
+          <g fill="#ffdfaf"><circle cx="37" cy="71" r="8"/><circle cx="83" cy="71" r="8"/><ellipse cx="60" cy="38" rx="13" ry="10"/></g>
+          <g fill="#462e25"><circle cx="47" cy="28" r="3"/><circle cx="73" cy="28" r="3"/><ellipse cx="60" cy="35" rx="5" ry="3.5"/></g>
+          <path d="M55 40q5 5 10 0" fill="none" stroke="#764328" stroke-width="2" stroke-linecap="round"/>
+          <path d="M60 73C20 49 57 45 60 56c5-11 38-6 0 17Z" fill="url(#cq-mint)"/>
+        </g>
+        <g id="cq-travel">
+          <g transform="rotate(-9 52 46)">
+            <path d="M40 35V13q0-4 4-4h16q4 0 4 4v22M33 72v6m38-6v6" fill="none" stroke="url(#cq-deep)" stroke-linecap="round" stroke-width="6"/>
+            <rect x="19" y="27" width="66" height="47" rx="10" fill="url(#cq-deep)"/>
+            <rect x="18" y="24" width="64" height="46" rx="10" fill="url(#cq-mint)"/>
+            <path d="M31 24h6v46h-6zm32 0h6v46h-6Z" fill="url(#cq-honey)"/>
+            <rect x="43" y="34" width="15" height="9" rx="2" fill="url(#cq-white)"/>
+          </g>
+          <path d="M70 39l6-1 10-14-14-10 5-2 18 5 9-7q7-4 5 3l-8 10 4 17-4 4-9-14-12 10-1 6-4 2-1-6Z" fill="url(#cq-honey)" stroke="#b96b31" stroke-width="1" stroke-linejoin="round"/>
+        </g>
+        <g id="cq-cgm">
+          <g transform="rotate(10 73 42)">
+            <rect x="51" y="5" width="42" height="72" rx="10" fill="url(#cq-deep)"/>
+            <rect x="54" y="8" width="36" height="64" rx="7" fill="url(#cq-white)"/>
+            <rect x="65" y="9" width="14" height="4" rx="2" fill="#143f44"/>
+            <rect x="57" y="32" width="30" height="16" rx="2" fill="#96dfc5"/>
+            <path d="M57 44l6-4 6 3 9-12 8 3" fill="none" stroke="#08746e" stroke-width="2.6"/>
+            <circle cx="72" cy="22" r="5" fill="url(#cq-mint)"/>
+          </g>
+          <g transform="rotate(-25 43 53)">
+            <ellipse cx="41" cy="56" rx="26" ry="22" fill="url(#cq-deep)"/>
+            <ellipse cx="41" cy="51" rx="26" ry="22" fill="url(#cq-white)" stroke="#a6c8c9"/>
+            <ellipse cx="41" cy="51" rx="18" ry="15" fill="none" stroke="#b4cdcc" stroke-width="2"/>
+            <circle cx="41" cy="51" r="4" fill="url(#cq-deep)"/>
+          </g>
+          <path d="M26 22q9-6 18-3m-14 9q7-4 12-2" fill="none" stroke="url(#cq-mint)" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </defs>
+    </svg>
+    <div class="cond-grid" id="condGrid" role="group" aria-label="اختر حسب حالتك"></div>
+    <div class="cond-result" id="condResult" role="region" aria-labelledby="condTitle" hidden>
+      <div class="crh">
+        <div aria-live="polite" aria-atomic="true"><h3 id="condTitle"></h3><p id="condNote"></p></div>
+        <button type="button" class="cr-close" aria-label="إغلاق المنتجات والرجوع للاختيار">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="cr-prods" id="condItems"></div>
+    </div>
   </div>
 </section>
 
@@ -1999,14 +2208,14 @@ const WHY=[
 ];
 
 const CONDITIONS=[
-  {id:'t1',name:'سكري النوع الأول',ic:'drop',recProds:['libre3','libre-patch','hypo-kit'],note:'مراقبة دقيقة، حماية الحساس، واستعداد للطوارئ'},
-  {id:'t2',name:'سكري النوع الثاني',ic:'heart',recProds:['glucometer','berberine','organizer'],note:'قياس وتنظيم ودعم طبيعي ضمن خطتك'},
-  {id:'ir',name:'مقاومة الإنسولين',ic:'shield',recProds:['berberine','libre3','glucometer'],note:'متابعة الاستجابة ودعم حساسية الإنسولين'},
-  {id:'pcos',name:'تكيس المبايض PCOS',ic:'flower',recProds:['berberine','glucometer','organizer'],note:'دعم تنظيم السكر المرتبط بمقاومة الإنسولين'},
-  {id:'athlete',name:'رياضي',ic:'run',recProds:['libre3','skintac','glucose-tabs'],note:'تثبيت قوي للحساس واستعداد سريع لأي هبوط'},
-  {id:'child',name:'طفل سكري',ic:'child',recProds:['dexcom7','remover','alert'],note:'متابعة الأهل عن بُعد وحماية لطيفة لبشرة الطفل'},
-  {id:'travel',name:'كثير السفر',ic:'plane',recProds:['coolbag','organizer','hypo-kit'],note:'حفظ الإنسولين وتنظيم الأدوية والاستعداد أينما كنت'},
-  {id:'cgm',name:'يستخدم CGM',ic:'sensor',recProds:['libre-patch','skintac','remover'],note:'كل ما يطيل عمر حساسك ويحمي بشرتك'}
+  {id:'t1',name:'سكري النوع الأول',recProds:['libre3','nepia-patch','hypo-kit'],note:'حساسات ولواصق ومستلزمات للطوارئ'},
+  {id:'t2',name:'سكري النوع الثاني',recProds:['glucometer','berberine','organizer'],note:'أدوات القياس والتنظيم. استشر مختصًا قبل استخدام المكمّلات.'},
+  {id:'ir',name:'مقاومة الإنسولين',recProds:['berberine','libre3','glucometer'],note:'خيارات للتصفّح. استشر مختصًا قبل استخدام المكمّلات.'},
+  {id:'pcos',name:'تكيّس المبايض',recProds:['berberine','glucometer','organizer'],note:'خيارات للتصفّح مع تكيّس المبايض (PCOS). استشر مختصًا قبل استخدام المكمّلات.'},
+  {id:'athlete',name:'الرياضة',recProds:['libre3','skintac','glucose-tabs'],note:'مستلزمات القياس وتثبيت الحساس أثناء الحركة'},
+  {id:'child',name:'الأطفال والسكري',recProds:['dexcom7','remover','alert'],note:'تأكّد من العمر المعتمد للموديل مع الفريق المعالج قبل الشراء.'},
+  {id:'travel',name:'السفر',recProds:['coolbag','organizer','hypo-kit'],note:'حقائب تبريد وأدوات لتنظيم مستلزمات السفر'},
+  {id:'cgm',name:'مستخدمو الحساسات',recProds:['nepia-patch','transparent-patch','skintac','remover'],note:'لواصق لحساسات السكر المستمر (CGM) ومستلزمات إزالتها'}
 ];
 
 const PLANS={
@@ -2212,18 +2421,121 @@ function renderProds(){
   $('emptyMessage').textContent='جرّب البحث باسم المنتج أو حدّث الصفحة.';
 }
 function renderWhy(){$('whyList').innerHTML=WHY.map(x=>`<li class="why-item"><div class="wi-ic">${ic(x.ic)}</div><div><b>${x.t}</b><p>${x.d}</p></div></li>`).join('');}
-function renderConds(){$('condGrid').innerHTML=CONDITIONS.map(c=>`<div class="cond" data-id="${c.id}" onclick="pickCond('${c.id}')"><div class="cond-ic">${ic(c.ic)}</div><b>${c.name}</b></div>`).join('');}
-function pickCond(id){activeCond=id;document.querySelectorAll('.cond').forEach(e=>e.classList.toggle('active',e.dataset.id===id));
-  const c=CONDITIONS.find(x=>x.id===id);const prods=c.recProds.map(pid=>PRODUCTS.find(p=>p.id===pid)).filter(Boolean);
-  $('condResult').innerHTML=`<div class="crh"><div class="cr-ic">${ic(c.ic)}</div><div><h3>توصياتنا لـ${c.name}</h3><p>${c.note}</p></div></div><div class="cr-prods">${prods.map(miniCard).join('')}</div>`;
-  $('condResult').classList.add('show');setTimeout(function(){$('condResult').scrollIntoView({behavior:'smooth',block:'start'});},150);if(window.dataLayer)dataLayer.push({event:'select_condition',condition:id});}
+// The result sits immediately under the tapped row. No scroll observer is
+// needed for dynamically inserted items, including sold-out products.
+const conditionMobile=matchMedia('(max-width:760px)');
+let conditionSignature='';
+function positionCondition(){
+  if(!activeCond)return;
+  const buttons=[...$('condGrid').querySelectorAll('.cond')];
+  const i=buttons.findIndex(b=>b.dataset.id===activeCond),cols=conditionMobile.matches?2:4;
+  const end=buttons[Math.min(buttons.length,Math.ceil((i+1)/cols)*cols)-1];
+  if(end&&end.nextElementSibling!==$('condResult'))end.after($('condResult'));
+}
+function renderConds(){
+  const grid=$('condGrid');
+  grid.innerHTML=CONDITIONS.map(c=>`
+    <button type="button" class="cond" data-id="${c.id}" id="choice-${c.id}" aria-expanded="false" aria-controls="condResult">
+      <svg class="cond-art" viewBox="0 0 120 90" aria-hidden="true" focusable="false"><use href="#cq-${c.id}"/></svg>
+      <b>${c.name}</b>
+      <svg class="cond-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 8 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>`).join('');
+  grid.querySelectorAll('.cond').forEach(b=>b.onclick=()=>pickCond(b.dataset.id));
+  conditionMobile.addEventListener?.('change',positionCondition);
+  $('condResult').querySelector('.cr-close').onclick=()=>pickCond(activeCond);
+  grid.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&activeCond&&!$('pModal').classList.contains('on')){
+      event.stopPropagation();pickCond(activeCond);
+    }
+  });
+}
+function conditionItem(p,state){
+  const row=document.createElement('div');
+  row.className='cr-product';
+  row.dataset.id=p.id;
+  row.innerHTML='<button type="button" class="cr-detail"><span class="cr-photo" aria-hidden="true"></span><span class="cr-copy"><b dir="auto"></b><small></small></span></button><div class="cr-actions"><button type="button"></button></div>';
+  const photo=row.querySelector('.cr-photo'),detail=row.querySelector('.cr-detail'),price=row.querySelector('small');
+  photo.innerHTML=imgOrIllu({...p,name:''},'cr-fallback');
+  row.querySelector('b').textContent=p.name;
+  detail.setAttribute('aria-label','تفاصيل '+p.name);
+  detail.onclick=()=>openModal(p.id);
+  const action=row.querySelector('.cr-actions button');
+  if(state==='waiting'){
+    price.textContent='جارٍ التحقق من التوفّر';
+    action.className='cr-wait';action.textContent='التفاصيل';
+    action.onclick=detail.onclick;
+  }else if(state==='sold'||state==='soon'){
+    price.className='cr-later';
+    price.textContent=state==='sold'?'غير متوفر حاليًا':'قريبًا';
+    action.className='cr-notify';action.textContent='نبّهني';
+    action.setAttribute('aria-label','طلب تنبيه عبر واتساب عند توفر '+p.name);
+    action.onclick=()=>notifyMe(p.id);
+  }else{
+    price.textContent=fmt(p.price)+' د.ع';
+    action.className='cr-add';action.innerHTML=ic('cart')+' أضف';
+    action.setAttribute('aria-label','أضف للسلة، '+p.name);
+    action.onclick=()=>addCart(p.id,1,photo);
+  }
+  return row;
+}
+function refreshConditionResults(stockFor){
+  if(!activeCond)return;
+  const c=CONDITIONS.find(x=>x.id===activeCond);
+  const items=c.recProds.map(id=>PRODUCTS.find(p=>p.id===id))
+    .filter(p=>p&&!p.hideGrid&&!p.gift&&!p.giftWith)
+    .map(p=>{
+      const stock=isShopSensor(p.id)?stockFor?.(p.id):undefined;
+      const state=(isShopSensor(p.id)&&stock==null)?'waiting':
+        stock===0||p.outOfStock?'sold':p.soon?'soon':p.price>0?'available':'waiting';
+      return [reviewedSensor(p),state];
+    });
+  // Preserve keyboard focus and loaded images on repeated stock checks.
+  const signature=JSON.stringify([c.id,items.map(([p,s])=>[p.id,s,p.name,p.price,prodImgs(p)[0]])]);
+  if(signature===conditionSignature)return;
+  const list=$('condItems'),focused=document.activeElement;
+  const previous=list.contains(focused)&&focused.closest('.cr-product')?.dataset.id;
+  $('condTitle').textContent=c.name;
+  $('condNote').textContent=c.note;
+  list.replaceChildren(...items.map(([p,s])=>conditionItem(p,s)));
+  if(!items.length){
+    list.innerHTML='<div class="cond-empty">ماكو منتجات معروضة هنا حاليًا. <button type="button">تصفّح كل المنتجات</button></div>';
+    list.querySelector('button').onclick=()=>$('shopHome').click();
+  }
+  if(previous){
+    const current=[...list.children].find(row=>row.dataset.id===previous);
+    (current?.querySelector(focused.matches('.cr-detail')?'.cr-detail':'.cr-actions button')||$('condResult').querySelector('.cr-close')).focus({preventScroll:true});
+  }
+  conditionSignature=signature;
+}
+function pickCond(id,stockFor){
+  const button=$('choice-'+id),panel=$('condResult');
+  if(!button)return;
+  const closing=id===activeCond,fromPanel=panel.contains(document.activeElement);
+  activeCond=closing?null:id;
+  $('condGrid').querySelectorAll('.cond').forEach(b=>{
+    const picked=b.dataset.id===activeCond;
+    b.classList.toggle('active',picked);b.setAttribute('aria-expanded',String(picked));
+  });
+  panel.hidden=closing;panel.classList.toggle('show',!closing);
+  if(closing){
+    if(fromPanel)button.focus({preventScroll:true});
+    if(button.getBoundingClientRect().top<80)button.scrollIntoView({block:'start',behavior:'instant'});
+    return;
+  }
+  positionCondition();
+  refreshConditionResults(stockFor);
+  if(button.matches(':focus-visible'))panel.querySelector('.cr-close').focus({preventScroll:true});
+  const box=button.getBoundingClientRect();
+  if(box.top<80||panel.getBoundingClientRect().bottom>innerHeight-92){
+    button.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});
+  }
+}
 function relCard(p){
   p=reviewedSensor(p);
   if(p.soon){return '<div class="addon-card rel-card" onclick="openModal(\''+p.id+'\')"><div class="addon-card-img">'+imgOrIllu(p,'addon-card-illu')+'<span class="rel-soon">'+(p.outOfStock?'غير متوفر':'قريباً')+'</span></div><div class="addon-card-name">'+(p.short||p.name)+'</div><span class="addon-card-price soon">'+(p.outOfStock?'غير متوفر حالياً':'قريباً')+'</span><button class="addon-card-btn" onclick="event.stopPropagation();notifyMe(\''+p.id+'\')">نبّهني</button></div>';}
   var pr='<span class="addon-card-price">'+((p.old||p.was)?('<s>'+fmt(p.old||p.was)+'</s> '):'')+fmt(p.price)+' د.ع</span>';
   return '<div class="addon-card rel-card" onclick="openModal(\''+p.id+'\')"><div class="addon-card-img">'+imgOrIllu(p,'addon-card-illu')+'</div><div class="addon-card-name">'+(p.short||p.name)+'</div>'+pr+'<button class="addon-card-btn" onclick="event.stopPropagation();addCart(\''+p.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>أضف</button></div>';
 }
-function miniCard(p){if(p.soon)return prodCard(p,0);return `<div class="pcard" onclick="openModal('${p.id}')"><div class="pcard-media">${imgOrIllu(p,'pcard-illu')}<button class="pquick" onclick="event.stopPropagation();openModal('${p.id}')">${ic('eye')}</button></div><div class="pcard-body"><div class="pcard-cat">${p.catName}</div><div class="pcard-name">${p.name}</div><div class="pcard-foot"><div class="pcard-price"><b>${fmt(p.price)}</b> <small>د.ع</small></div><button class="pcard-add" onclick="event.stopPropagation();addCart('${p.id}')">${ic('cart')}</button></div></div></div>`;}
 function renderPlans(){
   const wrap=$('plansGrid'); if(!wrap)return;
   const m=planMonths, n=m*2;
@@ -2771,7 +3083,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/liquid.js"></script>
 <script src="/comparison.js"></script>
 <script src="/gallery.js"></script>
-<script src="/stock-client.js?v=20261218-2"></script>
+<script src="/stock-client.js?v=20261218-3"></script>
 <script src="/care.js"></script>
 </body>
 </html>
