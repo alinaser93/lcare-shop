@@ -43,6 +43,12 @@ summary{padding:10px 0}
 .point-intro p{margin:4px 0}.point-intro summary{line-height:1.5;color:var(--teal)}
 #loyalty small{color:var(--sub);font-size:14px}
 
-#google-signin{display:flex;min-height:44px;justify-content:center;align-items:center;direction:ltr}
+#google-signin{display:flex;max-width:100%;min-height:44px;justify-content:center;align-items:center;direction:ltr}
 #provider p{font-size:14px;color:var(--sub);margin:6px 0 0}
 #provider p:last-child{font-weight:600;color:var(--teal)}
+/* Keep the accessible GIS fallback compact if the branded frame is unavailable. */
+#google-signin [role="button"]{display:flex;align-items:center;justify-content:center;border:1px solid #747775;min-height:44px;background:white;color:#1f1f1f;padding:0 12px;border-radius:24px;font:500 14px/1.4 Arial,sans-serif;cursor:pointer;max-width:100%}
+#google-signin [role="button"]>div:last-child{display:flex;align-items:center;justify-content:center;gap:9px}
+#google-signin [role="button"] svg{display:block;width:20px;height:20px;flex:none}
+#google-signin [role="button"] span+span{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#google-signin [role="button"]:focus-visible{outline:3px solid var(--teal)}

@@ -40,6 +40,9 @@
       if(cfg.active){useSession(cfg.session);return;}
       if(!cfg.clientId||!cfg.nonce)return;
       if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
+        // GIS checks the embedding origin for its stylesheet and button frame.
+        // Never send an account path, query or order information as a referrer.
+        document.querySelector('meta[name="referrer"]').content='strict-origin';
         const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';
         script.referrerPolicy='origin';script.async=true;script.onload=resolve;script.onerror=reject;document.head.append(script);
       });
