@@ -173,7 +173,8 @@ export default async function handler(req,context){
   if(!active||state.tag!==body.session)return fail();
   if(body.op==='logout')return send({ok:true},200,'');
   if(body.op==='pair'){
-    if(state.waMobile||!iraqi(body.mobile))return fail(400);
+    // The inbox receiving a match cannot also be its customer sender.
+    if(state.waMobile||!iraqi(body.mobile)||body.mobile==='9647748600445')return fail(400);
     try{
       const code=String(randomInt(10000000000)).padStart(10,'0');
       await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof:hash(body.mobile+':'+code)});

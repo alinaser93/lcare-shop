@@ -75,7 +75,7 @@
  function load(name){
    if(!loads.has(name))loads.set(name,new Promise((resolve,reject)=>{
      const el=document.createElement('script');
-     el.src='/i18n-'+name+'.js?v=1';el.async=false;
+     el.src='/i18n-'+name+'.js?v='+(name==='account'?2:1);el.async=false;
      el.onload=resolve;el.onerror=()=>{loads.delete(name);el.remove();reject(Error(name))};
      document.head.append(el);
    }));

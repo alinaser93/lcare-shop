@@ -115,6 +115,7 @@
     status('');
   }
   function clean(){
+    stopPair();
     ++serial;++attempt;session='';method='';resetWhatsApp();
     show('provider',false);show('leave-google',false);show('google-state',false);show('wa-state',false);
     auth=null;receipt=null;
@@ -303,6 +304,84 @@
   const node=(tag,text,cls='')=>{
     const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
   };
+  const shopMobile='9647748600445';
+  let stopPair=()=>{};
+  function expiredPairSession(){
+    if(embedded)send('lc-member-state',{active:false});
+    clean();status('انتهت الجلسة. سجّل دخول من جديد.');restart();
+  }
+  function watchPair(section,form,tag,proof,deadline){
+    const clock=node('div','','pair-clock'),remaining=node('time',''),code=node('output',proof);
+    remaining.dir=code.dir='ltr';remaining.translate=false;
+    clock.append(node('span','ينتهي رقم المطابقة خلال'),remaining);
+    const copy=node('button','نسخ رقم المطابقة','pair-copy'),open=node('a','افتح محادثة المتجر','primary');
+    copy.type='button';
+    open.href='https://wa.me/'+shopMobile;open.target='_blank';open.rel='noopener noreferrer';
+    const notice=node('p','بانتظار موافقة المتجر. نحدّث الرصيد تلقائياً وأنت هنا.','pair-status');
+    notice.setAttribute('role','status');
+    const reload=node('button','تحديث الرصيد','pair-refresh');
+    reload.type='button';
+    const panel=node('div','');
+    panel.append(clock,code,copy,node('p','أرسل رقم المطابقة فقط من واتساب الشراء. إذا ظهر «مراسلة نفسك» بدّل لحساب الزبون. لا ترسل أي رمز دخول أو تحقق.'),open,notice,reload);
+    form.hidden=true;section.append(panel);
+    let lastCheck=Date.now(),checking=false;
+    const current=()=>panel.isConnected&&auth?.session===tag;
+    function tick(){
+      const seconds=Math.ceil((deadline-Date.now())/1000);
+      if(seconds<=0){
+        stopPair();form.hidden=false;
+        form.querySelector('[role=status]').textContent='انتهت صلاحية رقم المطابقة. إذا ما تم الربط، أنشئ رقماً جديداً بعد تأكيد البيع.';
+        return false;
+      }
+      remaining.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+      return true;
+    }
+    copy.onclick=async()=>{
+      if(!tick())return;
+      try{
+        await navigator.clipboard.writeText(code.textContent);
+        notice.textContent='تم النسخ. الصق الرقم وأرسله في محادثة الشراء حتى يراجعه المتجر.';
+      }catch{
+        if(current())window.getSelection()?.selectAllChildren?.(code);
+        notice.textContent='اضغط مطوّلاً على الرقم واختر نسخ، ثم أرسله في محادثة الشراء.';
+      }
+    };
+    // A chat launch is not proof of a message. Only trust the signed-in
+    // account's balance after staff approval. Keep the proof in this DOM only.
+    async function check(manual=false){
+      if(!current()||!tick()||busy||checking)return;
+      const rev=serial;
+      checking=reload.disabled=true;lastCheck=Date.now();
+      if(manual)notice.textContent='لحظة…';
+      try{
+        const fresh=await provider({op:'login',session:tag});
+        if(!current()||rev!==serial||!tick())return;
+        if(!fresh?.ok||!fresh.loyalty||!Array.isArray(fresh.orders))throw Error();
+        if(fresh.loyalty.paired){
+          draw(fresh);
+          $('loyalty').scrollIntoView?.({block:'nearest'});
+        }else{
+          notice.textContent='بعده بانتظار الموافقة. إذا أرسلت الرقم، انتظر مراجعة المتجر وتسجيل البيع. ما تحتاج تعيد الإرسال.';
+        }
+      }catch(err){
+        if(!current()||rev!==serial)return;
+        if(err.message==='expired'){expiredPairSession();return;}
+        notice.textContent='تعذّر تحديث الرصيد. جرّب التحديث مرة ثانية.';
+      }finally{checking=reload.disabled=false;}
+    }
+    reload.onclick=()=>check(true);
+    const visible=()=>!document.hidden&&section.open&&!$('profile').hidden;
+    const onReturn=()=>{if(tick()&&visible()&&Date.now()-lastCheck>2500)check();};
+    const timer=setInterval(()=>{
+      if(tick()&&visible()&&Date.now()-lastCheck>=45000)check();
+    },1000);
+    document.addEventListener('visibilitychange',onReturn);
+    stopPair=()=>{
+      clearInterval(timer);document.removeEventListener('visibilitychange',onReturn);
+      code.textContent='';panel.remove();stopPair=()=>{};
+    };
+    tick();
+  }
   function mobilePoints(perks,balance){
     if(!auth?.session)return;
     if(balance.linked_elsewhere){
@@ -310,6 +389,7 @@
       return;
     }
     if(method==='whatsapp'||balance.paired){
+      if(balance.paired)perks.append(node('strong','تم ربط نقاط واتساب بحسابك.','pair-status'));
       perks.append(node('p','نقاط مشتريات واتساب الجديدة تدخل بهذا الرصيد بعد تسجيل البيع والمزامنة. التعويض والمرتجع ما يضيفون نقاط.'));
       return;
     }
@@ -320,34 +400,35 @@
     const form=node('form',''),label=node('label','رقم واتساب اللي طلبت منه'),input=node('input','');
     input.type='tel';input.dir='ltr';input.placeholder='07XX XXX XXXX';input.autocomplete='off';input.required=true;
     label.append(input);
-    const start=node('button','إنشاء رقم مطابقة','primary'),result=node('div','');
+    const start=node('button','إنشاء رقم مطابقة','primary'),result=node('div','','pair-status');
     result.setAttribute('role','status');
     form.append(label,start,result);
-    section.append(heading,node('p','اربط نقاط المبيعات الجديدة بحساب Google هذا مرّة واحدة. ما تنتقل محادثاتك أو تفاصيل طلباتك. نراجع الرقم في محادثة الشراء بعد تسجيل البيع.'),form);
+    section.append(heading,node('p','للمشتريات الجديدة من واتساب فقط. بعد تسجيل البيع، أرسل رقم المطابقة من رقم الزبون للمتجر خلال ١٥ دقيقة. يراجع الموظف الرسالة ويوافق على الربط يدوياً.'),form);
     perks.append(section);
     form.onsubmit=async e=>{
       e.preventDefault();
       const mobile=normalizeMobile(input.value),tag=auth?.session;
-      if(!tag||start.disabled)return;
+      if(!tag||start.disabled||form.hidden)return;
       if(!/^9647\d{9}$/.test(mobile)){result.textContent='اكتب رقم عراقي يبدأ بـ 07.';return;}
+      if(mobile===shopMobile){result.textContent='هذا رقم المتجر. استخدم رقم الزبون اللي اشترى. «مراسلة نفسك» ما تربط النقاط.';return;}
+      const deadline=Date.now()+15*60*1000;
       start.disabled=true;result.textContent='لحظة…';
       try{
         const data=await provider({op:'pair',session:tag,mobile});
         if(!section.isConnected||auth?.session!==tag)return;
-        if(!data?.ok||!/^\d{10}$/.test(data.code))throw Error();
-        input.value='';label.hidden=true;start.hidden=true;
-        const code=node('output',data.code),open=node('a','افتح محادثة المتجر');
-        code.dir='ltr';
-        open.href='https://wa.me/9647748600445';open.target='_blank';open.rel='noopener noreferrer';
-        const reload=node('button','تحديث الرصيد');
-        reload.type='button';reload.onclick=()=>request('login',auth);
-        result.replaceChildren(node('strong','رقم المطابقة صالح ١٥ دقيقة'),code,
-          node('p','انسخ الرقم أعلاه وأرسله بنفسك للمتجر من واتساب الطلب. لا ترسل أي رمز دخول أو تحقق يصلك برسالة.'),open,reload);
-      }catch{result.textContent='تعذّر إنشاء رقم المطابقة. انتظر دقيقة وحاول مجدداً.';}
+        if(!data?.ok||!/^\d{10}$/.test(data.code)){result.textContent='تعذّر إنشاء رقم المطابقة. انتظر دقيقة وحاول مجدداً.';return;}
+        input.value='';result.textContent='';
+        watchPair(section,form,tag,data.code,deadline);
+      }catch(err){
+        if(!section.isConnected||auth?.session!==tag)return;
+        if(err.message==='expired'){expiredPairSession();return;}
+        result.textContent='تعذّر الاتصال. تأكد من الإنترنت وحاول مجدداً.';
+      }
       finally{start.disabled=false;}
     };
   }
   function draw(data){
+    stopPair();
     const perks=$('loyalty'), balance=data.loyalty;
     perks.replaceChildren();
     show('loyalty',!!balance);
@@ -367,7 +448,7 @@
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
     $('history').replaceChildren();
-    if(!data.orders.length)$('history').append(node('p','بعد ما تكمل أول طلب، اختَر حفظ الطلب واربطه بنفس هذا الحساب حتى تتجمع نقاطك هنا.','card'));
+    if(!data.orders.length)$('history').append(node('p','ماكو طلبات موقع محفوظة هنا. بعد إتمام طلب من الموقع، اختَر حفظ الطلب. مشتريات واتساب تضيف نقاط فقط بعد الربط.','card'));
     for(const order of data.orders){
       const card=node('article','','card');
       const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];

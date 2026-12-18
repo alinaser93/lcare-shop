@@ -6,8 +6,14 @@ body{font:15px/1.75 "Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradien
 .mobile-points{background:var(--tint);padding:12px 14px;border-radius:20px;margin:14px 0}
 .mobile-points summary{cursor:pointer;font-weight:700;color:var(--teal)}
 .mobile-points output{display:block;user-select:all;letter-spacing:.14em;text-align:center;font-size:1.45rem;font-weight:750;line-height:2.2;background:var(--glass);border-radius:14px;margin:8px 0}
-.mobile-points a{display:block;text-align:center;padding:12px 4px;color:var(--teal);font-weight:700}
 .mobile-points button,.mobile-points input{box-sizing:border-box;max-width:100%;width:100%}
+.mobile-points .pair-clock{display:flex;justify-content:space-between;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700}
+.pair-clock time{font-variant-numeric:tabular-nums;color:var(--teal)}
+.mobile-points .pair-copy{background:var(--glass);border:1px solid var(--border)}
+.mobile-points a.primary{border-radius:24px;margin:8px 0;padding:11px 8px;color:#fff}
+.mobile-points .pair-status:not(:empty){border-inline-start:3px solid var(--teal);padding:6px 10px;margin:10px 0 0;background:var(--glass);border-radius:10px;font-size:14px;color:var(--ink)}
+.mobile-points .pair-refresh{border:1px solid var(--border);margin-top:8px}
+#loyalty strong.pair-status{display:block;margin-top:10px}
 header,main{max-width:500px;margin:auto;padding:14px 18px}
 header{display:flex;align-items:center;justify-content:space-between;padding-bottom:0}
 header b{font-size:18px;font-weight:900}em{font-style:normal;color:var(--gold)}
