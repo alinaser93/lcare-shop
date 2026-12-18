@@ -391,7 +391,9 @@ function importCSV(file){
       if(rows.length<2){ toast('الملف فارغ أو لا يحتوي طلبات'); return; }
       var head=rows[0].map(function(h){return (h||'').trim().toLowerCase();});
       function col(row,name){ var idx=head.indexOf(name); return idx>=0?((row[idx]||'').trim()):''; }
-      var seen={}; orders.forEach(function(o){ if(o&&o.id) seen[o.id]=true; });
+      const receipt=notes=>/^ord_[0-9a-f]{24}(?=\s|$)/.exec(notes||'')?.[0];
+      const seen=new Set();
+      orders.forEach(o=>{if(o?.id){seen.add(o.id);seen.add(receipt(o.notes));}});
       var added=0, skipped=0;
       for(var k=1;k<rows.length;k++){
         var row=rows[k]; if(!row || row.length<2) continue;
@@ -399,15 +401,15 @@ function importCSV(file){
         if(!name && !phoneRaw) continue;
         var created=col(row,'created_at');
         var ts=created?(new Date(created)).getTime():Date.now(); if(isNaN(ts)) ts=Date.now();
-        var id='ord_'+ts;
-        if(seen[id]){ skipped++; continue; }
         var notes=col(row,'notes'); if(notes==='—'||notes==='-') notes='';
+        const id=receipt(notes)||'ord_'+ts;
+        if(seen.has(id)){ skipped++; continue; }
         var totalNum=parseInt((col(row,'total')||'').replace(/[^0-9]/g,''),10)||0;
         orders.push({ id:id, ts:ts, name:name, phone:normPhone(phoneRaw), phoneRaw:phoneRaw,
           email:col(row,'email'), gov:col(row,'governorate'), addr:col(row,'address'),
           notes:notes, products:col(row,'products'), total:totalNum,
           pay:col(row,'payment'), status:'pending' });
-        seen[id]=true; added++;
+        seen.add(id); added++;
       }
       orders.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
       save(); render();

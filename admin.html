@@ -1249,15 +1249,24 @@ function importNetlifyCSV(file){
       if(rows.length<2){toast('الملف فارغ','err');return;}
       var head=rows[0].map(function(x){return (x||'').trim().toLowerCase();});
       function col(row,name){var idx=head.indexOf(name);return idx>=0?((row[idx]||'').trim()):'';}
-      var seen={};ORDERS.forEach(function(o){seen[o.id]=1;});
+      // The checkout prefixes Netlify notes with its confirmed receipt.
+      // A new timestamp per notification must not create another sale.
+      const receipt=notes=>/^ord_[0-9a-f]{24}(?=\s|$)/.exec(notes||'')?.[0];
+      const seen=new Set();
+      for(const order of ORDERS){
+        seen.add(order.id);
+        if(order.source==='netlify-import')seen.add(receipt(order.notes));
+      }
       var batch=[];
       for(var k=1;k<rows.length;k++){
         var row=rows[k];if(!row||row.length<2)continue;
         var name=col(row,'name'),phoneRaw=col(row,'phone');
         if(!name&&!phoneRaw)continue;
         var created=col(row,'created_at');var ts=created?(new Date(created)).getTime():Date.now();if(isNaN(ts))ts=Date.now();
-        var id='ord_'+ts;if(seen[id])continue;seen[id]=1;
         var notes=col(row,'notes');if(notes==='—'||notes==='-')notes='';
+        const id=receipt(notes)||'ord_'+ts;
+        if(seen.has(id))continue;
+        seen.add(id);
         var totalNum=parseInt((col(row,'total')||'').replace(/[^0-9]/g,''),10)||0;
         batch.push({id:id,ts:ts,created_at:new Date(ts).toISOString(),name:name,phone:normPhone(phoneRaw),phone_raw:phoneRaw,email:col(row,'email')==='—'?null:(col(row,'email')||null),gov:col(row,'governorate'),addr:col(row,'address'),notes:notes||null,products:col(row,'products'),items:[],total:totalNum,pay:col(row,'payment')||null,status:'pending',source:'netlify-import'});
       }
