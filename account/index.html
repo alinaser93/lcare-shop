@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar-IQ" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>طلباتي وتذكيراتي | LCARE IQ</title>
+<link rel="stylesheet" href="account.css">
+<script defer src="account.js"></script>
+</head>
+<body>
+<header><b dir="ltr">LCARE <em>IQ</em></b><button class="icon" id="exit" aria-label="إغلاق">×</button></header>
+<main>
+  <div id="switcher" role="group" aria-label="خدمات الزبون">
+    <button id="orders-tab" aria-pressed="true">طلباتي</button><button id="calendar-tab" aria-pressed="false">تذكير الحسّاس</button>
+  </div>
+  <section id="auth">
+    <h1 id="title">الدخول إلى طلباتي</h1>
+    <p id="intro">استخدم رقم الموبايل ومفتاحك الخاص.</p>
+    <div class="card">
+      <form id="login" autocomplete="off">
+        <label for="phone">رقم الموبايل المستخدم بالطلب</label>
+        <input type="tel" id="phone" placeholder="07XX XXX XXXX" maxlength="22" dir="ltr" autocomplete="tel" required>
+        <div id="key-entry">
+          <label for="key">مفتاح الدخول</label>
+          <input id="key" type="password" maxlength="50" dir="ltr" autocomplete="current-password" spellcheck="false" required>
+        </div>
+        <div id="new-key" hidden>
+          <label>مفتاحك الخاص</label>
+          <output id="code" dir="ltr"></output>
+          <button id="copy" type="button" class="soft">انسخ المفتاح</button>
+          <p>احفظه بمكان آمن. تحتاجه للدخول من أي جهاز. لا تشاركه مع أحد، حتى فريق المتجر. لا يمكن استرجاعه إذا فُقد.</p>
+          <label class="check"><input type="checkbox" id="saved"> حفظت مفتاحي الخاص</label>
+        </div>
+        <button id="submit" class="primary" type="submit">تسجيل الدخول</button>
+      </form>
+      <button id="change-mode" type="button" hidden>عندي مفتاح سابق</button>
+      <button id="skip-attach" type="button" hidden>الدخول بدون ربط هذا الطلب</button>
+    </div>
+    <p>الدخول اختياري. عند إغلاق النافذة ينتهي الدخول على هذا الجهاز. <a target="_blank" rel="noopener noreferrer" href="/privacy-policy">الخصوصية</a></p>
+  </section>
+  <section id="profile" hidden>
+    <h1>طلباتي</h1>
+    <p>الطلبات اللي ربطتها بهذا المفتاح. تقدر تضيف منتجاتها للسلة وتراجع سعر اليوم قبل إرسال أي طلب.</p>
+    <div id="loyalty" hidden></div>
+    <div id="history"></div>
+    <button class="soft" id="logout">تسجيل الخروج</button>
+    <details><summary>إدارة الحساب</summary><p>حذف الحساب يزيل ربط الطلبات والتقييمات ويحافظ على سجلات الطلب الأصلية بالمتجر.</p>
+      <button class="danger" id="delete">حذف حسابي</button>
+      <div id="confirm" hidden><p>الحذف نهائي. تريد المتابعة؟</p><button id="cancel-delete">إلغاء</button><button id="erase" class="danger">تأكيد الحذف</button></div>
+    </details>
+  </section>
+  <section id="calendar" hidden>
+    <h1>ذكّرني قبل انتهاء الحسّاس</h1>
+    <p>اختَر يوم التذكير حسب تاريخ التركيب والمدة على العبوة. ما يحتاج حساب.</p>
+    <div class="card">
+      <form id="event">
+        <label for="due">يوم التذكير</label>
+        <input type="date" id="due" required>
+        <label for="hour">الوقت حسب جهازك</label>
+        <input type="time" value="10:00" id="hour" required>
+        <p>راح يظهر بعنوان «تذكير شخصي» فقط حفاظًا على خصوصيتك.</p>
+        <button class="primary" type="submit">تنزيل تذكير التقويم</button>
+        <a id="google" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render">افتح في تقويم Google</a>
+      </form>
+    </div>
+    <p>افتح الملف واحفظ الموعد في التقويم وفعّل إشعاراته. إذا اخترت Google، ينفتح الموعد هناك حتى تحفظه بنفسك. المتجر ما يرسل رسائل تذكير.</p>
+  </section>
+  <div id="message" role="status" aria-live="polite" hidden></div>
+</main>
+</body></html>

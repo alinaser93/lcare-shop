@@ -1226,6 +1226,8 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/glass.css">
 <link rel="stylesheet" href="/liquid.css">
 <link rel="stylesheet" href="/comparison.css">
+<link rel="stylesheet" href="/gallery.css">
+<link rel="stylesheet" href="/care.css">
 </head>
 <body>
 
@@ -1253,6 +1255,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <div class="wrap nav-in">
     <a href="#" class="logo"><b>LCARE <i>IQ</i> Store</b><small>أدوات مختارة لاطمئنان أكبر</small></a>
     <nav class="nav-links" id="navLinks">
+      <a href="/account/" data-care="account">طلباتي</a>
       <a onclick="go('featured')">المنتجات</a>
       <a onclick="go('condition')">اختر حسب حالتك</a>
       <a onclick="go('bundles')">الباقات</a>
@@ -1283,7 +1286,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <div class="shop-cats" id="shopCats" role="group" aria-label="تصفّح حسب الفئة"></div>
     <div class="shop-help" id="shopHelp">
       <strong>محتار بين ليبرا وسيبيونكس؟</strong>
-      <a href="/cgm/compare/">قارن الحسّاسات <span aria-hidden="true">←</span></a>
+      <a href="#compare">قارن الحسّاسات <span aria-hidden="true">←</span></a>
       <a href="/cgm/phone-compatibility/">تأكّد من توافق موبايلك <span aria-hidden="true">←</span></a>
     </div>
     <div class="results-heading">
@@ -1623,7 +1626,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <span class="glass-tab" aria-hidden="true"></span>
   <button type="button" id="shopHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>المنتجات</button>
   <button type="button" data-saved aria-pressed="false">المفضلة</button>
-  <a href="/cgm/compare/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>المقارنة</a>
+  <a href="#compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg>المقارنة</a>
   <a class="dock-wa" rel="noopener noreferrer" href="https://wa.me/9647748600445" target="_blank"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg>واتساب</a>
 </nav>
 
@@ -1636,12 +1639,15 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <div class="ov" id="ov" onclick="closeAll()"></div>
 
 <!-- MOBILE MENU -->
+<dialog id="carePortal" aria-label="خدمات الزبون"></dialog>
 <aside class="mmenu" id="mobileMenu" aria-label="القائمة">
   <div class="mmenu-head">
     <a href="#" class="logo" onclick="closeMenu();return false;"><b>LCARE <i>IQ</i> Store</b><small>أدوات مختارة لاطمئنان أكبر</small></a>
     <button class="xbtn" onclick="closeMenu()" aria-label="إغلاق">✕</button>
   </div>
   <nav class="mmenu-links">
+    <a href="/account/" data-care="account">حسابي وطلباتي</a>
+    <a href="/account/#reminder" data-care="reminder">تذكير بتبديل الحسّاس</a>
       <button type="button" class="nav-cart" id="navCart" onclick="openCart()" aria-controls="cart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span>السلة</span><span class="cart-count" id="navCartCount" aria-live="polite">0</span><span id="cBadge" style="display:none" aria-hidden="true">0</span></button>
     <a onclick="go('featured')">المنتجات</a>
     <a onclick="go('condition')">اختر حسب حالتك</a>
@@ -1732,6 +1738,12 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <div class="ok-meta" id="okMeta"></div>
   <div id="okPending"></div>
   <div class="ok-btns" id="okBtns"></div>
+  <div class="care-after" id="careAfter" hidden>
+    <p>احتفظ بطلبك للمرة الجاية</p>
+    <button type="button" data-care="save">حفظ الطلب أو تسجيل الدخول</button>
+    <button type="button" data-care="reminder">أضف تذكيرًا للتقويم</button>
+    <small>اختياري، وما يأثر على طلبك.</small>
+  </div>
 </div></div>
 
 <div id="receipt"><div class="rcpt-wrap" id="rcptWrap"></div></div>
@@ -2078,7 +2090,7 @@ return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" fill="none
 </svg>`;}
 
 /* ════ HELPERS ════ */
-const fmt=n=>new Intl.NumberFormat('en-US').format(n);
+const fmt=new Intl.NumberFormat('en-US').format;
 const $=id=>document.getElementById(id);
 let cart=[],activeCond=null,mProd=null,mQty=1;
 /* عتبات تحفيزية للسلة — عدّل المبالغ/المكافآت كما تشاء (المبلغ بالدينار العراقي) */
@@ -2109,7 +2121,12 @@ function prodImgs(p){
   return images[0].endsWith('reader-sa-box.webp')?[cover,...images]:[cover,...images.slice(1)];
 }
 const coverFallbacks=new Map([...studioCovers].map(([photo,cover])=>[cover,photo]));
-function imgEl(src,alt,illuClass,illu){src=src||'';var rel=/^images\//.test(src);var base=src.replace(/\.(jpe?g|png|webp)$/i,'');var webp=rel?base+'.webp':src,jpg=coverFallbacks.get(src)||(rel?base+'.jpg':src);return '<img src="'+webp+'" alt="'+(alt||'')+'" loading="lazy" decoding="async" data-jpg="'+jpg+'" onerror="if(this.dataset.t){this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';}else{this.dataset.t=1;this.src=this.dataset.jpg;}"><div class="'+(illuClass||'')+'" style="display:none">'+(illu||'')+'</div>';}
+// Use only existing WebP variants to avoid a failed request on JPEG-only products.
+function shopPhotoUrl(src){
+  return /^images\/products\/(?:alcohol|berberine|coolbag|dexcom7|efridge|koumd|libre2|libre3|strips|transparent-patch)\.(?:jpe?g|png)$/i.test(src)
+    ?src.replace(/\.\w+$/,'.webp'):src;
+}
+function imgEl(src,alt,illuClass,illu){src=src||'';var rel=/^images\//.test(src);var base=src.replace(/\.(jpe?g|png|webp)$/i,'');var webp=shopPhotoUrl(src),jpg=coverFallbacks.get(src)||(rel?base+'.jpg':src);return '<img src="'+webp+'" alt="'+(alt||'')+'" loading="lazy" decoding="async" data-jpg="'+jpg+'" onerror="if(this.dataset.t){this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\';}else{this.dataset.t=1;this.src=this.dataset.jpg;}"><div class="'+(illuClass||'')+'" style="display:none">'+(illu||'')+'</div>';}
 function mapRow(r){return {id:r.id,cat:r.cat,catName:r.cat_name,name:r.name,price:r.price,old:r.old_price,was:r.was,bulkTiers:r.bulk_tiers||[],box:r.box,gift:r.gift,giftWith:r.gift_with,giftLabel:r.gift_label,soon:r.soon,outOfStock:r.id==='libre3'&&r.soon,original:r.original,region:r.region,noWarranty:r.no_warranty,warrantyNote:r.warranty_note,rating:r.rating,reviews:r.reviews,fomo:r.fomo,short:r.short,tag:r.tag,cta:r.cta,desc:r.descr,who:r.who,why:r.why,how:r.how_to,feats:r.feats||[],videos:r.videos||[],rel:r.rel||[],images:r.images||[],addQty:r.add_qty,addonNote:r.addon_note,hideGrid:r.hide_grid};}
 let catalogueVerified=false;
 function loadProducts(){var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},8000);return fetch(SUPA_URL+'/rest/v1/products?select=*&visible=eq.true&order=sort_order.asc',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},signal:ctrl.signal}).then(function(r){clearTimeout(to);if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(rows){if(!Array.isArray(rows)||!rows.length)throw new Error('empty');var m=rows.map(mapRow);catalogueVerified=true;try{localStorage.setItem('lc_products_cache_v20261123_live_stock',JSON.stringify(m));}catch(e){}return m;}).catch(function(e){clearTimeout(to);try{var c=JSON.parse(localStorage.getItem('lc_products_cache_v20261123_live_stock')||'null');if(c&&c.length)return c;}catch(_){}return PRODUCTS_SEED;});}
@@ -2276,7 +2293,7 @@ function cartProductThumb(container,p){
   const img=document.createElement('img'),fallback=source.href;
   img.alt='';img.decoding='async';
   img.addEventListener('error',()=>{if(img.src!==fallback)img.src=fallback;else icon();});
-  if(/^images\//.test(path))source.pathname=source.pathname.replace(/\.(jpe?g|png)$/i,'.webp');
+  if(shopPhotoUrl(path)!==path)source.pathname=new URL(shopPhotoUrl(path),location.href).pathname;
   img.src=source.href;container.replaceChildren(img);
 }
 function sizeFloatingCartClearance(){
@@ -2411,7 +2428,7 @@ let lcPushed=false;
 function lcMarkOpen(){if(!lcPushed){try{history.pushState({lcOverlay:1},'');lcPushed=true;}catch(e){}}document.body.style.overflow='hidden';}
 function lcHideAll(){['cart','pModal','coModal','mobileMenu','policyModal','okModal'].forEach(id=>{const el=$(id);if(el)el.classList.remove('on');});$('ov').classList.remove('on');document.body.style.overflow='';}
 function lcDismiss(){if(sensorSending)return; if(lcPushed){history.back();}else{lcHideAll();}}
-window.addEventListener('popstate',function(){if(sensorSending){lcPushed=false;lcMarkOpen();return;}if(lcPushed){lcHideAll();lcPushed=false;}});
+window.addEventListener('popstate',function(event){if(event?.state?.lcOverlay&&document.querySelector('dialog.lg-viewer[open]'))return;if(sensorSending){lcPushed=false;lcMarkOpen();return;}if(lcPushed){lcHideAll();lcPushed=false;}});
 
 function openCart(){if(sensorSending)return;$('pModal').classList.remove('on');$('mobileMenu').classList.remove('on');$('cart').classList.add('on');$('ov').classList.add('on');lcMarkOpen();}
 function closeCart(){lcDismiss();}
@@ -2510,6 +2527,7 @@ function webReceived(row,pm){
   $('ov').classList.add('on');
   lcMarkOpen();
   ['coName','coPhone','coEmail','coGov','coAddr','coNotes'].forEach(id=>$(id).value='');
+  try{window.lcReceipt?.(row.id, row.items);}catch(_){}
   window.rememberOrdered?.();
   cart=[]; sensorReview=''; updateCart();
 }
@@ -2604,7 +2622,7 @@ function submitOrder(){if(sensorSending || !$("coModal").classList.contains("on"
   if(_pm.transfer)lcTrack('AddPaymentInfo',{value:tot,currency:'IQD',content_ids:cart.map(i=>i.id),content_type:'product'});
   // حفظ الطلب محلياً للوحة التحكم o.html
   var prodStr=cart.map(i=>i.name+' ×'+i.qty).join(' | ');
-  var order={id:'ord_'+Date.now(),ts:Date.now(),name:name,phone:lcNormPhone(phone),phoneRaw:phone,email:email,gov:gov,addr:addr,notes:notes,products:prodStr,total:tot,pay:_pm.name,payId:_pm.id,status:_pm.transfer?'pending_payment':'pending',fbp:lcCookie('_fbp')||null,fbc:lcCookie('_fbc')||null,xid:lcExternalId()||null};
+  var order={id:'ord_'+Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join(''),ts:Date.now(),name:name,phone:lcNormPhone(phone),phoneRaw:phone,email:email,gov:gov,addr:addr,notes:notes,products:prodStr,total:tot,pay:_pm.name,payId:_pm.id,status:_pm.transfer?'pending_payment':'pending',fbp:lcCookie('_fbp')||null,fbc:lcCookie('_fbc')||null,xid:lcExternalId()||null};
   try{var os=JSON.parse(localStorage.getItem('lc_orders')||'[]');os.unshift(order);localStorage.setItem('lc_orders',JSON.stringify(os));}catch(e){}
   // حفظ الطلب في قاعدة البيانات (يظهر فوراً في لوحة الأدمن)
   try{
@@ -2622,7 +2640,8 @@ function submitOrder(){if(sensorSending || !$("coModal").classList.contains("on"
     fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:fd.toString()}).catch(function(){});
   }catch(e){}
   window.open(lcShopWhatsApp(m),'_blank');
-  showOrderOk(order,_pm,m);}
+  showOrderOk(order,_pm,m);
+  try{window.lcReceipt?.(order.id,_items);}catch(_){}}
 function notifyBundle(name){var m='السلام عليكم 🌿، أرغب أن تبلغوني فور توفّر باقة: '+name+' 🔔';window.open(lcShopWhatsApp(m),'_blank');toast('سنبلغك فور توفّرها 🔔');}
 function buyBundle(name,price){lcTrack('InitiateCheckout',{value:price,currency:'IQD',content_name:name});const m=`السلام عليكم،\nأريد طلب "${name}" من متجر LCARE IQ\nالسعر: ${fmt(price)} د.ع\n\nشكرًا لكم 🌹`;window.open(lcShopWhatsApp(m),'_blank');}
 function buyDirect(id){const p=PRODUCTS.find(x=>x.id===id);if(!p)return;if(isSaudiLibreReader(id)){openModal(id);return;}if(p.soon){toast('هذا المنتج غير متوفر حالياً');return;}lcTrack('InitiateCheckout',{value:p.price,currency:'IQD',content_ids:[p.id],content_name:p.name,content_type:'product'});const m=`السلام عليكم،\nأريد طلب "${p.name}" من متجر LCARE IQ\nالسعر: ${fmt(p.price)} د.ع\n\nشكرًا لكم 🌹`;window.open(lcShopWhatsApp(m),'_blank');}
@@ -2632,16 +2651,16 @@ function openModal(id){const item=PRODUCTS.find(x=>x.id===id);if(!item)return;if
   const p=reviewedSensor(item), reviewed=p!==item;
   $('mScroll').scrollTop=0;
   const copy=sensorCopy(p);
-  $('mImg').innerHTML=modalGallery(p);
+  if(!window.lcGallery?.mount($('mImg'),p))$('mImg').innerHTML=modalGallery(p);
   const rel=(p.rel||[]).map(r=>PRODUCTS.find(x=>x.id===r)).filter(Boolean).slice(0,3);
   $('mBody').innerHTML=`<div class="modal-cat">${p.catName}</div><h2 class="modal-name" id="mName"><bdi>${p.name}</bdi></h2>
     ${p.soon?`<div class="modal-price soon"><span class="soon-price-lg">${p.outOfStock?'غير متوفر حالياً':'يتوفّر قريباً'}</span></div><div class="modal-soon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> ${p.outOfStock?'نفد المخزون حالياً؛ يمكنك الاطلاع على سيبايونكس كبديل.':'قريباً جداً — كن أوّل من يحصل عليه فور توفّره'}</div>`:`<div class="modal-price"><b>${fmt(p.price)}</b><small>د.ع</small>${p.old?`<span class="old">${fmt(p.old)} د.ع</span>`:''}</div>`}
     ${(p.original||p.region)?`<div class="modal-badges">${p.original?`<span class="mbadge orig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> أصلي 100%</span>`:''}${(p.region&&!isShopSensor(p.id))?`<span class="mbadge reg">${p.region}</span>`:''}</div>`:''}
-    ${!isShopSensor(p.id)&&!reviewed&&p.rating?`<div class="modal-rate"><span class="stars">${'★'.repeat(Math.round(p.rating))}</span><strong>${p.rating}</strong>${p.reviews?` · ${p.reviews} تقييم`:''}</div>`:''}
+    <div class="verified-rating" id="verifiedRating" hidden></div>
     ${p.fomo&&!p.soon?`<div class="modal-fomo"><span class="dot"></span>${p.fomo}</div>`:''}
     <div class="modal-act"${p.soon?' style="display:none"':''}><span class="qty-heading">الكمية</span><div class="modal-qty"><button type="button" class="qbtn" aria-label="تقليل الكمية" onclick="mQ(-1)">−</button><span class="qval" id="mQv">1</span><button type="button" class="qbtn" aria-label="زيادة الكمية" onclick="mQ(1)">+</button></div>${(isShopSensor(p.id)||isSaudiLibreReader(p.id))?'':`<button class="modal-wa" onclick="buyDirect('${p.id}')" aria-label="طلب عبر واتساب"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.7-1-2.3-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1.1 2.8 1.2 3 .2.2 2.1 3.2 5 4.5.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.1-.3-.2-.6-.4z"/></svg></button>`}</div>
     ${!p.soon?`<div id="basketEstimate" class="basket-estimate" role="status" aria-atomic="true" hidden></div>`:''}
-    <div class="mtrust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> دفع عند الاستلام</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V6z"/><polyline points="9 12 11 14 15 10"/></svg> ${(isShopSensor(p.id)||isSaudiLibreReader(p.id))?'دعم التركيب':'أصلي'}</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="13" height="11" rx="1"/><path d="M14 9h4l3 3v5h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg> توصيل ١–٣ أيام</span></div>
+    <div class="mtrust${(isShopSensor(p.id)||isSaudiLibreReader(p.id))?' with-support':''}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> دفع عند الاستلام</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V6z"/><polyline points="9 12 11 14 15 10"/></svg> أصلي</span>${(isShopSensor(p.id)||isSaudiLibreReader(p.id))?'<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-3a8 8 0 0 1 16 0v6a4 4 0 0 1-4 4h-3"/><rect x="3" y="11" width="5" height="7" rx="2"/><rect x="16" y="11" width="5" height="7" rx="2"/></svg>دعم التركيب</span>':''}<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="13" height="11" rx="1"/><path d="M14 9h4l3 3v5h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg> توصيل ١–٣ أيام</span></div>
     ${isShopSensor(p.id)&&!p.soon?`<p class="lc-stock-note">حسّاس واحد في العلبة. يتأكّد التوفّر عند مراجعة الطلب.</p>`:''}
     <div id="mSaveBox"></div>
     <div class="mblock"><p>${copy.desc}</p></div>
@@ -2653,7 +2672,7 @@ function openModal(id){const item=PRODUCTS.find(x=>x.id===id);if(!item)return;if
     ${p.noWarranty?`<div class="minfo warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="13"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><div><b>بدون ضمان:</b> هذا الحساس لا يشمل أي ضمان صيانة أو استبدال — راجع فيديوهات التركيب أعلاه لضمان التركيب الصحيح.</div></div>`:(p.warrantyNote?`<div class="minfo ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V6z"/><polyline points="9 12 11 14 15 10"/></svg><div><b>ضمان استبدال:</b> ${p.warrantyNote}</div></div>`:'')}
     ${rel.length?`<div class="mblock" style="margin-top:24px"><h5>${ic('cart')} منتجات مكمّلة</h5><div class="addon-cards" style="margin-top:8px">${rel.map(relCard).join('')}</div></div>`:''}`;
   $('mSticky').innerHTML=p.soon?`<button class="ms-add ms-notify" onclick="notifyMe('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg> أبلغني عند التوفّر</button>`:`<div class="ms-tot" id="msTot">${fmt(unitPrice(p,mQty)*mQty)} د.ع</div><button class="ms-add" type="button" data-add-product>${ic('cart')}أضف للسلة</button>`;
-  $('pModal').classList.add('on');refreshEstimate();$('ov').classList.add('on');lcMarkOpen();try{history.replaceState(history.state,'','#'+(id==='dexcom7'?'sibionics':id));}catch(e){}
+  $('pModal').classList.add('on');refreshEstimate();try{window.lcRating?.(p.id);}catch(_){}$('ov').classList.add('on');lcMarkOpen();try{history.replaceState(history.state,'','#'+(id==='dexcom7'?'sibionics':id));}catch(e){}
   lcTrack('ViewContent',{content_ids:[p.id],content_name:item.name,content_type:'product',value:p.price,currency:'IQD'});}
 // Project the basket using the same quantity breaks and delivery fee as checkout.
 function refreshEstimate(){
@@ -2751,6 +2770,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/glass.js"></script>
 <script src="/liquid.js"></script>
 <script src="/comparison.js"></script>
-<script src="/stock-client.js?v=20261218-1"></script>
+<script src="/gallery.js"></script>
+<script src="/stock-client.js?v=20261218-2"></script>
+<script src="/care.js"></script>
 </body>
 </html>

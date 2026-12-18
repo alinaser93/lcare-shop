@@ -23,6 +23,7 @@
     var n=available(id), b=document.createElement('div');
     b.className='lc-stock'+(n===null?' wait':n===0?' empty':n<=3?' low':'');
     b.dataset.lcStock=id;
+    b.dataset.count=String(n);
     b.setAttribute('role','status');
     var t=document.createElement('div');
     t.textContent=n===null?'جارٍ التحقق من المخزون':n===0?'نفدت الدفعة الحالية':'متبقي '+arabic(n)+' '+(n===1?'قطعة':'قطع')+' من الدفعة الحالية';
@@ -31,6 +32,8 @@
   }
   function setBadge(container,id,before) {
     if(!container)return;
+    var current=container.querySelector('[data-lc-stock]');
+    if(current&&current.dataset.lcStock===id&&current.dataset.count===String(available(id)))return;
     container.querySelectorAll('[data-lc-stock]').forEach(function(x){x.remove();});
     container.insertBefore(badge(id),before||null);
   }
@@ -44,7 +47,8 @@
     tracked.forEach(function(id){
       var cmp=document.querySelector('[data-stock-compare="'+id+'"]');
       var label=cmp&&cmp.querySelector('.cmp-badge'), count=available(id);
-      if(label)label.textContent=count===null?'جارٍ التحقق':count===0?'غير متوفر':'متبقي '+arabic(count);
+      var text=count===null?'جارٍ التحقق':count===0?'غير متوفر':'متبقي '+arabic(count);
+      if(label&&label.textContent!==text)label.textContent=text;
     });
     if(mProd&&isTracked(mProd.id)&&document.getElementById('pModal').classList.contains('on')){
       var body=document.getElementById('mBody'), n=available(mProd.id);setBadge(body,mProd.id,body&&body.querySelector('.modal-price'));
@@ -64,7 +68,22 @@
     if(!force&&fresh())return Promise.resolve(true);
     pending=fetch('/.netlify/functions/stock',{cache:'no-store',signal:AbortSignal.timeout(10000)})
       .then(function(r){if(!r.ok)throw new Error('stock');return r.json();})
-      .then(function(data){if(!data.success||!Array.isArray(data.products))throw new Error('stock');var next={};tracked.forEach(function(id){var p=data.products.find(function(x){return x.id===id;});if(!p||!Number.isInteger(p.available)||p.available<0)throw new Error('stock');next[id]=p.available;});counts=next;refreshedAt=Date.now();repaint();return true;})
+      .then(function(data){
+        if(!data.success||!Array.isArray(data.products))throw new Error('stock');
+        var next={};
+        tracked.forEach(function(id){
+          var p=data.products.find(function(x){return x.id===id;});
+          if(!p||!Number.isInteger(p.available)||p.available<0)throw new Error('stock');
+          next[id]=p.available;
+        });
+        // Every response renews freshness. Only changed counts or recovery
+        // from a stale reading require replacing content on the page.
+        var redraw=!fresh()||tracked.some(function(id){return counts[id]!==next[id];});
+        counts=next;
+        refreshedAt=Date.now();
+        if(redraw)repaint();
+        return true;
+      })
       .catch(function(){if(!fresh()){refreshedAt=0;decorate();}return false;})
       .finally(function(){pending=null;});
     return pending;

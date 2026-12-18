@@ -165,6 +165,13 @@ body {background:var(--ice)}
 #cookieBar .ck-btn {border-radius:26px}
 #pModal .modal-name,#pModal .mtrust span,#coModal .co-head p {color:var(--ink)}
 @media(max-width:760px){
+  :root {--lc-frost:blur(13px) saturate(145%)}
+  /* Use the dialog's own frosted surface instead of also filtering two
+     full-screen scrims underneath it on every frame. */
+  #ov,.modal,#pModal .purchase-bar {backdrop-filter:none;-webkit-backdrop-filter:none}
+  #ov,.modal {transition:opacity .23s,visibility .23s}
+  #pModal .modal-card {transition:transform .26s var(--lc-spring)}
+  #compare {scroll-margin-top:calc(22px + env(safe-area-inset-top))}
   #nav {width:calc(100% - 20px)}
   #nav .nav-in,#nav.small .nav-in {height:60px;padding-inline:16px 8px}
   #nav .logo b {font-size:18px;white-space:nowrap}

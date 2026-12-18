@@ -14,7 +14,9 @@
   const thumbList = document.getElementById('floatingCartThumbs');
   const compare = document.getElementById('compare');
   const catalog = document.getElementById('featured');
-  const compareLink = dock.querySelector('a[href="/cgm/compare/"]');
+  const compareLink = dock.querySelector('a[href="#compare"],a[href="/cgm/compare/"]');
+  // Keep older cached markup in step with the section highlighted by this dock.
+  if (compareLink) compareLink.setAttribute('href','#compare');
   const home = document.getElementById('shopHome');
   const saved = dock.querySelector('[data-saved]');
   let previous, lastButton, drag, ignoreClick = false;
@@ -31,16 +33,19 @@
     if (dock.dataset.section === next) return;
     dock.dataset.section = next;
     for (const [el, name] of [[home,'home'],[saved,'saved'],[compareLink,'compare']]) {
+      if (!el) continue;
       if (name === next) el.setAttribute('aria-current','location');
       else el.removeAttribute('aria-current');
     }
   }
   if ('IntersectionObserver' in window) {
     // Pixel margins matter on tall phones (percentage margins use the root width).
-    let observer;
+    let observer, lastInset;
     function observeSections() {
-      observer?.disconnect();
       const inset = Math.max(0,Math.floor(innerHeight / 2) - 1);
+      if (inset === lastInset) return section();
+      lastInset = inset;
+      observer?.disconnect();
       observer = new IntersectionObserver(section,{rootMargin:'-'+inset+'px 0px'});
       observer.observe(catalog);
       observer.observe(compare);

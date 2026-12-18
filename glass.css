@@ -21,12 +21,19 @@
   --lc-action:linear-gradient(165deg,#ffffff28,transparent 45%,#00141822 80%,#fff1),#09655efa;
   --lc-stroke-btn:inset 0 1px 1px #ffffff7a,inset 0 -1px 2px #003b3761,0 3px 10px #0002;
 }
+/* Android Chrome's default tap overlay is rectangular, even on round controls.
+   Keep native focus outlines and pinch zoom, and provide our own pressed states. */
+:where(a,button,summary,label,select,[role="button"],[onclick]) {
+  -webkit-tap-highlight-color:transparent;
+}
+:where(a,button,summary,[role="button"]) {touch-action:manipulation}
+:where(a,button,summary,[role="button"]):focus-visible {outline:2px solid var(--teal);outline-offset:3px}
+:where(summary,a:not(.btn)):active {color:var(--teal)}
 button.lc-theme {
   -webkit-appearance:none;appearance:none;position:relative;display:grid;place-items:center;
   box-sizing:border-box;flex:none;width:86px;height:44px;min-height:44px;
   padding:0;margin:0;cursor:pointer;touch-action:manipulation;
   color:#28231d;background:none;border:0;border-radius:99px;direction:ltr;
-  -webkit-tap-highlight-color:transparent;
 }
 .lc-theme:focus-visible {outline:2px solid var(--teal);outline-offset:3px}
 .lc-sky {
@@ -110,7 +117,7 @@ button.lc-theme {
 #prodGrid .pcard {border-color:var(--line);background:var(--paper);box-shadow:0 3px 14px #15382c08}
 #prodGrid .pcard .save-product,#prodGrid .pcard .pquick {
   color:var(--ink-s);background:var(--lc-glass);box-shadow:var(--lc-lift);border:1px solid var(--lc-stroke);
-  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)
+  -webkit-backdrop-filter:none;backdrop-filter:none;
 }
 #prodGrid .pcard .save-product[aria-pressed=true] {color:var(--teal)}
 #prodGrid .pcard .pcard-add:not(.soon-bell),#pModal .ms-add,#cart .cart-checkout,
@@ -175,9 +182,8 @@ nav.mcta .dock-wa svg {width:21px;height:21px;display:block}
   box-shadow:inset 0 1px 1px var(--lc-edge),0 2px 5px #0825200d;
   transition:transform .4s var(--lc-spring);
 }
-.mcta:has([data-saved][aria-pressed=true]) .glass-tab {transform:translateX(-100%)}
-.mcta:has([data-saved][aria-pressed=true]) #shopHome {color:var(--ink-s)}
-.mcta:has(a[href="/cgm/compare/"]:active) .glass-tab {transform:translateX(-200%)}
+nav.mcta[data-section="saved"] .glass-tab {transform:translateX(-100%)}
+nav.mcta:has(a[href="#compare"]:active) .glass-tab {transform:translateX(-200%)}
 .mcta:has(.dock-wa:active) .glass-tab {transform:translateX(-300%)}
 #floatingCart {background:var(--lc-action);border-color:#ffffff65;box-shadow:var(--lc-stroke-btn),0 6px 18px #022f2f38;-webkit-backdrop-filter:var(--lc-frost);backdrop-filter:var(--lc-frost)}
 .cart-dock-icon {display:none}
@@ -251,8 +257,16 @@ nav.mcta .dock-wa svg {width:21px;height:21px;display:block}
 #pModal .modal-act {margin:14px 0 15px;align-items:center;gap:10px}
 #pModal .qty-heading {font:700 15px var(--ft);margin-inline-end:auto}
 #pModal .modal-qty {padding:0;height:46px;gap:0;min-width:126px;border-radius:24px;background:var(--teal-soft);border:1px solid var(--line)}
-#pModal .qbtn {width:44px;height:44px;display:grid;place-items:center;border:none;border-radius:50%;font-size:21px;background:transparent;color:var(--teal-d)}
-#pModal .qbtn:is(:hover,:focus-visible) {background:var(--lc-lens)}
+#pModal .qbtn {
+  width:44px;height:44px;display:grid;place-items:center;border:none;border-radius:50%;
+  font-size:21px;background:transparent;color:var(--teal-d);
+  transition:background-color .16s,scale .15s var(--lc-spring);
+}
+@media(hover:hover) {
+  #pModal .qbtn:hover {background:var(--lc-glass)}
+}
+#pModal .qbtn:active {background:var(--lc-glass);scale:.91;transition-duration:.04s}
+:is(#pModal,#cart) .qbtn:focus-visible {outline:2px solid var(--teal);outline-offset:-3px}
 #pModal .qval {min-width:36px;text-align:center}
 #pModal .modal-wa {width:44px;height:44px;border-radius:50%;background:var(--lc-action);box-shadow:var(--lc-stroke-btn)}
 #pModal .mtrust {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:12px 0;border-block:1px solid var(--line);margin-bottom:12px}

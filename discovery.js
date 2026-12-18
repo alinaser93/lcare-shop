@@ -18,11 +18,18 @@ const productAliases = new Map([
   ['koumd','حافظة حقيبة شنطة انسولين'],
   ['efridge','ثلاجة حافظة انسولين تبريد']
 ]);
+const searchIndex=new WeakMap();
 function matchesProduct(p,terms) {
+  if(!terms.length)return true;
   // The legacy purchase anchor #dexcom7 is not the name of the product.
-  const key=p.id==='dexcom7'?'':p.id;
-  const haystack=normalizeProductSearch([p.name,p.catName,key,productAliases.get(p.id)].join(' '));
-  const compact=haystack.replaceAll(' ','');
+  let index=searchIndex.get(p);
+  if(!index||index.name!==p.name||index.category!==p.catName){
+    const key=p.id==='dexcom7'?'':p.id;
+    const haystack=normalizeProductSearch([p.name,p.catName,key,productAliases.get(p.id)].join(' '));
+    index={name:p.name,category:p.catName,haystack,compact:haystack.replaceAll(' ','')};
+    searchIndex.set(p,index);
+  }
+  const {haystack,compact}=index;
   return terms.every(term=>haystack.includes(term) || (term.length>2 && compact.includes(term)));
 }
 
@@ -43,9 +50,13 @@ const storefront=(()=>{
     if(Array.isArray(data))data.filter(id=>typeof id==='string').forEach(id=>saved.add(id));
   } catch {}
   let active='',savedOnly=false,categoryKey='',lastMarkup=null;
+  const cards=new Map();
   function syncSaved(){
-    document.querySelectorAll('[data-saved]').forEach(b=>b.setAttribute('aria-pressed',String(savedOnly)));
-    document.querySelectorAll('[data-saved-count]').forEach(s=>s.textContent=arq(saved.size));
+    document.querySelectorAll('[data-saved]').forEach(b=>{
+      if(b.getAttribute('aria-pressed')!==String(savedOnly))b.setAttribute('aria-pressed',String(savedOnly));
+    });
+    const count=arq(saved.size);
+    document.querySelectorAll('[data-saved-count]').forEach(s=>{if(s.textContent!==count)s.textContent=count;});
   }
   function saveButton(p){
     const marked=saved.has(p.id);
@@ -57,6 +68,7 @@ const storefront=(()=>{
     if(saved.has(id))saved.delete(id);else saved.add(id);
     try{sessionStorage.setItem(savedKey,JSON.stringify([...saved]));}catch{}
     button.setAttribute('aria-pressed',String(saved.has(id)));
+    cards.delete(id);
     lastMarkup=null;
     syncSaved();
     if(savedOnly){
@@ -92,7 +104,10 @@ const storefront=(()=>{
         `<button type="button" data-cat="${id}" aria-controls="prodGrid"><img width="76" height="76" alt="" src="/images/products/${file}"><span>${name}</span></button>`).join('');
     }
     if(!available.some(c=>c[0]===active))active='';
-    filters.querySelectorAll('[data-cat]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===active)));
+    filters.querySelectorAll('[data-cat]').forEach(b=>{
+      const value=String(b.dataset.cat===active);
+      if(b.getAttribute('aria-pressed')!==value)b.setAttribute('aria-pressed',value);
+    });
     filters.hidden=!available.length;
   }
   function render(){
@@ -102,7 +117,7 @@ const storefront=(()=>{
     const found=items.filter(p=>(!active||p.cat===active)&&(!savedOnly||saved.has(p.id))&&matchesProduct(p,terms))
       .sort((a,b)=>Number(!!a.soon)-Number(!!b.soon));
     const title=savedOnly?'المفضلة':active?categories.find(c=>c[0]===active)[1]:terms.length?'نتائج البحث':'كل المنتجات';
-    $('resultTitle').textContent=title;
+    if($('resultTitle').textContent!==title)$('resultTitle').textContent=title;
     const count=arq(found.length);
     const quantity=found.length===0?'':found.length===1?'منتج واحد':found.length===2?'منتجان':count+(found.length>2&&found.length<11?' منتجات':' منتجًا');
     if($('resultCount').textContent!==quantity)$('resultCount').textContent=quantity;
@@ -114,16 +129,25 @@ const storefront=(()=>{
     // Inventory polling must not interrupt a keyboard user, or reset the page position.
     const focused=document.activeElement;
     const index=grid.contains(focused)?[...grid.querySelectorAll('button,a')].indexOf(focused):-1;
-    const markup=found.map((p,i)=>prodCard(p,i,true)).join('');
+    const parts=found.map((p,i)=>prodCard(p,i,true));
+    const markup=parts.join('');
     if(lastMarkup===markup)return;
     lastMarkup=markup;
-    grid.innerHTML=markup;
-    grid.querySelectorAll('.pcard').forEach((card,i)=>{
-      const p=found[i];
-      card.querySelector('.save-product').setAttribute('aria-label','المفضلة، '+p.name);
-      card.querySelector('.pquick').setAttribute('aria-label','تفاصيل '+p.name);
-      card.querySelector('.pcard-add').setAttribute('aria-label',(p.soon?'نبّهني عند توفر ':'أضف للسلة، ')+p.name);
-    });
+    // Filtering can reuse the actual image and button nodes. Compare the
+    // complete card first so a change in price or availability always wins.
+    if(found.every((p,i)=>cards.get(p.id)?.html===parts[i])){
+      grid.replaceChildren(...found.map(p=>cards.get(p.id).node));
+    }else{
+      grid.innerHTML=markup;
+      grid.querySelectorAll('.pcard').forEach((card,i)=>{
+        const p=found[i];
+        cards.set(p.id,{html:parts[i],node:card});
+        const name=card.querySelector('.pcard-name').textContent;
+        card.querySelector('.save-product').setAttribute('aria-label','المفضلة، '+name);
+        card.querySelector('.pquick').setAttribute('aria-label','تفاصيل '+name);
+        card.querySelector('.pcard-add').setAttribute('aria-label',(p.soon?'نبّهني عند توفر ':'أضف للسلة، ')+name);
+      });
+    }
     if(index>=0)grid.querySelectorAll('button,a')[index]?.focus({preventScroll:true});
   }
   filters.addEventListener('click',event=>{
