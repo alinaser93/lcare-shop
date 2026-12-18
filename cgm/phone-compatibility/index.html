@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  try {
+    if (localStorage.getItem('lcare-store-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch {}
+</script>
 <title>توافق حساس السكر مع الموبايل | ليبرا 3 بلس وسيبيونكس GS1 في العراق</title>
 <meta name="description" content="شلون تعرف إذا حساس السكر يشتغل على الآيفون أو أندرويد؟ افحص توافق ليبرا 3 بلس وسيبيونكس GS1 الأوروبي: طراز الموبايل، إصدار النظام، التطبيق ونسخة الحسّاس في العراق.">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -21,6 +28,8 @@
 <link rel="stylesheet" href="/cgm/guide.css">
 <link rel="stylesheet" href="/cgm/phone.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="/glass.css">
+<script src="/glass.js" defer></script>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -70,9 +79,15 @@
   ]
 }</script>
 </head>
-<body>
+<body class="lc-guide">
 <a class="skip" href="#content">تخطَّ إلى المحتوى</a>
-<header><nav class="wrap" aria-label="التنقل الرئيسي"><a class="logo" dir="ltr" href="/">LCARE <span>IQ</span> Store</a><div class="head-links"><a href="/cgm/compare/">قارن الحسّاسين</a><a href="/">المتجر</a></div></nav></header>
+<header>
+  <nav class="wrap" aria-label="التنقل الرئيسي">
+    <a class="logo" dir="ltr" href="/">LCARE <span>IQ</span> Store</a>
+    <div class="head-links"><a href="/cgm/compare/">قارن الحسّاسين</a><a href="/">المتجر</a></div>
+    <button type="button" class="lc-theme" aria-label="الوضع الليلي" role="switch" aria-checked="false"></button>
+  </nav>
+</header>
 <main class="wrap phone-page" id="content">
   <nav class="crumbs" aria-label="مسار الصفحة"><a href="/">المتجر</a><span aria-hidden="true">/</span><span aria-current="page">توافق الموبايل</span></nav>
   <section class="phone-hero">

@@ -3,6 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  try {
+    if (localStorage.getItem('lcare-store-theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+  } catch {}
+</script>
   <title>حساس ليبرا 3 بلس في العراق | FreeStyle Libre 3 Plus | متجر LCARE IQ</title>
   <meta name="description" content="تعرّف على حساس ليبرا 3 بلس من Abbott ومدة الاستخدام والتفعيل بتقنية NFC. تحقق من توافق الموبايل والنسخة قبل مراجعة السعر والطلب في العراق.">
   <meta name="robots" content="index,follow,max-image-preview:large">
@@ -20,6 +27,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/cgm/guide.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&amp;family=Tajawal:wght@700;800&amp;display=swap">
+<link rel="stylesheet" href="/glass.css">
+<script src="/glass.js" defer></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -41,11 +50,12 @@
 }
   </script>
 </head>
-<body>
+<body class="lc-guide">
 <header>
   <nav class="wrap" aria-label="التنقل الرئيسي">
     <a class="logo" dir="ltr" href="/">LCARE <span>IQ</span> Store</a>
     <a href="/cgm/compare/">مقارنة الحسّاسين</a>
+    <button type="button" class="lc-theme" aria-label="الوضع الليلي" role="switch" aria-checked="false"></button>
   </nav>
 </header>
 <main class="wrap">

@@ -29,7 +29,7 @@ function matchesProduct(p,terms) {
 const storefront=(()=>{
   const categories=[
     ['cgm','الحسّاسات','libre3.webp'],
-    ['protect','حماية الحسّاس','transparent-patch.webp'],
+    ['protect','حماية الحسّاس','transparent-patch-studio.webp'],
     ['cooling','تبريد الإنسولين','coolbag.webp'],
     ['daily','عناية يومية','glucometer.jpg'],
     ['hypo','هبوط السكر','hypo-kit.jpg'],

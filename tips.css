@@ -1,0 +1,101 @@
+/* Keep the reading area full width even when cards share a mobile row. */
+#learn .shead{margin-bottom:clamp(20px,3vw,32px)}
+#learn .shead p{color:var(--ink-s);font-size:15px}
+#eduGrid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+  --tip-dim:transparent;--tip-line:rgba(255,255,255,.85);
+  --tip-shadow:0 8px 16px -9px rgba(66,51,38,.17);
+}
+#eduGrid .tip-shield{--tip-color:#b4e8d6;--tip-base:#e8f8ee;--tip-ink:#104f47}
+#eduGrid .tip-trip{--tip-color:#ffceaa;--tip-base:#fff0d8;--tip-ink:#743f24}
+#eduGrid .tip-ice{--tip-color:#bcdcff;--tip-base:#e7f7ff;--tip-ink:#224d77}
+#eduGrid .tip-wipe{--tip-color:#d9c6f7;--tip-base:#f6ebff;--tip-ink:#503c72}
+#eduGrid .tip-card{
+  position:relative;isolation:isolate;min-width:0;
+  display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+  padding:6px 8px 14px;border-radius:24px;overflow:hidden;
+  background:linear-gradient(var(--tip-dim),var(--tip-dim)),
+    radial-gradient(ellipse at 25% 5%,var(--tip-base),transparent 67%),
+    linear-gradient(145deg,var(--tip-color) 43%,var(--tip-base));
+  color:var(--tip-ink);border:1px solid var(--tip-line);box-shadow:var(--tip-shadow);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+}
+#eduGrid .tip-art{display:block;width:min(100%,205px);height:auto;pointer-events:none}
+#eduGrid .tip-title{
+  display:grid;align-items:center;flex:1;max-width:20ch;overflow-wrap:anywhere;
+  font:700 clamp(16px,1.6vw,19px)/1.45 var(--ft);text-align:center;text-wrap:balance;
+}
+#eduGrid .tip-plus{
+  position:absolute;inset-inline-end:10px;top:10px;
+  width:28px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(255,255,255,.34));
+  border:1px solid rgba(255,255,255,.65);box-shadow:0 3px 7px #342e5310;
+}
+#eduGrid .tip-plus::before,#eduGrid .tip-plus::after{
+  content:"";grid-area:1/1;width:12px;height:2px;border-radius:2px;background:currentColor;
+}
+#eduGrid .tip-plus::after{transform:rotate(90deg)}
+#eduGrid .tip-card[aria-expanded=true]{outline:2px solid var(--tip-ink);outline-offset:-3px}
+#eduGrid .tip-card[aria-expanded=true] .tip-plus::after{transform:rotate(0)}
+#eduGrid .tip-panel:not([hidden]){
+  grid-column:1/-1;order:1;display:flex;align-items:center;justify-content:space-between;
+  gap:10px 24px;flex-wrap:wrap;background:var(--paper);color:var(--ink);
+  padding:clamp(14px,2vw,24px);border-radius:20px;border:1px solid var(--line);
+  box-shadow:var(--tip-shadow);scroll-margin-block:88px 100px;
+}
+#eduGrid .tip-panel p{font-size:16px;line-height:1.85;flex:1 1 28em}
+#eduGrid .tip-panel a{
+  display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:44px;
+  padding:7px 16px;background:var(--teal-d);color:#fff;font-weight:600;font-size:15px;
+  border-radius:24px;text-align:center;overflow-wrap:anywhere;
+}
+#eduGrid .tip-panel a span{font-size:19px;line-height:1}
+#eduGrid :is(.tip-card,.tip-panel a):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[data-theme="dark"] #eduGrid{
+  --tip-dim:rgba(12,15,24,.75);--tip-line:rgba(255,255,255,.18);
+  --tip-shadow:0 6px 14px #0002;
+}
+[data-theme="dark"] #eduGrid .tip-card{--tip-ink:#fff}
+[data-theme="dark"] #eduGrid .tip-plus{background:rgba(255,255,255,.1);border-color:#fff5}
+@media(max-width:900px){
+  #eduGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #eduGrid :is(.tip-ice,.tip-wipe){order:2}
+  #eduGrid :is(.tip-ice,.tip-wipe) + .tip-panel:not([hidden]){order:3}
+}
+@media(max-width:520px){
+  #learn .wrap{padding-inline:14px}
+  #eduGrid{gap:10px}
+  #eduGrid .tip-card{padding:5px 5px 12px;border-radius:20px}
+  #eduGrid .tip-plus{width:25px;top:8px;inset-inline-end:8px}
+  #eduGrid .tip-panel a{width:100%}
+}
+@media(max-width:319px){
+  #eduGrid{grid-template-columns:minmax(0,1fr)}
+  #eduGrid .tip-card,#eduGrid .tip-card + .tip-panel:not([hidden]){order:0}
+  #eduGrid .tip-card{flex-direction:row}
+  #eduGrid .tip-art{width:42%}
+  #eduGrid .tip-title{padding-top:24px}
+}
+/* Only the activated illustration moves. No auto-playing motion on scroll. */
+@media(prefers-reduced-motion:no-preference){
+  #eduGrid .tip-card{transition:transform .16s ease}
+  #eduGrid .tip-card:active{transform:scale(.98)}
+  #eduGrid .tip-plus::after{transition:transform .22s ease}
+  #eduGrid .tip-card[aria-expanded=true]::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(115deg,transparent 35%,#fff5 50%,transparent 65%);
+    animation:lc-tip-shine .66s ease-out both;
+  }
+  #eduGrid .tip-move,#eduGrid .tip-stars{transform-box:fill-box;transform-origin:center}
+  #eduGrid [aria-expanded=true] .tip-stars{animation:lc-tip-stars .56s ease-out}
+  #eduGrid .tip-shield[aria-expanded=true] .tip-move{animation:lc-tip-fit .5s ease-out}
+  #eduGrid .tip-trip[aria-expanded=true] .tip-move{animation:lc-tip-fly .62s ease-in-out}
+  #eduGrid .tip-ice[aria-expanded=true] .tip-move{animation:lc-tip-spin .65s ease-out}
+  #eduGrid .tip-wipe[aria-expanded=true] .tip-move{animation:lc-tip-fan .56s ease-out}
+  @keyframes lc-tip-shine{from{transform:translateX(-90%)}to{transform:translateX(90%)}}
+  @keyframes lc-tip-stars{50%{transform:scale(1.14)}}
+  @keyframes lc-tip-fit{42%{transform:scale(1.14)}74%{transform:scale(.95)}}
+  @keyframes lc-tip-fly{28%{transform:translate(-6px,3px)}61%{transform:translate(17px,-13px) rotate(-7deg)}}
+  @keyframes lc-tip-spin{to{transform:rotate(120deg)}}
+  @keyframes lc-tip-fan{46%{transform:translate(-8px,-6px) rotate(-12deg)}}
+}

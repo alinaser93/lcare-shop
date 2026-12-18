@@ -117,9 +117,6 @@ body:has(#ov.on) .mcta{display:none}
   .shop-top{display:block}
   #shopTitle{font-size:19px;margin-bottom:10px}
   .saved-filter{display:none}
-  body.cart-populated .shop-top{display:grid;gap:6px}
-  body.cart-populated .saved-filter{display:flex}
-  body.cart-populated #shopTitle{margin-bottom:0}
   body:has(#prodSearch:focus) .mcta{display:none}
 }
 @media(max-width:375px){
