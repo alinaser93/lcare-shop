@@ -3,6 +3,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font:15px/1.75 "Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(ellipse at 10% 0%,var(--tint),transparent 60%),var(--page);margin:0;color:var(--ink);min-height:100dvh;overflow-wrap:anywhere}
 [hidden]{display:none!important}
+.mobile-points{background:var(--tint);padding:12px 14px;border-radius:20px;margin:14px 0}
+.mobile-points summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.mobile-points output{display:block;user-select:all;letter-spacing:.14em;text-align:center;font-size:1.45rem;font-weight:750;line-height:2.2;background:var(--glass);border-radius:14px;margin:8px 0}
+.mobile-points a{display:block;text-align:center;padding:12px 4px;color:var(--teal);font-weight:700}
+.mobile-points button,.mobile-points input{box-sizing:border-box;max-width:100%;width:100%}
 header,main{max-width:500px;margin:auto;padding:14px 18px}
 header{display:flex;align-items:center;justify-content:space-between;padding-bottom:0}
 header b{font-size:18px;font-weight:900}em{font-style:normal;color:var(--gold)}

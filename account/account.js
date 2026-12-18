@@ -301,6 +301,50 @@
   const node=(tag,text,cls='')=>{
     const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
   };
+  function mobilePoints(perks,balance){
+    if(!auth?.session)return;
+    if(balance.linked_elsewhere){
+      perks.append(node('p','نقاط مبيعات واتساب مرتبطة بحساب Google. سجّل الدخول به لعرضها.'));
+      return;
+    }
+    if(method==='whatsapp'||balance.paired){
+      perks.append(node('p','نقاط مشتريات واتساب الجديدة تدخل بهذا الرصيد بعد تسجيل البيع والمزامنة. التعويض والمرتجع ما يضيفون نقاط.'));
+      return;
+    }
+    if(method!=='google')return;
+    const section=node('details','','mobile-points');
+    section.open=location.hash==='#points';
+    const heading=node('summary','اشتريت من واتساب؟ اربط نقاطك');
+    const form=node('form',''),label=node('label','رقم واتساب اللي طلبت منه'),input=node('input','');
+    input.type='tel';input.dir='ltr';input.placeholder='07XX XXX XXXX';input.autocomplete='off';input.required=true;
+    label.append(input);
+    const start=node('button','إنشاء رقم مطابقة','primary'),result=node('div','');
+    result.setAttribute('role','status');
+    form.append(label,start,result);
+    section.append(heading,node('p','اربط نقاط المبيعات الجديدة بحساب Google هذا مرّة واحدة. ما تنتقل محادثاتك أو تفاصيل طلباتك. نراجع الرقم في محادثة الشراء بعد تسجيل البيع.'),form);
+    perks.append(section);
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const mobile=normalizeMobile(input.value),tag=auth?.session;
+      if(!tag||start.disabled)return;
+      if(!/^9647\d{9}$/.test(mobile)){result.textContent='اكتب رقم عراقي يبدأ بـ 07.';return;}
+      start.disabled=true;result.textContent='لحظة…';
+      try{
+        const data=await provider({op:'pair',session:tag,mobile});
+        if(!section.isConnected||auth?.session!==tag)return;
+        if(!data?.ok||!/^\d{10}$/.test(data.code))throw Error();
+        input.value='';label.hidden=true;start.hidden=true;
+        const code=node('output',data.code),open=node('a','افتح محادثة المتجر');
+        code.dir='ltr';
+        open.href='https://wa.me/9647748600445';open.target='_blank';open.rel='noopener noreferrer';
+        const reload=node('button','تحديث الرصيد');
+        reload.type='button';reload.onclick=()=>request('login',auth);
+        result.replaceChildren(node('strong','رقم المطابقة صالح ١٥ دقيقة'),code,
+          node('p','انسخ الرقم أعلاه وأرسله بنفسك للمتجر من واتساب الطلب. لا ترسل أي رمز دخول أو تحقق يصلك برسالة.'),open,reload);
+      }catch{result.textContent='تعذّر إنشاء رقم المطابقة. انتظر دقيقة وحاول مجدداً.';}
+      finally{start.disabled=false;}
+    };
+  }
   function draw(data){
     const perks=$('loyalty'), balance=data.loyalty;
     perks.replaceChildren();
@@ -316,6 +360,7 @@
       const number=n=>n.toLocaleString('ar-IQ');
       perks.append(node('strong',number(balance.units)+label),progress);
       if(!ready&&cash)perks.append(node('small','باقي '+number(balance.target-balance.units)+' نقطة على الخصم.'));
+      if(cash)mobilePoints(perks,balance);
       perks.append(node('p',cash?'لكل ١٠٠٠ د.ع من قيمة المنتجات المؤكدة نقطة. استبدل ٥٠٠ نقطة بخصم ٥٠٠٠ د.ع على طلبك التالي.':'لكل ٥ طلبات مؤكدة تحصل على توصيل مجاني مرّة واحدة لطلبك التالي.'));
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
@@ -325,11 +370,11 @@
       const card=node('article','','card');
       const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];
       const date=new Date(order.date).toLocaleDateString('ar-IQ',{day:'numeric',month:'long',year:'numeric'});
-      card.append(node('h2',date),node('p',state));
+      card.append(node('h2',date),node('p',order.status==='bought'&&order.delivered?'تم الاستلام':state));
       for(const item of order.items){
         const row=node('div','','line');
         row.append(node('strong',item.name),node('small','الكمية '+item.qty));
-        if(order.status==='bought'){
+        if(order.status==='bought'&&order.delivered){
           const group=node('div','','stars');
           group.setAttribute('role','group');group.setAttribute('aria-label','تقييم '+item.name);
           const rate=stars=>request('rate',auth,{receipt:order.ref,sku:item.id,stars});
@@ -396,6 +441,7 @@
     send('lc-ready');
   }else{
     if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';
+    show('purchase-note',location.hash==='#points');
     switchTo(location.hash==='#reminder');startProvider();
   }
 })();

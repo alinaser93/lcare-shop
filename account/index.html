@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <title>طلباتي وتذكيراتي | LCARE IQ</title>
-<link rel="stylesheet" href="account.css">
-<script defer src="account.js"></script>
+<link rel="stylesheet" href="account.css?v=pos1">
+<script defer src="account.js?v=pos1"></script>
 </head>
 <body>
 <header><b dir="ltr">LCARE <em>IQ</em></b><button class="icon" id="exit" aria-label="إغلاق">×</button></header>
@@ -17,6 +17,7 @@
   </div>
   <section id="auth">
     <h1 id="title">الدخول إلى طلباتي</h1>
+    <p id="purchase-note" hidden>اشتريت من واتساب؟ ادخل بحساب Google، واختَر «اربط نقاطك» واتبع خطوات المطابقة من رقم الشراء. ما تحتاج ترسل رمز دخول لأي شخص.</p>
     <div class="point-intro">
       <strong>٥٠٠ نقطة تمنحك خصم ٥٬٠٠٠ د.ع</strong>
       <p>اربط طلبك واحصل على نقطة لكل ١٬٠٠٠ د.ع كاملة من قيمة المنتجات في كل طلب يؤكّده المتجر. التوصيل خارج الحسبة.</p>
@@ -94,7 +95,7 @@
     <div id="loyalty" hidden></div>
     <div id="history"></div>
     <button class="soft" id="logout">تسجيل الخروج</button>
-    <details><summary>إدارة الحساب</summary><p>حذف الحساب يزيل ربط الطلبات والتقييمات ويحافظ على سجلات الطلب الأصلية بالمتجر.</p>
+    <details><summary>إدارة الحساب</summary><p>حذف الحساب يلغي نقاطه وربط الطلبات والتقييمات. تبقى سجلات الطلب الأصلية بالمتجر.</p>
       <button class="danger" id="delete">حذف حسابي</button>
       <div id="confirm" hidden><p>الحذف نهائي. تريد المتابعة؟</p><button id="cancel-delete">إلغاء</button><button id="erase" class="danger">تأكيد الحذف</button></div>
     </details>
@@ -113,7 +114,7 @@
         <a id="google" target="_blank" rel="noopener noreferrer" href="https://calendar.google.com/calendar/render">افتح في تقويم Google</a>
       </form>
     </div>
-    <p>افتح الملف واحفظ الموعد في التقويم وفعّل إشعاراته. إذا اخترت Google، ينفتح الموعد هناك حتى تحفظه بنفسك. المتجر ما يرسل رسائل تذكير.</p>
+    <p>افتح الملف واحفظ الموعد في التقويم وفعّل إشعاراته. إذا اخترت Google، ينفتح الموعد هناك حتى تحفظه بنفسك. إضافة الموعد للتقويم ما تفعّل تذكير واتساب. تذكير واتساب يحتاج موافقتك بشكل منفصل.</p>
   </section>
   <div id="message" role="status" aria-live="polite" hidden></div>
 </main>

@@ -1311,6 +1311,11 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/gallery.css">
 <link rel="stylesheet" href="/care.css">
 <link rel="stylesheet" href="/picker.css">
+<style>
+#coModal .co-reminder{display:flex;align-items:flex-start;gap:11px;padding:12px 4px;margin:4px 0 9px;cursor:pointer;font-size:.92rem;font-weight:700;line-height:1.65}
+#coModal .co-reminder input{width:21px;height:21px;flex:none;accent-color:#00786d;margin:2px 0}
+#coModal .co-reminder small{display:block;font-weight:500;font-size:.83rem;opacity:.88}
+</style>
 </head>
 <body>
 
@@ -1949,6 +1954,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <details class="co-pay-choice" id="coPayChoice"><summary>طريقة الدفع <small id="coPayName">الدفع عند الاستلام</small></summary>
       <div class="co-pay-extra"><div class="pay-opts" id="payOpts"></div><div id="payReveal"></div></div>
     </details>
+    <label class="co-reminder"><input type="checkbox" id="coReminder" autocomplete="off"><span>ذكّروني مرة على واتساب بعد الاستلام <small>اختياري. نتفق على الموعد، وتكدر تلغي بالتواصل ويّانا.</small></span></label>
     <button class="co-submit" id="coSubmitBtn" type="button" onclick="submitOrder()"><span id="coSubmitTxt">إرسال الطلب للمراجعة</span></button>
     <div id="coResult" role="status" aria-live="polite"></div>
     <div class="co-reassure" id="coReassure">يظهر رقم طلبك هنا بعد حفظه. يراجع المتجر التوفّر قبل تأكيد الشحن.</div>
@@ -3133,6 +3139,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/liquid.js"></script>
 <script src="/comparison.js"></script>
 <script src="/gallery.js"></script>
+<script src="/order-options.js"></script>
 <script src="/picker.js"></script>
 <script src="/stock-client.js?v=20261218-4"></script>
 <script src="/care.js"></script>

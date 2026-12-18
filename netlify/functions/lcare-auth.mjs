@@ -2,6 +2,7 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
+import {ownerOf,phoneOwner,hash,submit} from '../lib/pos.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -171,6 +172,14 @@ export default async function handler(req,context){
   }
   if(!active||state.tag!==body.session)return fail();
   if(body.op==='logout')return send({ok:true},200,'');
+  if(body.op==='pair'){
+    if(state.waMobile||!iraqi(body.mobile))return fail(400);
+    try{
+      const code=String(randomInt(10000000000)).padStart(10,'0');
+      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof:hash(body.mobile+':'+code)});
+      return send({ok:true,code});
+    }catch{return send({ok:false});}
+  }
   if(!['login','create','rate','delete'].includes(body.op))return fail(400);
   const input={op:body.op,access_key:state.key};
   if(body.op==='create'||body.op==='rate'){
