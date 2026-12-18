@@ -211,6 +211,14 @@ input,select,textarea,button{font-family:inherit}
 .order-report td,.order-report th{padding:7px 2px;border-top:1px solid var(--line);text-align:center}
 .order-report th:first-child{width:37%;text-align:right}
 .order-report td:last-child{color:var(--teal-d);font-weight:800}
+.pair-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px;padding:4px 0 14px;font-weight:600;font-size:13px}
+.pair-form label{display:grid;gap:6px;min-width:0}
+.pair-form input:not([type=checkbox]){width:100%;min-width:0;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid var(--line);border-radius:10px}
+.pair-form .pair-proof{grid-column:1/-1;grid-template-columns:auto 1fr;align-items:center;line-height:1.7;min-height:44px}
+.pair-form button{min-height:44px}
+.pair-form button:disabled{opacity:.55;cursor:wait}
+.pair-form [role=status]{align-self:center;line-height:1.6}
+.pair-form [role=status]:empty{display:none}
 .fulfilment{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px;background:var(--paper);border-radius:12px;font-size:13px}
 .fulfilment .delivery-state{flex:auto;font-weight:700;color:var(--teal-d)}
 .fulfilment small,.schedule{flex-basis:100%}
@@ -314,6 +322,22 @@ input,select,textarea,button{font-family:inherit}
         <thead><tr><th scope="col">المصدر</th><th scope="col">معلّق</th><th scope="col">مؤكّد</th><th scope="col">مسلّم</th></tr></thead>
         <tbody id="orderSources"></tbody>
       </table>
+    </details>
+    <details class="an-box order-report" id="staffPair" hidden>
+      <summary>ربط رقم واتساب بحساب النقاط</summary>
+      <p>للموظف فقط. افتح محادثة الشراء الأصلية وتحقّق من رقم المرسل في واتساب. أدخل هذا الرقم ورمز الربط الذي أرسله الزبون. تنتهي صلاحية الرمز بعد ١٥ دقيقة من إنشائه.</p>
+      <p><strong>رمز الربط من ١٠ أرقام. لا تطلب أو تدخل رمز تسجيل الدخول (OTP) من أي خدمة.</strong></p>
+      <form id="pairForm" class="pair-form" autocomplete="off" method="post">
+        <label>رقم مرسل الرسالة
+          <input id="pairMobile" type="tel" dir="ltr" inputmode="tel" maxlength="24" autocomplete="off" placeholder="07XX XXX XXXX" required>
+        </label>
+        <label>رمز الربط
+          <input id="pairCode" type="text" dir="ltr" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="••••• •••••" required>
+        </label>
+        <label class="pair-proof"><input class="chk-lg" type="checkbox" id="pairProof" required>تأكدت أن الرسالة وصلت من هذا الرقم نفسه في محادثة الشراء الفعلية، وأن الزبون يطلب الربط.</label>
+        <button class="btn btn-teal" type="submit">اعتماد الربط</button>
+        <span id="pairResult" role="status" aria-live="polite"></span>
+      </form>
     </details>
     <div class="toolbar">
       <div class="search"><input id="oq" placeholder="🔍 ابحث بالاسم أو الهاتف…" oninput="renderOrders()"></div>
@@ -1480,5 +1504,6 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&$('gate').style.dis
 // بدء
 checkAuth();
 </script>
+<script src="/admin-pair.js"></script>
 </body>
 </html>
