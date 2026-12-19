@@ -2,7 +2,8 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
-import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice,mySensors} from '../lib/pos.mjs';
+import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice,mySensors,myStock,linkedAlertCleanup} from '../lib/pos.mjs';
+import {validStockRequest} from '../lib/restock.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -225,9 +226,17 @@ export default async function handler(req,context){
   }
   if(!active||state.tag!==body.session)return fail();
   if(body.op==='logout')return send({ok:true},200,'');
-  if(body.op==='sensors'){
-    if(Object.keys(body).sort().join(',')!=='op,session')return fail(400);
-    try{return send(await mySensors(ownerOf(state.key)));}
+  if(['stock-list','stock-watch','stock-cancel'].includes(body.op)){
+    if(!validStockRequest(body))return fail(400);
+    try{return send(await myStock(body,state));}
+    catch{return unavailable();}
+  }
+  if(['sensors','sensor-today','sensor-undo'].includes(body.op)){
+    const editing=body.op!=='sensors';
+    if(Object.keys(body).sort().join(',')!==(editing?'op,session,token':'op,session')||
+       editing&&(typeof body.token!=='string'||!/^[a-f0-9]{64}$/.test(body.token)))return fail(400);
+    const change=editing?{op:body.op,token:body.token,expires:state.exp*1000}:undefined;
+    try{return send(await mySensors(ownerOf(state.key),change));}
     catch{return send({ok:false});}
   }
   if(body.op==='pair'){
@@ -246,8 +255,11 @@ export default async function handler(req,context){
       return send({ok:true,code,review});
     }catch{return send({ok:false});}
   }
-  if(!['login','create','rate','delete'].includes(body.op))return fail(400);
-  const input={op:body.op,access_key:state.key};
+  const cartReward=body.op==='cart-reward';
+  if(cartReward){
+    if(Object.keys(body).sort().join(',')!=='op,session')return fail(400);
+  }else if(!['login','create','rate','delete'].includes(body.op))return fail(400);
+  const input={op:cartReward?'login':body.op,access_key:state.key};
   if(body.op==='create'||body.op==='rate'){
     if(typeof body.receipt!=='string'||!/^ord_[a-f0-9]{24}$/.test(body.receipt))return fail(400);
     input.receipt=body.receipt;
@@ -262,12 +274,27 @@ export default async function handler(req,context){
     }
   }
   try{
+    const clearAlerts=body.op==='delete'?await linkedAlertCleanup(state):undefined;
     const res=await fetch(member,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},
       body:JSON.stringify(input),redirect:'error',signal:AbortSignal.timeout(7500)});
     if(!res.ok)return fail(502);
     const data=await res.json();
     if(!data?.ok)return send({ok:false});
-    if(body.op==='delete')return send({ok:true},200,'');
+    if(cartReward){
+      // The storefront only needs a verified points balance. Never forward
+      // account orders, linked numbers or review details to the cart.
+      if(state.exp<=instant())return fail();
+      const b=data.loyalty;
+      if(b?.plan!=='points'||b.target!==500||!Number.isSafeInteger(b.units)||b.units<0)return send({ok:false});
+      return send({ok:true,units:b.units,target:b.target});
+    }
+    if(body.op==='delete'){
+      if(clearAlerts)try{
+        const cleanup=clearAlerts();
+        if(context?.waitUntil)context.waitUntil(cleanup);else await cleanup;
+      }catch{/* Never retry a committed deletion. */}
+      return send({ok:true},200,'');
+    }
     if(!Array.isArray(data.orders))return fail(502);
     return send({ok:true,orders:data.orders,loyalty:data.loyalty});
   }catch{return fail(502);}

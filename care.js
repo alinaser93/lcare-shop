@@ -11,8 +11,9 @@
     if(!door)return;
     clearTimeout(badgeTimer);
     door.setAttribute('aria-current',String(active));
+    document.dispatchEvent(new CustomEvent('lc-stock-member',{detail:active}));
     door.setAttribute('aria-label',active?'طلباتي ونقاطي':'تسجيل الدخول إلى طلباتي ونقاطي');
-    if(!active)portrait?.clear();
+    if(!active){portrait?.clear();window.lcClearBundles?.();}
     if(active)badgeTimer=setTimeout(()=>badge(false),Math.max(0,Math.min(expiresIn,7200))*1000);
   }
   const restore=()=>portrait?.load(undefined,seconds=>badge(seconds>0,seconds));
@@ -81,6 +82,10 @@
       else badge(false);
     }
     else if(message?.type==='lc-close')close();
+    else if(message?.type==='lc-sensor-bundles'&&['libre3','dexcom7'].includes(message.sku)){
+      if(typeof window.lcOpenBundles!=='function')return;
+      close();window.lcOpenBundles(message.sku);
+    }
     else if(message?.type==='lc-sensor-open'&&['libre3','dexcom7'].includes(message.sku)){
       const sku=message.sku;
       if(typeof openModal!=='function'||!PRODUCTS.some(item=>item.id===sku)){

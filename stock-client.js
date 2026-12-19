@@ -62,9 +62,12 @@
       document.querySelectorAll('#mBody .modal-add,#mBody .modal-wa,#mSticky .ms-add:not(.ms-notify)').forEach(function(b){b.disabled=n===null||n===0;});
       if(!body.querySelector('.lc-stock-note')){var note=document.createElement('p');note.className='lc-stock-note';note.textContent='نراجع التوفّر بعد استلام طلبك من الموقع. إضافة المنتج للسلة لا تحجز الكمية.';body.appendChild(note);}
     }
-    document.querySelectorAll('.plan-cta').forEach(function(b){var m=(b.getAttribute('onclick')||'').match(/addPlan\('([^']+)'\)/);if(m&&isTracked(m[1])){var n=available(m[1]);b.disabled=n===null||planMonths*2>n;}});
+    document.querySelectorAll('[data-plan-add]').forEach(function(b){
+      var id=b.dataset.planAdd;
+      if(isTracked(id)){var n=available(id);b.disabled=n===null||planMonths*2>n;}
+    });
   }
-  function repaint() { apply();original.renderProds();original.renderPlans();decorate();if(typeof reveals==='function')reveals(); }
+  function repaint() { apply();original.renderProds();original.renderPlans(available);decorate();if(typeof reveals==='function')reveals(); }
   function refresh(force) {
     if(pending)return pending;
     if(!force&&fresh())return Promise.resolve(true);
@@ -86,7 +89,7 @@
         if(redraw)repaint();
         return true;
       })
-      .catch(function(){if(!fresh()){refreshedAt=0;decorate();}return false;})
+      .catch(function(){if(!fresh()){refreshedAt=0;original.renderPlans(available);decorate();}return false;})
       .finally(function(){pending=null;});
     return pending;
   }
@@ -98,7 +101,7 @@
     return true;
   }
   renderProds=function(){apply();original.renderProds();decorate();};
-  renderPlans=function(){apply();original.renderPlans();decorate();};
+  renderPlans=function(){apply();original.renderPlans(available);decorate();};
   openModal=function(id){apply();original.openModal(id);decorate();};
   pickCond=function(id){original.pickCond(id,available);};
   addCart=function(id,qty,src,noFly,pOv){qty=qty||1;if(!allow(id,itemQty(id)+qty))return false;return original.addCart(id,qty,src,noFly,pOv);};

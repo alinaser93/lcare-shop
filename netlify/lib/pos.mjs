@@ -1,6 +1,8 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {EncryptJWT,jwtDecrypt} from 'jose';
 import {sensorPlan} from './sensors.mjs';
+import {restock} from './restock.mjs';
+import {catalog} from './availability.mjs';
 const db='https://fzddljgjdzbeeunvxopi.supabase.co/rest/v1/rpc/lc_shop_sync';
 const gateway='https://n8n-m4fm.srv2059868.hstgr.cloud/webhook/lcare-store-points-v1';
 const publicKey='sb_publishable_z10_NjOSfTic_jXYsOi83w_oksPTi4h';
@@ -25,7 +27,26 @@ async function post(url,headers,body){
 }
 export const submit=entries=>post(db,{apikey:publicKey},{capability:proof('write'),entries});
 const bot=body=>post(gateway,{'x-lcare-proof':proof('read')},body);
-export const mySensors=owner=>sensorPlan(owner,{submit,bot,phoneOwner});
+export const mySensors=(owner,change)=>sensorPlan(owner,{submit,bot,phoneOwner},change);
+export const myStock=(body,state)=>restock(body,{
+  owner:ownerOf(state.key),waMobile:state.waMobile,expires:state.exp*1000
+},{submit,bot,phoneOwner,catalog});
+// Capture only the approved number's opaque identifier before account deletion
+// drops the link. Optional alert cleanup can never prevent deleting the account.
+export async function linkedAlertCleanup(state){
+  if(state.waMobile)return;
+  let timer;
+  try{
+    const grant=await Promise.race([
+      submit({op:'sensor-access',owner:ownerOf(state.key)}),
+      new Promise(resolve=>{timer=setTimeout(resolve,2200);})
+    ]);
+    const owner=grant?.mobileOwner;
+    if(typeof owner!=='string'||!/^[a-f0-9]{64}$/.test(owner)||owner===phoneOwner('9647748600445'))return;
+    return ()=>bot({mode:'restock',op:'clear',owner}).then(()=>{},()=>{});
+  }catch{/* Deletion remains available when the optional lookup fails. */}
+  finally{clearTimeout(timer);}
+}
 function normalizeSales(sales){
   if(!Array.isArray(sales))throw Error('Invalid response');
   const seen=new Set();

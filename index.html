@@ -1099,32 +1099,35 @@ table.rcpt-tbl{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:
 }
 
 /* ===== MONTHLY PLANS ===== */
-.dur-wrap{display:flex;justify-content:center;margin:6px 0 26px}
-.dur-seg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--warm);border:1px solid var(--line);border-radius:999px;padding:5px;width:min(420px,100%);box-shadow:inset 0 1px 3px rgba(28,24,19,.05)}
-.dur-ind{position:absolute;top:5px;bottom:5px;right:5px;width:calc((100% - 10px)/3);background:var(--paper);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 16px rgba(28,24,19,.10);transition:transform .3s var(--e)}
-.dur-btn{position:relative;z-index:1;background:none;border:0;padding:9px 6px;border-radius:999px;cursor:pointer;font-family:var(--fs);display:grid;gap:1px;color:var(--ink-s)}
-.dur-btn b{font-size:13.5px;font-weight:800;color:inherit}
-.dur-btn small{font-size:10px;opacity:.75}
-.dur-btn.on{color:var(--teal-d)}
-.plans{display:grid;gap:16px}
-@media(min-width:760px){.plans{grid-template-columns:repeat(3,1fr)}}
-.plan{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px 20px;display:flex;flex-direction:column;gap:9px;box-shadow:0 14px 36px rgba(28,24,19,.05);position:relative}
-.plan-top{border-color:var(--teal);box-shadow:0 18px 44px rgba(15,118,110,.13)}
-.plan-top::before{content:'⭐ ننصح به';position:absolute;top:-11px;right:18px;background:var(--teal);color:#fff;font-size:10px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.2px}
-.plan-head{display:flex;align-items:center;justify-content:space-between}
-.plan-label{font-size:12px;font-weight:800;color:var(--ink-s)}
-.plan-badge{background:var(--teal-pale);color:var(--teal-d);font-size:10px;font-weight:800;padding:4px 11px;border-radius:999px}
-.plan-name{font-family:var(--ft);font-size:19px;font-weight:800;color:var(--ink);margin:0}
-.plan-pitch{font-size:12.5px;color:var(--ink-m);margin:0;line-height:1.7}
-.plan-price{margin-top:4px}
-.plan-price b{font-family:var(--ft);font-size:30px;font-weight:800;color:var(--ink)}
-.plan-price small{font-size:12px;color:var(--ink-s);font-weight:700}
-.plan-total{font-size:12px;color:var(--ink-s);min-height:18px}
-.plan-save{color:var(--teal-d);font-weight:800}
-.plan-feat{font-size:11.5px;color:var(--ink-f);background:var(--warm);border:1px dashed var(--line);border-radius:12px;padding:8px 12px;line-height:1.7}
-.plan-cta{width:100%;margin-top:4px}
-.plan-more{background:none;border:0;color:var(--teal-d);font-family:var(--fs);font-size:12px;font-weight:800;cursor:pointer;padding:6px;text-decoration:underline;text-underline-offset:3px}
-.plans-note{text-align:center;color:var(--ink-f);font-size:11.5px;margin-top:18px;line-height:1.8;max-width:560px;margin-inline:auto}
+#bundles{scroll-margin-block-start:66px}
+#bundles .shead{margin-bottom:22px}
+#bundles .shead p{max-width:460px;margin-inline:auto}
+#bundles .dur-seg{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--coat),var(--panel);border:1px solid var(--glint);border-radius:27px;padding:4px;width:min(480px,100%);box-shadow:var(--rim);margin:0 auto 21px}
+#bundles .dur-ind{position:absolute;top:4px;bottom:4px;inset-inline-start:4px;width:calc((100% - 8px)/4);background:var(--lc-lens);border-radius:24px;box-shadow:var(--lc-lift);transition:transform .24s var(--e)}
+#bundles .dur-btn{position:relative;background:none;border:0;padding:7px 2px;border-radius:24px;cursor:pointer;font-family:var(--fs);display:grid;gap:1px;color:var(--ink-s);line-height:1.5}
+#bundles .dur-btn b{font-size:clamp(11px,3.55vw,15px);font-weight:800}
+#bundles .dur-btn small{font-size:clamp(10px,3vw,12px)}
+#bundles .dur-btn.on{color:var(--teal-d)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px;max-width:880px;margin-inline:auto}
+.plans:has(>:nth-child(3)){max-width:1100px}
+.plan{border-radius:26px;padding:clamp(14px,4.6vw,24px);display:flex;flex-direction:column;gap:12px;min-width:0}
+#bundles .plan.chosen{box-shadow:var(--lc-lift),0 0 0 2px var(--teal)}
+#bundles .plan-head{display:flex;gap:12px;align-items:center}
+#bundles .plan-head img{width:clamp(56px,16vw,72px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:18px;box-shadow:var(--lc-lift)}
+#bundles .plan-name{font-family:var(--ft);font-size:clamp(15px,4.6vw,19px);line-height:1.35;font-weight:800;color:var(--ink);margin:0 0 5px}
+.plan-badge{display:inline-block;background:var(--lc-lens);color:var(--teal-d);font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px}
+.plan-price{display:flex;flex-direction:column;gap:4px;margin-bottom:auto}
+.plan-price div{display:flex;flex-wrap:wrap;gap:2px 10px;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-m)}
+.plan-price .plan-total{border-top:1px solid var(--line);padding-top:9px;margin-top:5px;color:var(--ink);font-weight:750}
+.plan-total b{font:800 clamp(17px,5vw,22px)/1.35 var(--ft)}
+#bundles .plan-save{font-size:12px;color:var(--teal-d);background:var(--teal-soft);padding:8px 12px;border-radius:16px;font-weight:650;line-height:1.65}
+#bundles .plan-actions{display:flex;align-items:center;gap:10px}
+#bundles .plan-cta{flex:1;min-height:46px;padding:10px 12px;font:700 14px/1.45 var(--fs);white-space:normal}
+.plan-more{background:none;border:0;color:var(--teal-d);font:700 13px/1.45 var(--fs);cursor:pointer;min-height:44px;padding:5px;text-decoration:underline;text-underline-offset:4px}
+.plans-note{text-align:center;color:var(--ink-m);font-size:12px;margin-top:15px;line-height:1.8;max-width:570px;margin-inline:auto}
+#bundles button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+#bundles .plan-wait{font-weight:650;text-align:center;color:var(--ink-s);padding:12px}
+@media(prefers-reduced-motion:reduce){#bundles .dur-ind{transition:none}}
 /* ===== CGM COMPARE TABLE ===== */
 .cmp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:20px;border:1px solid var(--line);background:var(--paper);box-shadow:0 18px 44px rgba(28,24,19,.06)}
 table.cmp{width:100%;border-collapse:collapse;min-width:330px;font-family:var(--fs)}
@@ -1250,6 +1253,8 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/care.css">
 <link rel="stylesheet" href="/picker.css">
 <link rel="stylesheet" href="/locale.css?v=portrait1">
+<link rel="stylesheet" href="/cart-reward.css?v=1">
+<link rel="stylesheet" href="/stock-alert.css?v=1">
 <style>
 #coModal .co-reminder{display:flex;align-items:flex-start;gap:11px;padding:12px 4px;margin:4px 0 9px;cursor:pointer;font-size:.92rem;font-weight:700;line-height:1.65}
 #coModal .co-reminder input{width:21px;height:21px;flex:none;accent-color:#00786d;margin:2px 0}
@@ -1322,6 +1327,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
       <a href="/cgm/phone-compatibility/">تأكّد من توافق موبايلك <span aria-hidden="true">←</span></a>
       <div id="sensorPicker" hidden></div>
     </div>
+    <button id="stockInbox" class="stock-inbox" type="button" aria-haspopup="dialog" aria-controls="stockAlerts" hidden translate="no"></button>
     <div class="results-heading">
       <h2 id="resultTitle">كل المنتجات</h2>
       <span id="resultCount" role="status" aria-live="polite"></span>
@@ -1693,19 +1699,18 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 </section>
 
 <!-- BUNDLES / PLANS -->
-<section class="sec" id="bundles">
+<section class="sec" id="bundles" translate="no" aria-labelledby="planTitle">
   <div class="wrap">
-    <div class="shead rv"><span class="eye">باقات شهرية</span><h2>قارن أسعار الباقات</h2><p>اختَر عدد الحسّاسات وراجع السعر. المدة تقريبية وتختلف حسب الموديل والاستخدام.</p></div>
-    <div class="dur-wrap rv">
-      <div class="dur-seg" id="durSeg">
-        <div class="dur-ind" id="durInd"></div>
-        <button class="dur-btn on" onclick="setPlanMonths(1,this)"><b>شهر</b><small>حساسان</small></button>
-        <button class="dur-btn" onclick="setPlanMonths(3,this)"><b>٣ أشهر</b><small>٦ حساسات</small></button>
-        <button class="dur-btn" onclick="setPlanMonths(6,this)"><b>٦ أشهر</b><small>١٢ حساس</small></button>
-      </div>
+    <div class="shead rv"><span class="eye" id="planEye">باقات الحسّاسات</span><h2 id="planTitle">اختَر الكمية المناسبة</h2><p id="planIntro">قارن المدة والسعر مع التوصيل في طلب واحد.</p></div>
+    <div class="dur-seg rv" id="durSeg" role="group" aria-labelledby="planTitle">
+      <div class="dur-ind" id="durInd" aria-hidden="true"></div>
+      <button type="button" class="dur-btn on" aria-pressed="true" onclick="setPlanMonths(1)"><b>شهر</b><small>حسّاسان</small></button>
+      <button type="button" class="dur-btn" aria-pressed="false" onclick="setPlanMonths(2)"><b>شهران</b><small>٤ حسّاسات</small></button>
+      <button type="button" class="dur-btn" aria-pressed="false" onclick="setPlanMonths(3)"><b>٣ أشهر</b><small>٦ حسّاسات</small></button>
+      <button type="button" class="dur-btn" aria-pressed="false" onclick="setPlanMonths(6)"><b>٦ أشهر</b><small>١٢ حسّاسًا</small></button>
     </div>
-    <div class="plans" id="plansGrid"></div>
-    <p class="plans-note rv">راجع سعر الكمية في السلة قبل تأكيد الطلب. التوصيل ٥٬٠٠٠ د.ع ومجاني من ٢٠٠٬٠٠٠ د.ع.</p>
+    <div class="plans" id="plansGrid" aria-live="polite" aria-atomic="true"></div>
+    <p class="plans-note rv" id="planNote">المدة تقديرية عند استخدام الحسّاسات بالتتابع. السعر للباقة وحدها.</p>
   </div>
 </section>
 
@@ -1818,6 +1823,14 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 
 <!-- MOBILE MENU -->
 <dialog id="carePortal" aria-label="خدمات الزبون"></dialog>
+<dialog id="stockAlerts" aria-labelledby="stockHeading" translate="no">
+  <div class="sa-head">
+    <h2 id="stockHeading"></h2>
+    <button type="button" id="stockClose" aria-label="إغلاق" autofocus>×</button>
+  </div>
+  <div id="stockBody"></div>
+  <p id="stockNote" role="status" hidden></p>
+</dialog>
 <aside class="mmenu" id="mobileMenu" aria-label="القائمة">
   <div class="mmenu-head">
     <a href="#" class="logo" onclick="closeMenu();return false;"><b>LCARE <i>IQ</i> Store</b><small>أدوات مختارة لاطمئنان أكبر</small></a>
@@ -1826,6 +1839,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
   <nav class="mmenu-links">
     <a href="/account/" data-care="account">طلباتي ونقاطي</a>
     <a href="/account/#reminder" data-care="reminder">تذكير بتبديل الحسّاس</a>
+    <button id="stockMenu" type="button" aria-haspopup="dialog" aria-controls="stockAlerts" hidden translate="no"></button>
       <button type="button" class="nav-cart" id="navCart" onclick="openCart()" aria-controls="cart" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg><span>السلة</span><span class="cart-count" id="navCartCount" aria-live="polite">0</span><span id="cBadge" style="display:none" aria-hidden="true">0</span></button>
     <a onclick="go('featured')">المنتجات</a>
     <a onclick="go('condition')">اختر حسب حالتك</a>
@@ -1851,6 +1865,17 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
     <div class="crow"><span>المجموع الفرعي</span><span id="cSub">0 د.ع</span></div>
     <div class="crow"><span>الشحن</span><span id="cShip">يُحسب لاحقًا</span></div>
     <div class="cart-saved" id="cSaved" style="display:none"></div>
+    <details id="cartReward" hidden translate="no">
+      <summary>
+        <svg class="reward-gift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.7" aria-hidden="true"><rect x="3" y="8" width="18" height="5" rx="2"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v13M12 8C12 1 5 1 5 5.5 5 8 8 8 12 8Zm0 0c0-7 7-7 7-2.5C19 8 16 8 12 8Z"/></svg>
+        <span><strong id="rewardHeading"></strong><small id="rewardHint"></small></span>
+        <svg class="reward-arrow" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+      </summary>
+      <div class="reward-more">
+        <p id="rewardInfo"></p>
+        <a href="/account/#points" data-care="account"></a>
+      </div>
+    </details>
     <div class="cart-trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> دفع عند الاستلام</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> إرجاع حسب الشروط</span></div>
     <div class="cnote">توصيل طلبات الموقع 5,000 د.ع ومجاني من 200,000 د.ع</div>
   </div>
@@ -2157,14 +2182,14 @@ const CONDITIONS=[
 ];
 
 const PLANS={
-  months:[1,3,6],
+  months:[1,2,3,6],
   tiers:[
-    {id:'dexcom7',key:'eco',label:'الاقتصادية',name:'Sibionics GS1',badge:'كل ٥ دقائق',pitch:'النسخة الأوروبية مع تطبيق SIBIONICS',feat:'بلوتوث · حتى ١٤ يومًا'},
-    {id:'libre2',key:'mid',label:'المتوازنة',name:'FreeStyle Libre 2',badge:'مسح NFC',pitch:'راجع ملاءمة الإصدار مع هاتفك',feat:'مسح NFC · ١٤ يوم · MARD ٩.٢٪'},
-    {id:'libre3',key:'top',label:'المميّزة',name:'FreeStyle Libre 3 Plus',badge:'كل دقيقة',pitch:'مسح أولي بتقنية NFC على هاتف متوافق',feat:'بلوتوث · حتى ١٥ يومًا'}
+    {id:'dexcom7',name:'SIBIONICS GS1 · EU',days:14,image:'sibionics-gs1'},
+    {id:'libre3',name:'FreeStyle Libre 3 Plus',days:15,image:'libre3'},
+    {id:'libre2',name:'FreeStyle Libre 2',days:14,image:'libre2'}
   ]
 };
-let planMonths=1;
+let planMonths=1, selectedPlan='';
 
 
 /* ════ ICONS ════ */
@@ -2474,26 +2499,94 @@ function relCard(p){
   var pr='<span class="addon-card-price">'+((p.old||p.was)?('<s>'+fmt(p.old||p.was)+'</s> '):'')+fmt(p.price)+' د.ع</span>';
   return '<div class="addon-card rel-card" onclick="openModal(\''+p.id+'\')"><div class="addon-card-img">'+imgOrIllu(p,'addon-card-illu')+'</div><div class="addon-card-name">'+(p.short||p.name)+'</div>'+pr+'<button class="addon-card-btn" onclick="event.stopPropagation();addCart(\''+p.id+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>أضف</button></div>';
 }
-function renderPlans(){
-  const wrap=$('plansGrid'); if(!wrap)return;
-  const m=planMonths, n=m*2;
-  wrap.innerHTML=PLANS.tiers.filter(t=>{const p=PRODUCTS.find(x=>x.id===t.id);return p&&!p.soon;}).map((t,ix)=>{
-    const p=PRODUCTS.find(x=>x.id===t.id);
-    const u=unitPrice(p,n), total=u*n, full=p.price*n, save=full-total, perMo=total/m;
-    return `<div class="plan d${ix+1}${t.key==='top'?' plan-top':''}">
-      <div class="plan-head"><span class="plan-label">${t.label}</span><span class="plan-badge">${t.badge}</span></div>
-      <h3 class="plan-name">${t.name}</h3>
-      <p class="plan-pitch">${t.pitch}</p>
-      <div class="plan-price"><b>${fmt(perMo)}</b><small> د.ع / شهر</small></div>
-      <div class="plan-total">${m===1?'':'الإجمالي '+fmt(total)+' د.ع · '}${arq(n)} حساسات${save>0?` · <span class="plan-save">وفّر ${fmt(save)}</span>`:''}</div>
-      <div class="plan-feat">${t.feat}</div>
-      <button class="btn btn-pri plan-cta" onclick="addPlan('${t.id}')">أضف للسلة</button>
-      <button class="plan-more" onclick="openModal('${t.id}')">التفاصيل الكاملة</button>
-    </div>`;
-  }).join('');
+function planText(ar,en,ckb){return window.lcLang==='en'?en:window.lcLang==='ckb'?ckb:ar;}
+function planActionLabels(){
+  $('plansGrid').querySelectorAll('[data-plan-add]').forEach(b=>{
+    const current=itemQty(b.dataset.planAdd),n=planMonths*2;
+    const label=current>=n?planText('راجع السلة','Review cart','سەبەتە ببینە'):
+      current?planText('أكمل الباقة في السلة','Top up in cart','پاکێجەکە تەواو بکە'):
+      planText('أضف الباقة للسلة','Add bundle','زیادی بکە بۆ سەبەتە');
+    if(b.textContent!==label)b.textContent=label;
+  });
 }
-function setPlanMonths(m,el){planMonths=m;document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('on'));if(el)el.classList.add('on');const ind=$('durInd');if(ind){const idx=PLANS.months.indexOf(m);ind.style.transform='translateX('+(idx*-100)+'%)';}renderPlans();}
-function addPlan(id){const p=PRODUCTS.find(x=>x.id===id);if(!p||p.soon){toast('هذا المنتج غير متوفر حالياً');return;}const n=planMonths*2;const cur=itemQty(id);if(cur<n)addCart(id,n-cur,null,true);else addCart(id,0,null,true);openCart();toast('أُضيفت باقة '+(planMonths===1?'شهر':planMonths===3?'٣ أشهر':'٦ أشهر')+' للسلة 🎉');}
+function renderPlans(available=()=>null){
+  const wrap=$('plansGrid');if(!wrap)return;
+  const m=planMonths,n=m*2,t=planText,english=window.lcLang==='en';
+  const num=v=>english?String(v):arq(v);
+  const money=v=>'<bdi>'+t(fmt(v)+' د.ع','IQD '+fmt(v),fmt(v)+' دینار')+'</bdi>';
+  $('planEye').textContent=t('باقات الحسّاسات','Sensor bundles','پاکێجی سێنسەرەکان');
+  $('planTitle').textContent=t('اختَر الكمية المناسبة','Choose a quantity','ژمارەی گونجاو هەڵبژێرە');
+  $('planIntro').textContent=t('قارن المدة والسعر مع التوصيل في طلب واحد.','Compare coverage and the delivered price for one order.','ماوە و نرخی گەیاندن لە یەک داواکاریدا بەراورد بکە.');
+  $('planNote').textContent=t(
+    'المدة تقديرية لشخص واحد عند استخدام الحسّاسات بالتتابع. التوصيل محسوب للباقة وحدها، ونعيد حسابه على مجموع السلة.',
+    'Coverage assumes one person uses the sensors in sequence. Delivery is shown for this bundle alone and recalculated for the full cart.',
+    'ماوەکە بۆ یەک کەس خەمڵێنراوە کە سێنسەرەکان یەک لەدوای یەک بەکاربهێنێت. کرێی گەیاندن بۆ پاکێجەکە بە تەنهایە و لە سەبەتەدا بەپێی کۆی گشتی دەژمێردرێتەوە.');
+  $('durSeg').querySelectorAll('.dur-btn').forEach((b,i)=>{
+    const months=PLANS.months[i],qty=months*2;
+    b.classList.toggle('on',months===m);
+    b.setAttribute('aria-pressed',String(months===m));
+    b.firstElementChild.textContent=t(months===1?'شهر':months===2?'شهران':arq(months)+' أشهر',months===1?'1 month':months+' months',num(months)+' مانگ');
+    b.lastElementChild.textContent=t(qty===2?'حسّاسان':arq(qty)+(qty===12?' حسّاسًا':' حسّاسات'),qty+' sensors',num(qty)+' سێنسەر');
+  });
+  $('durInd').style.transform='translateX('+(PLANS.months.indexOf(m)*(english?100:-100))+'%)';
+  if(!catalogueVerified){
+    const warning=catalogueLoaded?t('تعذّر تأكيد الأسعار. أعد تحميل الصفحة للمحاولة مجددًا.','Prices unavailable. Reload to try again.','نرخەکان بەردەست نین. پەڕەکە دووبارە بکەرەوە.'):t('نتحقّق من الأسعار…','Checking prices…','نرخەکان دەپشکنین…');
+    wrap.innerHTML='<p class="plan-wait">'+warning+'</p>';return;
+  }
+  const tiers=PLANS.tiers.slice().sort((a,b)=>Number(b.id===selectedPlan)-Number(a.id===selectedPlan));
+  wrap.innerHTML=tiers.map(tier=>{
+    const {id,name,image,days}=tier, p=PRODUCTS.find(x=>x.id===id);
+    if(!p||p.hideGrid||p.gift||(p.soon&&id==='libre2'))return '';
+    const u=unitPrice(p,n),pair=unitPrice(p,2);
+    if(![p.price,u,pair].every(x=>Number.isSafeInteger(x)&&x>0))return '';
+    const sub=u*n,fee=shipFee(sub),volume=savedAmt(p,n),delivery=shipFee(pair*2)*m-fee;
+    const stock=id==='libre2'?undefined:available(id),sold=p.soon||stock===0;
+    const checking=stock===null,limited=stock>0&&stock<n;
+    const span=num(n*days);
+    const period=t('حتى '+span+' يومًا','Up to '+span+' days','تا '+span+' ڕۆژ');
+    const free=t('مجاني','Free','بەخۆڕایی');
+    const details=t('التفاصيل','Details','وردەکاری');
+    const volumeSaving=volume>0?'<p class="plan-save">'+t('توفير الكمية ','Volume savings ','پاشەکەوتی بڕ ')+money(volume)+'</p>':'';
+    const shipSaving=m>1&&delivery>0?'<p class="plan-save">'+t(
+      'توفّر '+money(delivery)+' على التوصيل مقارنة بطلب كل حسّاسين على حدة.',
+      'Save '+money(delivery)+' on delivery compared with ordering each pair separately.',
+      'کرێی گەیاندن '+money(delivery)+' کەمترە لە داواکردنی هەر دوو سێنسەرێک بە جیا.')+'</p>':'';
+    const badge=id===selectedPlan?t('اختيارك · ','Selected · ','هەڵبژاردنت · '):'';
+    const action=checking?'<button class="btn btn-pri plan-cta" disabled>'+t('نتحقّق من التوفّر…','Checking stock…','بەردەستبوون دەپشکنین…')+'</button>':
+      sold?'<button class="btn btn-pri plan-cta" onclick="notifyMe(\''+id+'\')">'+t('نبّهني عند التوفّر','Notify when back','لە بەردەستبوون ئاگادارم بکەوە')+'</button>':
+      limited?'<button class="btn btn-pri plan-cta" disabled>'+t('المتوفر '+num(stock)+' فقط','Only '+num(stock)+' available','تەنها '+num(stock)+' بەردەستە')+'</button>':
+      '<button class="btn btn-pri plan-cta" data-plan-add="'+id+'" onclick="addPlan(\''+id+'\')"></button>';
+    return `<article class="plan${id===selectedPlan?' chosen':''}" data-plan-id="${id}">
+      <div class="plan-head"><img src="/images/products/${image}.webp" width="72" height="72" loading="lazy" alt="">
+        <div><h3 class="plan-name"><bdi dir="ltr">${name}</bdi></h3><span class="plan-badge">${badge}${period}</span></div>
+      </div>
+      <div class="plan-price">
+        <div><span><bdi>${num(n)} × ${money(u)}</bdi></span><strong>${money(sub)}</strong></div>
+        <div><span>${t('التوصيل','Delivery','گەیاندن')}</span><strong>${fee?money(fee):free}</strong></div>
+        <div class="plan-total"><span>${t('إجمالي الباقة','Bundle total','کۆی پاکێج')}</span><b>${money(sub+fee)}</b></div>
+      </div>
+      ${!sold&&!limited&&!checking?volumeSaving+shipSaving:''}
+      <div class="plan-actions">${action}<button class="plan-more" onclick="openModal('${id}')">${details}</button></div>
+    </article>`;
+  }).join('')||'<p class="plan-wait">'+t('لا تتوفر باقات حاليًا.','No bundles currently available.','ئێستا پاکێج بەردەست نییە.')+'</p>';
+  planActionLabels();
+}
+function setPlanMonths(m){if(PLANS.months.includes(m)){planMonths=m;renderPlans();}}
+function addPlan(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!catalogueVerified||!PLANS.tiers.some(t=>t.id===id)||!p||p.soon||p.hideGrid||p.gift)return;
+  // Each plan is a target quantity. Never increment a full bundle on a repeat tap.
+  const extra=planMonths*2-itemQty(id);
+  if(extra>0&&addCart(id,extra,null,true)===false)return;
+  openCart();
+}
+window.lcOpenBundles=sku=>{
+  if(!['libre3','dexcom7'].includes(sku))return;
+  privateSensorVisit();selectedPlan=sku;setPlanMonths(1);go('bundles');
+};
+window.lcClearBundles=()=>{if(selectedPlan){selectedPlan='';renderPlans();}};
+document.addEventListener('lc-language',()=>renderPlans());
+window.addEventListener('pagehide',window.lcClearBundles);
 
 /* ════ CART ════ */
 function unitPrice(p,qty){
@@ -2655,6 +2748,7 @@ function cartAddonHTML(){
 function addAddon(id){var p=PRODUCTS.find(function(x){return x.id===id;});if(!p)return;var q=p.addQty||1;if(p.gift){var n=giftQty(p);if(n>0)q=n;}else q=addonQty(p);if(q>0)addCart(id,q,null,true);}
 function updateCart(){cart=cart.filter(function(i){var p=PRODUCTS.find(function(x){return x.id===i.id;});if(p&&p.soon)return false;if(i.id==='transparent-patch-addon'&&!cartHasSensor())return false;if(!p||!p.gift)return true;return giftQty(p)>0;});cart.forEach(function(i){var _p=PRODUCTS.find(function(x){return x.id===i.id;});if(_p&&_p.gift){var _n=giftQty(_p);if(_n>0&&i.qty!==_n)i.qty=_n;}});const count=cart.reduce((s,i)=>s+i.qty,0),sub=cartSub();
   updateFloatingCart(count);
+  planActionLabels();
   window.rememberCart?.();
   ['navCartCount','modalCartCount','drawerCartCount','dockCount'].forEach(id=>{$(id).textContent=count;});
   $('navCart').setAttribute('aria-label','السلة، عدد القطع '+count);
@@ -3046,9 +3140,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   lcOpenFromHash();
   reveals();
   loadProducts().then(function(list){if(list&&list.length){
+    catalogueLoaded=true;
     PRODUCTS=list;renderProds();renderPlans();window.renderEdu?.();updateCart();refreshEstimate();
     $('repeatOrder').querySelector('button').disabled=false;
-    catalogueLoaded=true;
     if(pendingProductHash&&pendingProductHash===location.hash&&cart.reduce((n,p)=>n+p.qty,0)===initialCartCount)lcOpenFromHash();
     reveals();
   }});
@@ -3065,8 +3159,10 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/gallery.js"></script>
 <script src="/order-options.js"></script>
 <script src="/picker.js"></script>
-<script src="/stock-client.js?v=20261218-4"></script>
+<script src="/stock-client.js?v=bundles1"></script>
 <script src="/portrait.js?v=1"></script>
-<script src="/care.js?v=plan1"></script>
+<script src="/cart-reward.js?v=1"></script>
+<script src="/stock-alert.js?v=1"></script>
+<script src="/care.js?v=plan2"></script>
 </body>
 </html>

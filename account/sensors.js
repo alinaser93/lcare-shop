@@ -155,12 +155,13 @@
       }
       const info=node('div','ls-info'),details=node('div','ls-copy');
       details.append(product(item),node('span','ls-label',label),date(item.end));
-      if(item.basis==='activation'&&item.index===1){
+      if(item.personal||(item.basis==='activation'&&item.index===1)){
         details.append(node('span','ls-zone',hm.format(item.end)+t(' بتوقيت بغداد',' Baghdad time',' بە کاتی بەغدا')));
       }
       info.append(dial(item,now),details);
       const strip=node('div','ls-source');
-      const origin=item.index>1||item.basis==='continuation'?t('بداية متوقعة','Estimated start','دەستپێکی خەمڵێنراو'):
+      const origin=item.personal?t('سجّلت التركيب','You logged activation','کاتی دانانت تۆمار کرد'):
+        item.index>1||item.basis==='continuation'?t('بداية متوقعة','Estimated start','دەستپێکی خەمڵێنراو'):
         item.basis==='activation'?t('تاريخ التركيب','Activation','کاتی دانان'):
         item.basis==='delivery'?t('حسب الاستلام','From delivery','لە ڕۆژی وەرگرتنەوە'):
         t('حسب الشراء','From purchase','لە ڕۆژی کڕینەوە');
@@ -172,7 +173,28 @@
       const buttons=node('div','ls-actions');
       if(!past&&onCalendar)buttons.append(button('ls-primary',t('حضّر تذكيرًا','Set reminder','بیرهێنانەوە'),()=>onCalendar(item.end),'calendar'));
       if(onReorder)buttons.append(button(past?'ls-primary':'ls-secondary',t('اطلبه مجددًا','Order again','دووبارە داوا بکە'),()=>onReorder(item.sku),'bag'));
-      face.replaceChildren(top,info,strip,buttons);
+      face.replaceChildren(top,info,strip);
+      if(options.onActivation&&/^[a-f0-9]{64}$/.test(item.token||'')){
+        const undo=item.personal===true;
+        const label=undo?t('تراجع عن تسجيل التركيب','Undo activation','گەڕانەوە لە تۆمارکردن'):
+          t('ركّبت الحسّاس اليوم','I started this sensor today','ئەمڕۆ سێنسەرەکەم دانا');
+        const action=button('ls-today',label,async()=>{
+          action.disabled=true;action.setAttribute('aria-busy','true');
+          action.querySelector('span').textContent=t('نحدّث الموعد…','Saving…','نوێ دەکرێتەوە…');
+          const saved=await options.onActivation(item.token,undo);
+          if(!action.isConnected||saved)return;
+          action.disabled=false;action.removeAttribute('aria-busy');
+          action.querySelector('span').textContent=label;
+          hint.textContent=t('ما تمّ الحفظ. حدّث المواعيد وجرّب مرة ثانية.','Could not save. Refresh your schedule and try again.','پاشەکەوت نەکرا. کاتەکان نوێ بکەرەوە و دووبارە هەوڵ بدەرەوە.');
+        },undo?'refresh':'check');
+        const hint=node('small','ls-today-hint',undo?
+          t('حدّثنا التقدير من وقت تسجيلك.','Estimate updated from your tap.','خەمڵاندنەکە بەپێی کاتی تۆمارکردن نوێ کرایەوە.'):
+          t('نحسب من هسّه بحسابك فقط. تقدر تتراجع.','Estimate from now in your account only. You can undo.','لە ئێستاوە تەنها لە هەژمارەکەت دەژمێرین. دەتوانیت هەڵیبەشێنیتەوە.'));
+        hint.setAttribute('role','status');
+        face.append(action,hint);
+      }
+      face.append(buttons);
+      if(options.onBundles)face.append(button('ls-bundle-link',t('قارن باقات هذا الحسّاس','Compare packs for this sensor','پاکێجەکانی ئەم سێنسەرە بەراورد بکە'),()=>options.onBundles(item.sku),'arrow'));
       if(index!==main)face.append(button('ls-back',t('رجوع لأقرب موعد','Back to nearest date','گەڕانەوە بۆ نزیکترین کات'),()=>select(main,true),'clock'));
       rows.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
       if(focus){

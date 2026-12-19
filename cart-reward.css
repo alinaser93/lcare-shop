@@ -1,0 +1,29 @@
+#cartReward[hidden] {display:none}
+#cart:has(#cartReward:not([hidden])) .guest-note {display:none}
+#cartReward {
+  color:var(--deep);background:var(--teal-pale);
+  background:color-mix(in srgb,var(--teal-pale) 78%,transparent);
+  border:1px solid var(--lc-stroke);border-radius:17px;
+  box-shadow:inset 0 1px var(--glint);margin-block:9px;
+  text-align:start;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+#cartReward summary {
+  display:flex;gap:9px;align-items:center;min-height:48px;
+  padding:9px 11px;cursor:pointer;list-style:none;line-height:1.55;
+}
+#cartReward summary::-webkit-details-marker {display:none}
+#cartReward summary span {flex:1;min-width:0}
+#cartReward strong {display:block;font-weight:750;font-size:14px}
+#cartReward small {display:block;color:var(--ink-s);font-size:13px}
+#cartReward svg {display:block;width:21px;height:21px;flex:none}
+#cartReward .reward-arrow {width:16px;height:16px}
+#cartReward[open] .reward-arrow {transform:rotate(180deg)}
+#cartReward .reward-more {
+  margin:0 12px;padding-top:7px;border-top:1px solid var(--lc-stroke);
+  font-size:13px;line-height:1.8;color:var(--ink-s);
+}
+#cartReward p {margin:0}
+#cartReward a {
+  display:inline-flex;align-items:center;min-height:44px;color:var(--deep);
+  font-weight:700;text-decoration:underline;text-underline-offset:4px;
+}

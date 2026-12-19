@@ -14,7 +14,7 @@
   async function provider(payload){
     const res=await fetch('/.netlify/functions/lcare-auth',{method:'POST',credentials:'same-origin',
       headers:{'Content-Type':'application/json'},cache:'no-store',referrerPolicy:'origin',
-      redirect:'error',signal:AbortSignal.timeout(payload.op==='pair'?20000:payload.op.startsWith('wa-')?16000:12000),body:JSON.stringify(payload)});
+      redirect:'error',signal:AbortSignal.timeout(payload.op==='pair'||payload.op.startsWith('sensor-')?23000:payload.op.startsWith('wa-')?16000:12000),body:JSON.stringify(payload)});
     if(!res.ok&&payload.op.startsWith('wa-')){
       const error=await res.json().catch(()=>null);
       return {ok:false,reason:res.status===429?'limit':error?.reason||'unavailable',retry:error?.retry};
@@ -550,6 +550,11 @@
       onOpen:()=>{switchTo(true);$('switcher').scrollIntoView({block:'start'});},
       onRefresh:()=>loadSensors(),onManual:()=>manualPlan(),onSelect:resetEstimate,
       onCalendar:end=>manualPlan(end),
+      onActivation:auth?.session?recordActivation:null,
+      onBundles:sku=>{
+        if(!['libre3','dexcom7'].includes(sku))return;
+        if(embedded)send('lc-sensor-bundles',{sku});else location.assign('/#bundles');
+      },
       onSignIn:()=>{returnToSensors=true;switchTo(false);startProvider();},
       onReorder:sku=>{
         if(!['libre3','dexcom7'].includes(sku))return;
@@ -566,10 +571,28 @@
     render($('sensor-plan'),options);
   }
   document.addEventListener('lc-language',()=>paintSensors());
+  let saving=false;
+  async function recordActivation(token,undo){
+    const tag=auth?.session;
+    if(!tag||saving||busy||!/^[a-f0-9]{64}$/.test(token))return false;
+    const rev=++planRev;
+    saving=true;
+    const root=$('sensor-plan');
+    root.inert=true;
+    try{
+      const next=await provider({op:undo?'sensor-undo':'sensor-today',session:tag,token});
+      if(rev!==planRev||tag!==auth?.session||!next?.ok||!Array.isArray(next.items))return false;
+      plan={mode:'ready',items:next.items,paired:next.paired===true};
+      lastPlan=Date.now();paintSensors();return true;
+    }catch(error){
+      if(error.message==='expired'&&tag===auth?.session)expireSession();
+      return false;
+    }finally{saving=false;root.inert=false;}
+  }
   // An open account can see a new sale after the scheduled sync, including
   // when the customer returns from WhatsApp. Never interrupt a calendar edit.
   function refreshWhenVisible(){
-    if(!auth?.session||document.hidden||busy||plan.mode==='loading'||
+    if(!auth?.session||document.hidden||busy||saving||plan.mode==='loading'||
       !$('manual-plan').hidden||Date.now()-lastPlan<60000)return;
     if(sessionEnd<=Date.now()){expireSession();return;}
     loadSensors();

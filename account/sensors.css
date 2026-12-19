@@ -26,6 +26,14 @@
   transition: transform .16s ease;
 }
 .lc-sensors svg {flex: none}
+.lc-sensors .ls-today {
+  width:100%;min-height:44px;border:var(--ls-line);margin:10px 0 0;
+  color:var(--teal,currentColor);background:var(--glass);font-weight:750;
+}
+.lc-sensors .ls-today-hint{display:block;text-align:center;line-height:1.55;font-size:12px;margin:6px 0 12px}
+.lc-sensors .ls-bundle-link{width:100%;font-weight:700;min-height:44px;margin-top:6px;background:transparent}
+.lc-sensors .ls-bundle-link svg{order:2;width:16px}
+.lc-sensors[dir="ltr"] .ls-bundle-link svg{transform:rotate(180deg)}
 .lc-sensors .ls-primary {
   color: #fff;
   background: linear-gradient(165deg,#ffffff2b,transparent 52%),var(--button);
