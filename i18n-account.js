@@ -108,7 +108,6 @@ window.lcWords([
   ["لحظة…","One moment…","کەمێک چاوەڕێ بکە…"],
   ["افتح محادثة المتجر","Open store chat","گفتوگۆی فرۆشگا بکەرەوە"],
   ["تحديث الرصيد","Refresh balance","باڵانس نوێ بکەرەوە"],
-  ["تُحتسب النقاط على مشتريات الموقع وواتساب من ١٩ كانون الأول ٢٠٢٦ بتوقيت بغداد. المشتريات الأقدم غير مشمولة.","Points apply to website and WhatsApp purchases made on or after 19 December 2026, Baghdad time. Earlier purchases are excluded.","خاڵ بۆ کڕینەکانی ماڵپەڕ و واتساپ لە ١٩ی کانوونی یەکەمی ٢٠٢٦ بە کاتی بەغداوە هەژمار دەکرێت. کڕینە کۆنترەکان ناگرێتەوە."],
   ["لم يوافق المتجر على الربط. تأكّد من رقم واتساب مع الفريق قبل المحاولة مجدداً.","The store declined the link. Confirm your WhatsApp number with the team before trying again.","فرۆشگا بەستنەوەکەی پەسەند نەکرد. پێش هەوڵدانەوە ژمارەی واتساپەکەت لەگەڵ تیمەکە بپشکنە."],
   ["ينتهي رقم المطابقة خلال","Matching number expires in","کاتی ماوەی ژمارەی بەستنەوە"],
   ["نسخ رقم المطابقة","Copy matching number","ژمارەی بەستنەوە کۆپی بکە"],

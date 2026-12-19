@@ -1,5 +1,6 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {EncryptJWT,jwtDecrypt} from 'jose';
+import {sensorPlan} from './sensors.mjs';
 const db='https://fzddljgjdzbeeunvxopi.supabase.co/rest/v1/rpc/lc_shop_sync';
 const gateway='https://n8n-m4fm.srv2059868.hstgr.cloud/webhook/lcare-store-points-v1';
 const publicKey='sb_publishable_z10_NjOSfTic_jXYsOi83w_oksPTi4h';
@@ -24,6 +25,7 @@ async function post(url,headers,body){
 }
 export const submit=entries=>post(db,{apikey:publicKey},{capability:proof('write'),entries});
 const bot=body=>post(gateway,{'x-lcare-proof':proof('read')},body);
+export const mySensors=owner=>sensorPlan(owner,{submit,bot,phoneOwner});
 function normalizeSales(sales){
   if(!Array.isArray(sales))throw Error('Invalid response');
   const seen=new Set();

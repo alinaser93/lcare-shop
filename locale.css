@@ -7,7 +7,23 @@
 .lc-language:focus-within,.account-door:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
 .lc-language:active,.account-door:active{transform:scale(.97)}
 .account-door{background:linear-gradient(140deg,#008b7e,#00675e);box-shadow:inset 0 1px 1px #e1fff985,0 3px 10px #004a411c;color:#fff;padding:0 13px;text-decoration:none;white-space:nowrap}
-.account-door[aria-current=true]::after,.connected::after{content:'✓';font:700 11px/16px Arial;position:absolute;inset-inline-end:-1px;top:-3px;color:#053a35;background:#a2f4cb;border:1px solid #fff;width:16px;height:16px;border-radius:50%;text-align:center}
+#nav .account-door[aria-current=true],.account-title .account-portrait.connected{
+  width:44px;height:44px;padding:0;isolation:isolate;border:1px solid #ffffffb3;
+  background:radial-gradient(ellipse at 20% 0%,#1bb5a1,#00766c 64%,#035c54);
+  color:#fff;box-shadow:0 2px 8px #00221e20,inset 0 1px 2px #fff7;
+}
+#nav .account-door[aria-current=true] span{display:none}
+.account-title .account-portrait.connected{width:48px;height:48px}
+.account-door .member-photo,.account-portrait .member-photo{
+  position:absolute;inset:2px;height:calc(100% - 4px);width:calc(100% - 4px);
+  object-fit:cover;border-radius:50%;pointer-events:none;
+}
+.account-door:has(.member-photo) svg,.account-portrait:has(.member-photo) svg{visibility:hidden}
+.account-door[aria-current=true]::after,.account-portrait.connected::after{
+  content:'';box-sizing:border-box;position:absolute;inset-inline-end:-2px;bottom:-2px;
+  width:18px;height:18px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 1px 3px #002f2959;
+  background:#047368 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3.2 3.2L13 4.6' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/14px no-repeat;
+}
 .account-title{display:flex;align-items:center;gap:12px;margin-block:12px}
 .account-title h1{margin:0}
 .account-portrait{background:var(--tint);width:46px;height:46px;cursor:default}

@@ -2,7 +2,7 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
-import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice} from '../lib/pos.mjs';
+import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice,mySensors} from '../lib/pos.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -28,6 +28,47 @@ function send(value,status=200,cookie){
   };
   if(cookie!==undefined)headers['Set-Cookie']=cookieName+'='+(cookie?cookie.value:'')+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+(cookie?cookie.maxAge:0);
   return new Response(JSON.stringify(value),{status,headers});
+}
+// The profile URL is optional, never an identity or an authorization claim.
+// Accept only a verified Google profile path. Keep it inside the sealed session.
+function picturePath(value){
+  if(typeof value!=='string'||value.length>512)return;
+  return /^https:\/\/lh3\.googleusercontent\.com(\/a-?\/[A-Za-z0-9_=-]+)$/.exec(value)?.[1];
+}
+async function portrait(state,tag){
+  const authenticated=state.key&&state.tag&&(!tag||tag===state.tag);
+  const headers={
+    'Cache-Control':'private, no-store, max-age=0','Cross-Origin-Resource-Policy':'same-origin',
+    'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'
+  };
+  const respond=(bytes=null)=>{
+    const remaining=authenticated?Math.max(0,state.exp-instant()):0;
+    headers['X-Lcare-Seconds']=String(remaining);
+    return bytes&&remaining?new Response(bytes,{headers}):new Response(null,{status:204,headers});
+  };
+  if(!authenticated||state.waMobile||!state.photo)return respond();
+  const url='https://lh3.googleusercontent.com'+state.photo;
+  if(!picturePath(url))return respond();
+  try{
+    const response=await fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',
+      signal:AbortSignal.timeout(3000),headers:{Accept:'image/jpeg,image/png,image/webp'}});
+    const type=response.headers.get('content-type')?.split(';')[0].toLowerCase();
+    const limit=128*1024;
+    if(!response.ok||!['image/jpeg','image/png','image/webp'].includes(type)||
+       Number(response.headers.get('content-length'))>limit){
+      await response.body?.cancel();
+      return respond();
+    }
+    const parts=[];
+    let size=0;
+    for await(const chunk of response.body){
+      size+=chunk.byteLength;
+      if(size>limit)return respond();
+      parts.push(chunk);
+    }
+    headers['Content-Type']=type;
+    return respond(size?Buffer.concat(parts):null);
+  }catch{return respond();}
 }
 // Dedicated, prepaid LCARE sender only. No automatic route, shared sender,
 // SMS fallback, raw codes in storage or forwarding client hints to OTPIQ.
@@ -149,9 +190,12 @@ export default async function handler(req,context){
     state=payload;
   }catch{/* expired or missing cookies can only start a fresh challenge */}
   const active=!!state.key&&!!state.tag;
-  if(body.op==='start'){
+  // Restoring the header neither creates an anonymous challenge nor renews a session.
+  if(body.op==='portrait')return portrait(state,body.session);
+  if(body.op==='start'||body.op==='resume'){
     if(active)return send({ok:true,active:true,session:state.tag,method:state.waMobile?'whatsapp':'google',
-      expiresIn:Math.max(0,state.exp-instant())});
+      hasPhoto:!!state.photo,expiresIn:Math.max(0,state.exp-instant())});
+    if(body.op==='resume')return send({ok:true,active:false});
     const config={ok:true,active:false,clientId:googleEnabled?clientId:undefined,
       whatsapp:body.whatsapp===true&&!!(await senderReady())};
     // Reuse the current challenge across the homepage and the same-origin
@@ -175,11 +219,17 @@ export default async function handler(req,context){
       if(p.aud!==clientId||(p.azp&&p.azp!==clientId)||p.nonce!==state.nonce||p.iat<state.iat-5||
          typeof p.sub!=='string'||!p.sub.length||p.sub.length>255)return fail();
       const key=derive('google:'+p.sub).toString('hex'),tag=random();
-      return send({ok:true,session:tag,expiresIn:googleLifetime},200,await pack({key,tag},googleLifetime));
+      const photo=picturePath(p.picture);
+      return send({ok:true,session:tag,hasPhoto:!!photo,expiresIn:googleLifetime},200,await pack({key,tag,photo},googleLifetime));
     }catch{return fail();}
   }
   if(!active||state.tag!==body.session)return fail();
   if(body.op==='logout')return send({ok:true},200,'');
+  if(body.op==='sensors'){
+    if(Object.keys(body).sort().join(',')!=='op,session')return fail(400);
+    try{return send(await mySensors(ownerOf(state.key)));}
+    catch{return send({ok:false});}
+  }
   if(body.op==='pair'){
     // The inbox receiving a match cannot also be its customer sender.
     if(state.waMobile||!iraqi(body.mobile)||body.mobile==='9647748600445')return fail(400);

@@ -1,12 +1,15 @@
-// Loaded only when requested. No tracking, storage, or network requests for calendar reminders.
+// The signed-in schedule stays in memory. Calendar exports remain local and optional.
 (() => {
   'use strict';
   const $=id=>document.getElementById(id), embedded=window.parent!==window;
   const endpoint='https://fzddljgjdzbeeunvxopi.supabase.co/rest/v1/rpc/lc_member', apiKey='sb_publishable_z10_NjOSfTic_jXYsOi83w_oksPTi4h';
   const send=(type,extra={})=>window.parent.postMessage({type,...extra},location.origin);
   let receipt=null,creating=false,auth=null,busy=false,serial=0,blobURL;
+  let planRev=0,plan={mode:'signed-out'},lastPlan=0,returnToSensors=false,savedSensors=[];
   const show=(id,visible)=>{$(id).hidden=!visible;};
   const useGoogle=true;
+  const portrait=window.lcPortraitFor?.(document.querySelector('#profile .account-portrait'));
+  let hasPhoto=false;
   let session='',method='',started=false,attempt=0,sessionTimer,sessionEnd=0;
   async function provider(payload){
     const res=await fetch('/.netlify/functions/lcare-auth',{method:'POST',credentials:'same-origin',
@@ -20,9 +23,11 @@
     if(!res.ok)throw Error('unavailable');
     return res.json();
   }
-  function useSession(tag,via='google',expiresIn=20*60){
+  function useSession(tag,via='google',expiresIn=20*60,photo=false){
     if(!tag||auth||busy)return;
     session=tag;method=via;
+    hasPhoto=via==='google'&&photo===true;
+    if(hasPhoto)portrait?.load(tag);
     // Use the remaining server lifetime on re-open, including older sessions.
     const remaining=Math.max(0,Math.min(expiresIn,via==='google'?7200:1200))*1000;
     sessionEnd=Date.now()+remaining;
@@ -51,7 +56,7 @@
     try{
       const cfg=await provider({op:'start',whatsapp:true});
       if(!current()||!cfg?.ok)return;
-      if(cfg.active){useSession(cfg.session,cfg.method,cfg.expiresIn);return;}
+      if(cfg.active){useSession(cfg.session,cfg.method,cfg.expiresIn,cfg.hasPhoto);return;}
       show('wa-area',cfg.whatsapp===true);
       if(!cfg.clientId||!cfg.nonce)return;
       if(!window.google?.accounts?.id)await new Promise((resolve,reject)=>{
@@ -71,7 +76,7 @@
           try{verified=await provider({op:'verify',credential:result.credential});}
           catch{}finally{busy=false;$('auth').inert=false;}
           if(!current())return;
-          if(verified?.ok&&verified.session)useSession(verified.session,'google',verified.expiresIn);
+          if(verified?.ok&&verified.session)useSession(verified.session,'google',verified.expiresIn,verified.hasPhoto);
           else{status('ما اكتمل دخول Google. جرّب من جديد أو استخدم مفتاحك.');restart();}
         }});
       show('provider',true);
@@ -82,8 +87,26 @@
   function restart(){
     started=false;resetWhatsApp();show('provider',false);$('google-signin').replaceChildren();startProvider();
   }
-  async function logout(){
+  // Clear a second tab immediately without automatically reopening its session.
+  try{
+    const channel=new BroadcastChannel('lc-member');
+    channel.onmessage=e=>{
+      if(e.data!=='logout'||!session)return;
+      clean();started=false;
+      if(embedded)send('lc-close');
+      else location.replace('/');
+    };
+    window.addEventListener('pagehide',()=>channel.close(),{once:true});
+  }catch{/* Per-tab logout and session expiry still work. */}
+  function signedOut(){
     if(embedded)send('lc-member-state',{active:false});
+    try{
+      const channel=new BroadcastChannel('lc-member');
+      channel.postMessage('logout');channel.close();
+    }catch{/* Browsers without cross-tab messaging still clear this page. */}
+  }
+  async function logout(){
+    signedOut();
     const tag=session,disableGoogle=method==='google';
     const original=receipt;
     clean();receipt=original;mode(!!receipt);
@@ -102,6 +125,10 @@
     show('calendar',calendar);show('profile',!calendar&&!!auth);show('auth',!calendar&&!auth);
     $('orders-tab').setAttribute('aria-pressed',String(!calendar));
     $('calendar-tab').setAttribute('aria-pressed',String(calendar));
+    if(calendar){
+      paintSensors();
+      if(auth&&plan.mode!=='loading'&&Date.now()-lastPlan>60000)loadSensors();
+    }
   }
   function mode(create){
     creating=!!(create&&receipt);
@@ -120,7 +147,12 @@
     status('');
   }
   function clean(){
+    ++planRev;plan={mode:'signed-out'};lastPlan=0;savedSensors=[];returnToSensors=false;
+    $('sensor-plan').replaceChildren();$('sensor-compact').replaceChildren();
+    $('event').reset();show('manual-plan',false);
+    $('google').href='https://calendar.google.com/calendar/render';
     clearTimeout(sessionTimer);sessionEnd=0;
+    portrait?.clear();hasPhoto=false;
     stopPair();
     ++serial;++attempt;session='';method='';resetWhatsApp();
     show('provider',false);show('leave-google',false);show('google-state',false);show('wa-state',false);
@@ -136,7 +168,7 @@
   $('exit').onclick=exit;
   window.addEventListener('keydown',event=>{if(event.key==='Escape')exit();});
   window.addEventListener('pagehide',clean);
-  $('orders-tab').onclick=()=>{switchTo(false);startProvider();};
+  $('orders-tab').onclick=()=>{returnToSensors=false;switchTo(false);startProvider();};
   $('calendar-tab').onclick=()=>switchTo(true);
   $('change-mode').onclick=()=>mode(!creating);
   $('skip-attach').onclick=()=>{receipt=null;mode(false);};
@@ -286,13 +318,13 @@
         status(op==='rate'?'تأكّد من حالة الشراء وحاول مجددًا.':receipt?'ما تم الربط. تحقّق من الرقم والمفتاح، وأن الطلب مسجّل وقيد المراجعة. لا تعيد إرسال الطلب.':'تعذّر الدخول. تأكد من رقم الموبايل ومفتاحك.');
         return;
       }
-      if(op==='delete'){if(embedded)send('lc-member-state',{active:false});clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
+      if(op==='delete'){signedOut();clean();setTimeout(restart,0);status('تم حذف حسابك وتقييماتك.');return;}
       auth=credentials.session?{session:credentials.session}:credentials;
-      if(embedded&&credentials.session)send('lc-member-state',{active:true,expiresIn:Math.max(0,sessionEnd-Date.now())/1000});
+      if(embedded&&credentials.session)send('lc-member-state',{active:true,hasPhoto,expiresIn:Math.max(0,sessionEnd-Date.now())/1000});
       show('google-state',method==='google');show('wa-state',method==='whatsapp');show('provider',false);
       resetWhatsApp();
       receipt=null;$('key').value='';$('code').textContent='';$('phone').value='';
-      draw(data);switchTo(!$('calendar').hidden);
+      draw(data);switchTo(returnToSensors||!$('calendar').hidden);returnToSensors=false;
       if(op==='rate')status(extra.stars?'تم حفظ تقييمك.':'تم حذف تقييمك.');
       if(op==='create'||op==='attach')status(credentials.session?'ربطنا الطلب بحسابك. تُضاف النقاط بعد تأكيد الشراء.':'حفظنا الطلب. للدخول مجددًا استخدم رقمك ومفتاحك الخاص.');
     }catch(err){
@@ -451,6 +483,10 @@
   }
   function draw(data){
     stopPair();
+    savedSensors=(data.orders||[]).filter(o=>o.status==='bought')
+      .flatMap(o=>(o.items||[]).filter(i=>['libre3','dexcom7'].includes(i.id))
+        .map(i=>({created:Date.parse(o.date),sku:i.id,quantity:i.qty})));
+    loadSensors();
     const perks=$('loyalty'), balance=data.loyalty;
     perks.replaceChildren();
     show('loyalty',!!balance);
@@ -465,10 +501,7 @@
       const number=n=>n.toLocaleString('ar-IQ');
       perks.append(node('strong',number(balance.units)+label),progress);
       if(!ready&&cash)perks.append(node('small','باقي '+number(balance.target-balance.units)+' نقطة على الخصم.'));
-      if(cash){
-        perks.append(node('p','تُحتسب النقاط على مشتريات الموقع وواتساب من ١٩ كانون الأول ٢٠٢٦ بتوقيت بغداد. المشتريات الأقدم غير مشمولة.'));
-        mobilePoints(perks,balance);
-      }
+      if(cash)mobilePoints(perks,balance);
       perks.append(node('p',cash?'لكل ١٠٠٠ د.ع من قيمة المنتجات المؤكدة نقطة. استبدل ٥٠٠ نقطة بخصم ٥٠٠٠ د.ع على طلبك التالي.':'لكل ٥ طلبات مؤكدة تحصل على توصيل مجاني مرّة واحدة لطلبك التالي.'));
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
     }
@@ -509,9 +542,98 @@
     }
   }
 
+  function paintSensors(){
+    if(!window.LcareSensors){show('manual-plan',true);return;}
+    if($('event').dataset.estimate)resetEstimate();
+    const render=window.LcareSensors.render;
+    const options={...plan,language:window.lcLang||'ar',
+      onOpen:()=>{switchTo(true);$('switcher').scrollIntoView({block:'start'});},
+      onRefresh:()=>loadSensors(),onManual:()=>manualPlan(),onSelect:resetEstimate,
+      onCalendar:end=>manualPlan(end),
+      onSignIn:()=>{returnToSensors=true;switchTo(false);startProvider();},
+      onReorder:sku=>{
+        if(!['libre3','dexcom7'].includes(sku))return;
+        if(embedded)send('lc-sensor-open',{sku});else location.assign('/#'+sku);
+      }
+    };
+    if(auth?.session&&method==='google')options.onLink=()=>{
+      switchTo(false);
+      const link=$('loyalty').querySelector('details.mobile-points');
+      if(link){link.open=true;link.scrollIntoView({block:'start'});}
+      else $('loyalty').scrollIntoView({block:'nearest'});
+    };
+    render($('sensor-compact'),{...options,compact:true});
+    render($('sensor-plan'),options);
+  }
+  document.addEventListener('lc-language',()=>paintSensors());
+  // An open account can see a new sale after the scheduled sync, including
+  // when the customer returns from WhatsApp. Never interrupt a calendar edit.
+  function refreshWhenVisible(){
+    if(!auth?.session||document.hidden||busy||plan.mode==='loading'||
+      !$('manual-plan').hidden||Date.now()-lastPlan<60000)return;
+    if(sessionEnd<=Date.now()){expireSession();return;}
+    loadSensors();
+  }
+  document.addEventListener('visibilitychange',refreshWhenVisible);
+  setInterval(refreshWhenVisible,10*60000);
+  async function loadSensors(){
+    if(!auth)return;
+    const rev=++planRev,tag=auth.session;
+    const valid=()=>rev===planRev&&auth&&tag===auth.session;
+    plan={mode:'loading'};paintSensors();
+    try{
+      let next;
+      if(tag)next=await provider({op:'sensors',session:tag});
+      else{
+        const {cycles}=await import('./timeline.mjs');
+        next={ok:true,items:cycles(savedSensors),paired:false};
+      }
+      if(!valid())return;
+      if(!next?.ok||!Array.isArray(next.items))throw Error('unavailable');
+      plan={mode:'ready',paired:next.paired===true,items:next.items};
+    }catch(err){
+      if(!valid())return;
+      if(err.message==='expired'){expireSession();return;}
+      plan={mode:'unavailable'};
+    }
+    lastPlan=Date.now();paintSensors();
+  }
+  async function openAccount(calendar){
+    switchTo(calendar);
+    if(!calendar){startProvider();return;}
+    // Opening the reminder tab never creates a sign-in challenge for guests.
+    const rev=planRev;
+    try{
+      const cfg=await provider({op:'resume'});
+      if(rev!==planRev||session||auth||busy||!cfg?.active||$('calendar').hidden)return;
+      useSession(cfg.session,cfg.method,cfg.expiresIn,cfg.hasPhoto);
+    }catch{/* Manual calendar remains available offline. */}
+  }
   // A single, private calendar event at a time explicitly chosen by the customer.
   const isoDay=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   $('due').min=isoDay(new Date());
+  function resetEstimate(){
+    if(!$('event').dataset.estimate)return;
+    delete $('event').dataset.estimate;
+    $('event').reset();show('manual-plan',false);
+    $('google').href='https://calendar.google.com/calendar/render';
+  }
+  function manualPlan(end){
+    resetEstimate();
+    const now=Date.now();
+    show('manual-plan',true);
+    $('due').min=isoDay(new Date(now));
+    if(Number.isSafeInteger(end)&&end>now){
+      $('event').dataset.estimate='1';
+      // Prepare a local reminder before the estimate, and never export automatically.
+      const date=new Date(end-86400000);
+      date.setHours(10,0,0,0);
+      if(+date<=now||+date>=end)date.setTime(now+Math.min(3600000,(end-now)/2));
+      $('due').value=isoDay(date);
+      $('hour').value=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+    }
+    $('manual-plan').scrollIntoView({block:'start'});
+  }
   const stamp=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
   function calendarDates(){
     const at=new Date($('due').value+'T'+$('hour').value);
@@ -545,12 +667,12 @@
       if(data.lang)window.lcLanguage?.(data.lang);
       document.documentElement.dataset.theme=data.theme==='dark'?'dark':'light';
       receipt=data.mode==='save'?data.receipt:null;
-      mode(!!receipt);switchTo(data.mode==='reminder');startProvider();
+      mode(!!receipt);openAccount(data.mode==='reminder');
     });
     send('lc-ready');
   }else{
     if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark';
     show('purchase-note',location.hash==='#points');
-    switchTo(location.hash==='#reminder');startProvider();
+    openAccount(location.hash==='#reminder');
   }
 })();
