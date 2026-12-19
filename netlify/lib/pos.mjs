@@ -24,8 +24,7 @@ async function post(url,headers,body){
 }
 export const submit=entries=>post(db,{apikey:publicKey},{capability:proof('write'),entries});
 const bot=body=>post(gateway,{'x-lcare-proof':proof('read')},body);
-async function ledger(){
-  const {sales}=await bot({mode:'pull'});
+function normalizeSales(sales){
   if(!Array.isArray(sales))throw Error('Invalid response');
   const seen=new Set();
   return sales.map(({id,version,created,phone,units})=>{
@@ -34,6 +33,34 @@ async function ledger(){
     seen.add(id);
     return {id,version,created,units,owner:units>0?phoneOwner(phone):null};
   });
+}
+async function ledger(){
+  return normalizeSales((await bot({mode:'pull'})).sales);
+}
+
+// Only a short-lived, single-use ticket from the confirmation workflow can
+// request a balance. Neither the customer nor the caller supplies a phone,
+// account, sale, or amount. Bind the authenticated ledger to that exact chat.
+export async function purchaseSummary(ticket){
+  if(typeof ticket!=='string'||!/^[0-9a-f]{64}$/.test(ticket))throw Error('Invalid ticket');
+  const {id,version,binding,until_ms}=await bot({mode:'purchase-summary',digest:hash(ticket)});
+  const now=Date.now();
+  if(![id,version,until_ms].every(Number.isSafeInteger)||id<=0||version<=0||
+     until_ms<=now||until_ms>now+60000||typeof binding!=='string'||!/^[0-9a-f]{64}$/.test(binding))
+    throw Error('Invalid lookup');
+  const {sales:raw}=await bot({mode:'pull'});
+  const sales=normalizeSales(raw);
+  const index=sales.findIndex(s=>s.id===id&&s.version===version&&s.units>0&&
+    s.created>=Date.parse('2026-12-19T00:00:00+03:00'));
+  if(index<0||until_ms<=Date.now()||!timingSafeEqual(Buffer.from(binding),
+    Buffer.from(hash([ticket,id,version,raw[index].phone].join(':')))))throw Error('Sale changed');
+  const sale=sales[index];
+  const {earned,points,target,paired}=await submit({
+    op:'purchase-summary',id,version,owner:sale.owner,sales
+  });
+  if(earned!==sale.units||!Number.isSafeInteger(points)||points<0||target!==500||
+     typeof paired!=='boolean'||until_ms<=Date.now())throw Error('Balance unavailable');
+  return {ok:true,earned,points,target,paired};
 }
 
 // A short-lived receipt can wake the server but cannot choose an outcome.
