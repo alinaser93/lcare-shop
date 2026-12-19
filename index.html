@@ -1255,6 +1255,7 @@ body:has(#ov.on) .cart-photo-fly{visibility:hidden}
 <link rel="stylesheet" href="/locale.css?v=portrait1">
 <link rel="stylesheet" href="/cart-reward.css?v=1">
 <link rel="stylesheet" href="/stock-alert.css?v=1">
+<link rel="stylesheet" href="/reorder.css?v=1">
 <style>
 #coModal .co-reminder{display:flex;align-items:flex-start;gap:11px;padding:12px 4px;margin:4px 0 9px;cursor:pointer;font-size:.92rem;font-weight:700;line-height:1.65}
 #coModal .co-reminder input{width:21px;height:21px;flex:none;accent-color:#00786d;margin:2px 0}
@@ -2516,7 +2517,10 @@ function renderPlans(available=()=>null){
   const money=v=>'<bdi>'+t(fmt(v)+' د.ع','IQD '+fmt(v),fmt(v)+' دینار')+'</bdi>';
   $('planEye').textContent=t('باقات الحسّاسات','Sensor bundles','پاکێجی سێنسەرەکان');
   $('planTitle').textContent=t('اختَر الكمية المناسبة','Choose a quantity','ژمارەی گونجاو هەڵبژێرە');
-  $('planIntro').textContent=t('قارن المدة والسعر مع التوصيل في طلب واحد.','Compare coverage and the delivered price for one order.','ماوە و نرخی گەیاندن لە یەک داواکاریدا بەراورد بکە.');
+  $('planIntro').textContent=t(
+    'التوصيل مجاني تلقائيًا إذا وصلت سلّتك '+fmt(FREE_SHIP)+' د.ع. أي خصم على سعر الحسّاس يظهر تحت «توفير الكمية».',
+    'Free delivery applies automatically from IQD '+fmt(FREE_SHIP)+'. Any discount on the sensors is shown separately.',
+    'لە '+fmt(FREE_SHIP)+' دینارەوە گەیاندن خۆکارانە بەخۆڕاییە. داشکاندنی نرخی سێنسەر بە جیا پیشان دەدرێت.');
   $('planNote').textContent=t(
     'المدة تقديرية لشخص واحد عند استخدام الحسّاسات بالتتابع. التوصيل محسوب للباقة وحدها، ونعيد حسابه على مجموع السلة.',
     'Coverage assumes one person uses the sensors in sequence. Delivery is shown for this bundle alone and recalculated for the full cart.',
@@ -3159,10 +3163,11 @@ document.addEventListener('DOMContentLoaded',()=>{
 <script src="/gallery.js"></script>
 <script src="/order-options.js"></script>
 <script src="/picker.js"></script>
-<script src="/stock-client.js?v=bundles1"></script>
+<script src="/stock-client.js?v=bundles2"></script>
 <script src="/portrait.js?v=1"></script>
 <script src="/cart-reward.js?v=1"></script>
 <script src="/stock-alert.js?v=1"></script>
 <script src="/care.js?v=plan2"></script>
+<script src="/reorder.js?v=1"></script>
 </body>
 </html>

@@ -93,6 +93,8 @@
       .finally(function(){pending=null;});
     return pending;
   }
+  // The reorder preview reads the same inventory as the cart guards.
+  window.lcReorderStock = Object.freeze({available:available,refresh:refresh});
   function allow(id,total) {
     if(!isTracked(id))return true;
     var n=available(id);

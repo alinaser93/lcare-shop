@@ -17,7 +17,7 @@ export function validStockRequest(body){
 
 // Ask for only the member's explicit POS sale references. If none match,
 // require the customer to type their already linked mobile on this request.
-async function salePhone(sales,match,bot){
+export async function salePhone(sales,match,bot){
   if(!Array.isArray(sales)||!sales.length||sales.length>100||
      sales.some(x=>!Number.isSafeInteger(x?.id)||x.id<1||!Number.isSafeInteger(x.created)))return;
   const approved=new Map(sales.map(s=>[s.id,s.created]));

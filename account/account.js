@@ -158,7 +158,8 @@
     show('provider',false);show('leave-google',false);show('google-state',false);show('wa-state',false);
     auth=null;receipt=null;
     $('login').reset();$('code').textContent='';$('key').value='';$('phone').value='';
-    $('history').replaceChildren();$('loyalty').replaceChildren();show('loyalty',false);
+    $('history').replaceChildren();$('track-shortcut').replaceChildren();
+    $('loyalty').replaceChildren();show('loyalty',false);
     show('confirm',false);show('delete',true);mode(false);switchTo(false);
     if(blobURL)URL.revokeObjectURL(blobURL);
   }
@@ -504,18 +505,52 @@
       if(cash)mobilePoints(perks,balance);
       perks.append(node('p',cash?'لكل ١٠٠٠ د.ع من قيمة المنتجات المؤكدة نقطة. استبدل ٥٠٠ نقطة بخصم ٥٠٠٠ د.ع على طلبك التالي.':'لكل ٥ طلبات مؤكدة تحصل على توصيل مجاني مرّة واحدة لطلبك التالي.'));
       if(ready)perks.append(node('p','مكافأتك جاهزة. اربط الطلب التالي بنفس الحساب واطلب تطبيقها من الفريق قبل تأكيده. الخصم مرة واحدة عند المراجعة، على منتجات بقيمة ٥٬٠٠٠ د.ع أو أكثر.'));
+      if(cash&&balance.target===500&&balance.paired===true&&auth?.session){
+        const tag=auth.session;
+        window.LcareOrders?.rewardAlert(perks,async enabled=>{
+          if(busy||tag!==auth?.session||sessionEnd<=Date.now())return;
+          try{
+            const result=await provider({op:'reward-alert',session:tag,...(typeof enabled==='boolean'?{enabled}:{}),
+              ...(enabled===true?{language:window.lcLang||'ar'}:{})});
+            if(tag===auth?.session&&sessionEnd>Date.now())return result;
+          }catch(error){
+            if(error.message==='expired'&&tag===auth?.session)expireSession();
+          }
+        });
+      }
     }
+    drawOrders(data.orders);
+  }
+  // Fetch only from the authenticated account. A refresh must not cancel an
+  // ongoing points link or use credentials from a previous sign-in.
+  async function refreshOrders(button){
+    if(!auth||busy||!button.isConnected)return;
+    if(!auth.session)return request('login',auth);
+    const tag=auth.session,rev=serial;
+    try{
+      const fresh=await provider({op:'login',session:tag});
+      if(!button.isConnected||busy||serial!==rev||tag!==auth?.session)return;
+      if(sessionEnd<=Date.now()){expireSession();return;}
+      if(fresh?.ok&&Array.isArray(fresh.orders))drawOrders(fresh.orders,true);
+    }catch(error){
+      if(error.message==='expired'&&tag===auth?.session)expireSession();
+    }
+  }
+  function drawOrders(orders,refreshed=false){
     $('history').replaceChildren();
-    if(!data.orders.length)$('history').append(node('p','ماكو طلبات موقع محفوظة هنا. إذا تحب تشوف تفاصيل طلبك، اختَر حفظ الطلب بعد إتمامه.','card'));
-    for(const order of data.orders){
+    $('track-shortcut').replaceChildren();
+    if(!orders.length)$('history').append(node('p','ماكو طلبات موقع محفوظة هنا. إذا تحب تشوف تفاصيل طلبك، اختَر حفظ الطلب بعد إتمامه.','card'));
+    const tracker=orders.length&&window.LcareOrders?.history($('history'),$('track-shortcut'),refreshOrders,refreshed);
+    for(const order of orders){
       const card=node('article','','card');
-      const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status];
-      const date=new Date(order.date).toLocaleDateString('ar-IQ',{day:'numeric',month:'long',year:'numeric'});
-      card.append(node('h2',date),node('p',order.status==='bought'&&order.delivered?'تم الاستلام':state));
+      const received=order.status==='bought'&&order.delivered===true;
+      const state={bought:'شراء مؤكّد',nobuy:'لم يكتمل',pending_payment:'بانتظار الدفع',pending:'قيد المراجعة'}[order.status]||'قيد المراجعة';
+      if(tracker)tracker(card,order,state,received);
+      else card.append(node('h2',new Date(order.date).toLocaleDateString('ar-IQ')),node('p',received?'تم الاستلام':state));
       for(const item of order.items){
         const row=node('div','','line');
         row.append(node('strong',item.name),node('small','الكمية '+item.qty));
-        if(order.status==='bought'&&order.delivered){
+        if(received){
           const group=node('div','','stars');
           group.setAttribute('role','group');group.setAttribute('aria-label','تقييم '+item.name);
           const rate=stars=>request('rate',auth,{receipt:order.ref,sku:item.id,stars});

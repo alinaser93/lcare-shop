@@ -2,6 +2,7 @@ import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {EncryptJWT,jwtDecrypt} from 'jose';
 import {sensorPlan} from './sensors.mjs';
 import {restock} from './restock.mjs';
+import {rewardAlert,rewardCheck} from './reward-alert.mjs';
 import {catalog} from './availability.mjs';
 const db='https://fzddljgjdzbeeunvxopi.supabase.co/rest/v1/rpc/lc_shop_sync';
 const gateway='https://n8n-m4fm.srv2059868.hstgr.cloud/webhook/lcare-store-points-v1';
@@ -144,3 +145,9 @@ export async function sync(){
   if(refs.length && (await bot({mode:'preview',refs})).preview!==true)throw Error('Review not acknowledged');
   return {checked:entries.length,previews:refs.length};
 }
+
+const rewardKey=()=>Buffer.from(proof('reward-check-v1'),'hex');
+export const myRewardAlert=(body,state)=>rewardAlert(body,{
+  owner:ownerOf(state.key),expires:state.exp*1000
+},{submit,bot,phoneOwner,key:rewardKey});
+export const verifyRewardAlert=body=>rewardCheck(body,{submit,phoneOwner,key:rewardKey});

@@ -2,8 +2,10 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
-import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice,mySensors,myStock,linkedAlertCleanup} from '../lib/pos.mjs';
+import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice,mySensors,myStock,myRewardAlert,linkedAlertCleanup} from '../lib/pos.mjs';
 import {validStockRequest} from '../lib/restock.mjs';
+import {enrichShipments} from '../lib/waseet.mjs';
+import {validRewardRequest} from '../lib/reward-alert.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -226,6 +228,11 @@ export default async function handler(req,context){
   }
   if(!active||state.tag!==body.session)return fail();
   if(body.op==='logout')return send({ok:true},200,'');
+  if(body.op==='reward-alert'){
+    if(!validRewardRequest(body))return fail(400);
+    try{return send(await myRewardAlert(body,state));}
+    catch{return send({ok:false});}
+  }
   if(['stock-list','stock-watch','stock-cancel'].includes(body.op)){
     if(!validStockRequest(body))return fail(400);
     try{return send(await myStock(body,state));}
@@ -296,6 +303,10 @@ export default async function handler(req,context){
       return send({ok:true},200,'');
     }
     if(!Array.isArray(data.orders))return fail(502);
+    if(body.op==='login'){
+      data.orders=await enrichShipments(data.orders).catch(()=>data.orders);
+      if(state.exp<=instant())return fail();
+    }
     return send({ok:true,orders:data.orders,loyalty:data.loyalty});
   }catch{return fail(502);}
 }
