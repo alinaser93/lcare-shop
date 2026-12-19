@@ -2,8 +2,13 @@
 // Never accept a price, an order identifier or a customer field from a link.
 (() => {
   'use strict';
-  const t=(ar,en,ckb)=>window.lcLang==='en'?en:window.lcLang==='ckb'?ckb:ar;
-  const count=n=>window.lcLang==='en'?String(n):arq(n);
+  // The shopper can arrive through WhatsApp before translation packs are ready.
+  // Use the selected language for the loading state, too.
+  let initial=window.lcInitialLanguage;
+  const lang=()=>initial||window.lcLang;
+  const t=(ar,en,ckb)=>lang()==='en'?en:lang()==='ckb'?ckb:ar;
+  const count=n=>lang()==='en'?String(n):arq(n);
+  document.addEventListener('lc-language',()=>{initial=null});
   const money=n=>t(fmt(n)+' د.ع','IQD '+fmt(n),fmt(n)+' دینار');
   const validPrice=n=>Number.isSafeInteger(n)&&n>0;
   function parse(raw){
@@ -66,6 +71,8 @@
     title.id='reorderTitle';
     const close=button('ro-close','×',()=>sheet.close());
     function localize(){
+      sheet.dir=lang()==='en'?'ltr':'rtl';
+      sheet.lang=lang()||'ar';
       title.textContent=t('اطلبها مجددًا','Order again','دووبارە داوا بکە');
       close.setAttribute('aria-label',t('إغلاق','Close','داخستن'));
       // Language packs can arrive after the public catalogue and stock.
@@ -163,6 +170,10 @@
       if(!sheet.open)return;
       if(!catalogueLoaded||!catalogueVerified)return unavailable();
       if(needsStock())await window.lcReorderStock?.refresh(force);
+      if(initial&&initial!==window.lcLang&&window.lcLocaleReady){
+        await Promise.race([window.lcLocaleReady,new Promise(resolve=>setTimeout(resolve,1800))]);
+        if(!sheet.open)return;
+      }
       preview(quote(items));
     }
     async function apply(shown){

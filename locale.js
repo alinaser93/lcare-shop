@@ -113,5 +113,6 @@
  window.addEventListener('storage',e=>{if(e.key===key)apply(e.newValue||'ar')});
  window.addEventListener('pageshow',e=>{if(e.persisted)apply(stored()||'ar')});
  const pref=stored();
- if(valid(pref))apply(pref);
+ window.lcInitialLanguage=valid(pref)&&pref!=='ar'?pref:'ar';
+ window.lcLocaleReady=valid(pref)?apply(pref):Promise.resolve();
 })();
