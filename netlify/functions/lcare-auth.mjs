@@ -2,7 +2,7 @@
 // encrypted, HTTP-only cookie and a per-session anti-confusion tag, never an
 // account key, Google subject, profile or order data in a URL.
 import {createHmac, randomBytes, randomInt} from 'node:crypto';
-import {ownerOf,phoneOwner,hash,submit,registerReview} from '../lib/pos.mjs';
+import {ownerOf,phoneOwner,hash,submit,registerReview,sealNotice} from '../lib/pos.mjs';
 import {createRemoteJWKSet, jwtVerify, EncryptJWT, jwtDecrypt} from 'jose';
 
 export const config={rateLimit:{windowLimit:90,windowSize:60,aggregateBy:['ip','domain']}};
@@ -189,7 +189,8 @@ export default async function handler(req,context){
       // The private ledger salts this tag again. It can count future guest
       // website purchases without giving this account access to their receipts.
       const web_tag=hash('LCARE:web-points:v1:'+body.mobile);
-      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof,ref,web_tag});
+      const notice_box=await sealNotice({mobile:body.mobile,ref,digest:proof,until,language:body.language});
+      await submit({op:'pair',owner:ownerOf(state.key),mobile_owner:phoneOwner(body.mobile),proof,ref,web_tag,notice_box});
       // If the private bot is offline, the existing signed staff panel still works.
       const review=await registerReview(ref,proof,until).catch(()=>false);
       return send({ok:true,code,review});

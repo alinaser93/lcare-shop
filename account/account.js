@@ -424,7 +424,8 @@
       result.textContent='لم يوافق المتجر على الربط. تأكّد من رقم واتساب مع الفريق قبل المحاولة مجدداً.';
     }
     form.append(label,start,result);
-    section.append(heading,node('p','تقدر تربط رقمك قبل أول شراء. بعد موافقة المتجر، تتجمع نقاط مشترياتك المؤكدة من واتساب والموقع بنفس الرقم تلقائياً. تفاصيل طلبات الموقع تنحفظ باختيارك فقط.'),form);
+    section.append(heading,node('p','تقدر تربط رقمك قبل أول شراء. بعد موافقة المتجر، تتجمع نقاط مشترياتك المؤكدة من واتساب والموقع بنفس الرقم تلقائياً. تفاصيل طلبات الموقع تنحفظ باختيارك فقط.'),
+      node('p','بعد نجاح الربط نرسل على واتساب رسالة تأكيد واحدة فيها رصيد نقاطك ورابط حسابك.'),form);
     perks.append(section);
     form.onsubmit=async e=>{
       e.preventDefault();
@@ -435,7 +436,7 @@
       const deadline=Date.now()+15*60*1000;
       start.disabled=true;result.textContent='لحظة…';
       try{
-        const data=await provider({op:'pair',session:tag,mobile});
+        const data=await provider({op:'pair',session:tag,mobile,language:window.lcLang||'ar'});
         if(!section.isConnected||auth?.session!==tag)return;
         if(!data?.ok||!/^\d{10}$/.test(data.code)){result.textContent='تعذّر إنشاء رقم المطابقة. انتظر دقيقة وحاول مجدداً.';return;}
         input.value='';result.textContent='';

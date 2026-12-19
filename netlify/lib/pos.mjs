@@ -1,4 +1,5 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
+import {EncryptJWT,jwtDecrypt} from 'jose';
 const db='https://fzddljgjdzbeeunvxopi.supabase.co/rest/v1/rpc/lc_shop_sync';
 const gateway='https://n8n-m4fm.srv2059868.hstgr.cloud/webhook/lcare-store-points-v1';
 const publicKey='sb_publishable_z10_NjOSfTic_jXYsOi83w_oksPTi4h';
@@ -38,11 +39,36 @@ async function ledger(){
 // A short-lived receipt can wake the server but cannot choose an outcome.
 // Read the actual decision back through the authenticated private gateway.
 const receipt=(ref,until)=>mac(process.env.LCARE_POS_BRIDGE,'LCARE:review-v1:'+ref+':'+until);
+const noticeKey=()=>Buffer.from(proof('link-notice-v1'),'hex');
+const audience='lcare:linked-whatsapp';
+// This destination comes from the same number that produced the WhatsApp
+// proof. It is never a field on the public decision endpoint or Telegram card.
+export function sealNotice({mobile,ref,digest,until,language}){
+  if(!/^9647\d{9}$/.test(mobile)||mobile==='9647748600445')throw Error('Invalid destination');
+  const lang=['en','ckb'].includes(language)?language:'ar';
+  return new EncryptJWT({mobile,ref,digest,until,lang})
+    .setProtectedHeader({alg:'dir',enc:'A256GCM'}).setAudience(audience)
+    .setIssuedAt().setExpirationTime(Math.ceil(until/1000)).encrypt(noticeKey());
+}
+async function notifyLinked(result,decision){
+  if(!result.notice_box||!Number.isSafeInteger(result.points)||result.points<0)return 'unavailable';
+  const {payload:p}=await jwtDecrypt(result.notice_box,noticeKey(),{
+    audience,keyManagementAlgorithms:['dir'],contentEncryptionAlgorithms:['A256GCM'],
+    requiredClaims:['exp','iat'],maxTokenAge:'15m'
+  });
+  if(p.ref!==decision.ref||p.digest!==decision.proof||p.until!==decision.until_ms||p.until<=Date.now()||
+     !/^9647\d{9}$/.test(p.mobile)||p.mobile==='9647748600445')return 'unavailable';
+  // The private workflow claims the approved row before a single send.
+  // If an acknowledgement is lost, do not roll back membership or retry.
+  const response=await bot({mode:'linked-confirmation',ref:p.ref,proof:p.digest,
+    mobile:p.mobile,lang:p.lang,points:result.points});
+  return ['sent','suppressed'].includes(response.notice)?response.notice:'unconfirmed';
+}
 export async function registerReview(ref,digest,until_ms){
   const data=await bot({mode:'register',ref,proof:digest,until_ms,ticket:receipt(ref,until_ms)});
   return data.registered===true;
 }
-export async function processReview({ref,until_ms,ticket}){
+export async function processReview({ref,until_ms,ticket},reportNotice=()=>{}){
   if(typeof ref!=='string'||!/^[0-9a-f]{32}$/.test(ref)||!Number.isSafeInteger(until_ms)
     ||until_ms<=Date.now()||until_ms>Date.now()+900000||typeof ticket!=='string'||!/^[0-9a-f]{64}$/.test(ticket)
     ||!timingSafeEqual(Buffer.from(ticket),Buffer.from(receipt(ref,until_ms))))return 'closed';
@@ -55,6 +81,10 @@ export async function processReview({ref,until_ms,ticket}){
   if(until_ms<=Date.now())return 'closed';
   const result=await submit({op:'pair-decision',ref,choice:decision.state,proof:decision.proof,sales});
   if(!['linked','declined','closed','conflict'].includes(result.state))throw Error('Missing result');
+  if(result.state==='linked'&&decision.state==='approve'){
+    const notice=await notifyLinked(result,decision).catch(()=>'unconfirmed');
+    reportNotice(notice);
+  }
   return result.state;
 }
 export async function sync(){

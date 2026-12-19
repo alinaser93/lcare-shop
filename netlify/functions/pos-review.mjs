@@ -1,7 +1,7 @@
 import {processReview} from '../lib/pos.mjs';
 
 export const config={rateLimit:{windowLimit:60,windowSize:60,aggregateBy:['ip','domain']}};
-const reply=(state,status=200)=>Response.json({state},{status,headers:{'Cache-Control':'no-store'}});
+const reply=(state,status=200,notice)=>Response.json({state,notice},{status,headers:{'Cache-Control':'no-store'}});
 
 // Server-to-server only. Never accept a phone, a customer's code or a decision here.
 export default async function run(request){
@@ -15,6 +15,10 @@ export default async function run(request){
     payload=JSON.parse(raw);
     if(Object.keys(payload).sort().join(',')!=='ref,ticket,until_ms')throw Error();
   }catch{return reply('closed',400);}
-  try{return reply(await processReview(payload));}
+  try{
+    let notice;
+    const state=await processReview(payload,value=>{notice=value;});
+    return reply(state,200,notice);
+  }
   catch{return reply('unavailable');}
 }
